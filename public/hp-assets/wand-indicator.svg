@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 20" fill="none">
+  <defs>
+    <linearGradient id="wandWood" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#2e1d11"/>
+      <stop offset="20%" stop-color="#4a301a"/>
+      <stop offset="40%" stop-color="#6d4727"/>
+      <stop offset="65%" stop-color="#3d2514"/>
+      <stop offset="85%" stop-color="#8c592c"/>
+      <stop offset="100%" stop-color="#ffd700"/>
+    </linearGradient>
+    <filter id="magicGlow" x="-50%" y="-150%" width="200%" height="400%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Handle / Base with Elder Wand knots -->
+  <path d="M4 10 Q8 8 12 10 Q16 12 20 10 L28 10" stroke="#1f130b" stroke-width="4" stroke-linecap="round"/>
+  <!-- Elder Wand spheres/knots -->
+  <circle cx="12" cy="10" r="3.2" fill="#3d2514" stroke="#d4af37" stroke-width="0.8"/>
+  <circle cx="24" cy="10" r="3" fill="#4a301a" stroke="#d4af37" stroke-width="0.8"/>
+  <circle cx="38" cy="10" r="2.7" fill="#5a371c" stroke="#d4af37" stroke-width="0.7"/>
+  <circle cx="54" cy="10" r="2.4" fill="#6d4727" stroke="#d4af37" stroke-width="0.6"/>
+  <circle cx="72" cy="10" r="2.1" fill="#7a502c" stroke="#ffd700" stroke-width="0.5"/>
+  <!-- Shaft tapering to tip -->
+  <path d="M10 10 L150 10" stroke="url(#wandWood)" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Glowing Tip Magic Sparks -->
+  <circle cx="150" cy="10" r="2.5" fill="#ffffff" filter="url(#magicGlow)"/>
+  <circle cx="150" cy="10" r="4.5" fill="#ffd700" opacity="0.7" filter="url(#magicGlow)"/>
+  <path d="M150 10 L158 8 M150 10 L156 13 M150 10 L154 6" stroke="#fff" stroke-width="0.8" opacity="0.9"/>
+</svg>
+

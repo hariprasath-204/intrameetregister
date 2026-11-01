@@ -1,0 +1,334 @@
+@charset "UTF-8";
+
+/* ========================================================
+   WIZARDING WORLD / HARRYPOTTER.COM THEME ENGINE
+   ======================================================== */
+
+:root {
+  --ww-bg-void: #06070a;
+  --ww-bg-surface: #0c0e15;
+  --ww-bg-elevated: #131722;
+  --ww-bg-card: rgba(15, 18, 28, 0.78);
+  --ww-bg-card-hover: rgba(22, 27, 42, 0.92);
+  
+  --ww-gold-primary: #c5a059;
+  --ww-gold-bright: #e7ca7a;
+  --ww-gold-light: #fff2cc;
+  --ww-gold-dark: #785e2b;
+  --ww-gold-border: rgba(197, 160, 89, 0.28);
+  --ww-gold-glow: rgba(231, 202, 122, 0.35);
+
+  --ww-gryffindor-red: #740001;
+  --ww-gryffindor-gold: #d3a625;
+  
+  --ww-slytherin-green: #1a472a;
+  --ww-slytherin-silver: #aaaaaa;
+  
+  --ww-ravenclaw-blue: #0e1a40;
+  --ww-ravenclaw-bronze: #946b2d;
+  
+  --ww-hufflepuff-yellow: #ecb939;
+  --ww-hufflepuff-black: #372e29;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  background-color: var(--ww-bg-void);
+  color: #e6e8ed;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  letter-spacing: 0.2px;
+}
+
+/* Typography matching HarryPotter.com */
+.font-cinzel {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-cinzel-decorative {
+  font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+}
+
+.font-playfair {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-medieval {
+  font-family: 'UnifrakturMaguntia', 'Cinzel Decorative', cursive;
+}
+
+/* Editorial Category Badges */
+.ww-category-badge {
+  display: inline-block;
+  font-family: 'Cinzel', serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: var(--ww-gold-bright);
+  border-bottom: 1px solid var(--ww-gold-primary);
+  padding-bottom: 2px;
+  margin-bottom: 10px;
+}
+
+/* HarryPotter.com Metallic Gold Typography */
+.ww-gold-title {
+  background: linear-gradient(135deg, #ffffff 0%, #fae8b4 30%, #c5a059 70%, #9e7832 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 35px rgba(197, 160, 89, 0.3);
+}
+
+.ww-silver-title {
+  background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 50%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Wizarding World Luxury Card */
+.ww-card {
+  background: var(--ww-bg-card);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--ww-gold-border);
+  border-radius: 4px;
+  position: relative;
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+.ww-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ww-gold-bright), transparent);
+  opacity: 0.5;
+  transition: opacity 0.3s;
+}
+
+.ww-card:hover {
+  background: var(--ww-bg-card-hover);
+  border-color: rgba(231, 202, 122, 0.55);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7), 0 0 30px rgba(197, 160, 89, 0.18);
+}
+
+.ww-card:hover::before {
+  opacity: 1;
+}
+
+/* Corner Filigree Ornaments */
+.ww-corner-frame {
+  position: relative;
+}
+
+.ww-corner-frame::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(197, 160, 89, 0.18);
+  pointer-events: none;
+}
+
+/* Wizarding World Primary CTA */
+.btn-ww-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #9e7832 0%, #c5a059 50%, #e7ca7a 100%);
+  color: #0b0c10;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  padding: 14px 34px;
+  border-radius: 2px;
+  border: 1px solid #ffe89e;
+  box-shadow: 0 4px 25px rgba(197, 160, 89, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-ww-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(231, 202, 122, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+  color: #000;
+}
+
+.btn-ww-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(11, 13, 20, 0.85);
+  color: #f1f5f9;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  padding: 14px 28px;
+  border-radius: 2px;
+  border: 1px solid var(--ww-gold-border);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.3s;
+}
+
+.btn-ww-secondary:hover {
+  border-color: var(--ww-gold-bright);
+  background: rgba(197, 160, 89, 0.12);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px rgba(197, 160, 89, 0.25);
+}
+
+/* Floating Ember Sparks (HarryPotter.com Hero Effect) */
+@keyframes emberRise {
+  0% {
+    transform: translateY(100vh) translateX(0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-10vh) translateX(40px) scale(1.2);
+    opacity: 0;
+  }
+}
+
+.ember-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 12;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7c2 0%, #ffd700 40%, rgba(255, 140, 0, 0.4) 100%);
+  box-shadow: 0 0 10px 2px rgba(255, 215, 0, 0.6);
+}
+
+/* Cinematic Mist Fog Animation */
+@keyframes mistDrift {
+  0% { transform: translateX(0); }
+  50% { transform: translateX(-40px); }
+  100% { transform: translateX(0); }
+}
+
+.animate-mist {
+  animation: mistDrift 20s ease-in-out infinite;
+}
+
+/* Authentic Platform 9¾ Ticket Styling */
+.ww-ticket {
+  background: #fbf5e6;
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(197, 160, 89, 0.25) 0%, transparent 50%),
+    radial-gradient(circle at 90% 80%, rgba(160, 120, 60, 0.2) 0%, transparent 60%);
+  color: #261c12;
+  border: 2px solid #8c6d3b;
+  border-radius: 4px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.8), inset 0 0 50px rgba(197, 160, 89, 0.25);
+  position: relative;
+}
+
+.ww-ticket::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px dashed #8c6d3b;
+  pointer-events: none;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #06070a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3d3118;
+  border-radius: 2px;
+  border: 1px solid var(--ww-gold-border);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ww-gold-primary);
+}
+
+/* =============================================
+   OWL POST TICKER BANNER
+   ============================================= */
+.owl-ticker-wrap {
+  overflow: hidden;
+  width: 100%;
+  position: relative;
+}
+
+.owl-ticker-track {
+  display: flex;
+  white-space: nowrap;
+  animation: owl-scroll 40s linear infinite;
+  will-change: transform;
+  flex-shrink: 0;
+}
+
+.owl-ticker-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes owl-scroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.owl-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 48px;
+  flex-shrink: 0;
+}
+
+/* =============================================
+   RESPONSIVE NAVBAR MEDIA QUERIES (NO TAILWIND DEPENDENCY)
+   ============================================= */
+.desktop-nav {
+  display: flex !important;
+}
+
+.mobile-nav-toggle {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .desktop-nav {
+    display: none !important;
+  }
+  .mobile-nav-toggle {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+  }
+}
