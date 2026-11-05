@@ -194,6 +194,14 @@ export async function syncFromFirestore() {
       memoryStore.houseCupSubmissions = remoteHcSubs;
     }
 
+    // 9. Fetch rounds (rules, status, taglines etc. — edited by admin)
+    const roundsSnap = await getDoc(doc(db, 'config', 'rounds'));
+    if (roundsSnap.exists() && roundsSnap.data()?.rounds) {
+      const remoteRounds = roundsSnap.data().rounds as RoundConfig[];
+      localStorage.setItem(STORAGE_KEYS.ROUNDS, JSON.stringify(remoteRounds));
+      memoryStore.rounds = remoteRounds;
+    }
+
     notifyListeners();
   } catch (err) {
     console.warn("Firestore sync completed with fallback:", err);
@@ -258,7 +266,11 @@ export const updateRound = (id: number, updates: Partial<RoundConfig>): void => 
     localStorage.setItem(STORAGE_KEYS.ROUNDS, JSON.stringify(rounds));
     notifyListeners();
   }
-  saveToFirestore('rounds', `round_${id}`, updates);
+  // Save the full merged round (not just partial) so Firestore restore is complete
+  const fullRound = rounds.find(r => r.id === id);
+  if (fullRound) {
+    saveToFirestore('config', 'rounds', { rounds });
+  }
 };
 
 // ==========================================
