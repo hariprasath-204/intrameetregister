@@ -1686,27 +1686,7 @@ export default function AdminPage() {
                   </span>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <label style={{ fontSize: '12px', color: '#ffd700', fontWeight: 700 }}>STATUS:</label>
-                  <select
-                    value={round.status}
-                    onChange={(e) => handleUpdateRound(round.id, { status: e.target.value as any })}
-                    style={{
-                      background: 'rgba(0,0,0,0.6)',
-                      border: '1px solid #ffd700',
-                      color: '#ffd700',
-                      borderRadius: '6px',
-                      padding: '6px 12px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                    }}
-                  >
-                    <option value="active">Active (Live Now)</option>
-                    <option value="upcoming">Upcoming</option>
-                    <option value="completed">Completed</option>
-                    <option value="sealed">Sealed by Dumbledore</option>
-                  </select>
-                </div>
+
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', marginBottom: '14px' }}>
