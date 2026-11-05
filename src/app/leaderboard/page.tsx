@@ -469,6 +469,7 @@ export default function LeaderboardPage() {
                     {/* Head of House Address — full quote, floating professor */}
                     {headOfHouseData[h.house] && (
                       <div
+                        className="professor-quote-banner"
                         style={{
                           background: 'rgba(0, 0, 0, 0.45)',
                           border: `1px solid ${headOfHouseData[h.house].color}50`,
@@ -484,7 +485,7 @@ export default function LeaderboardPage() {
                         <img
                           src={headOfHouseData[h.house].image}
                           alt={headOfHouseData[h.house].name}
-                          className="professor-float"
+                          className="professor-float professor-avatar"
                           style={{
                             width: '80px',
                             height: '108px',
@@ -569,6 +570,7 @@ export default function LeaderboardPage() {
           </div>
 
           <div
+            className="table-responsive-wrapper"
             style={{
               background: 'rgba(15, 20, 32, 0.95)',
               border: '1px solid rgba(212, 175, 55, 0.3)',
@@ -576,8 +578,8 @@ export default function LeaderboardPage() {
               overflow: 'hidden',
             }}
           >
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+              <table style={{ width: '100%', minWidth: '640px', borderCollapse: 'collapse', textAlign: 'left' }}>
                 <thead>
                   <tr style={{ background: 'rgba(0,0,0,0.5)', borderBottom: '1px solid rgba(212, 175, 55, 0.2)' }}>
                     <th style={{ padding: '16px 20px', color: '#ffd700', fontFamily: 'Cinzel, serif', fontSize: '12px' }}>RANK</th>

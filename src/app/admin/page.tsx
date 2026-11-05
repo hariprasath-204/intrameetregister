@@ -423,7 +423,7 @@ export default function AdminPage() {
       </div>
 
       {/* Navigation Tabs */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', borderBottom: '1px solid rgba(212, 175, 55, 0.3)', paddingBottom: '12px', marginBottom: '28px' }}>
+      <div className="admin-nav-tabs" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', borderBottom: '1px solid rgba(212, 175, 55, 0.3)', paddingBottom: '12px', marginBottom: '28px' }}>
         {[
           { id: 'overview', label: '📊 Dashboard Overview' },
           { id: 'registrations', label: `🎟 Registrations & Credentials (${pendingCount} Pending)` },

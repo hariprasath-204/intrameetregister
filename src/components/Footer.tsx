@@ -34,6 +34,7 @@ export const Footer: React.FC = () => {
       >
         {/* Main 4-column layout spanning the entire width */}
         <div
+          className="footer-grid-responsive"
           style={{
             display: 'grid',
             gridTemplateColumns: 'minmax(260px, 1.4fr) minmax(260px, 1.6fr) minmax(200px, 1.1fr) minmax(180px, 1fr)',

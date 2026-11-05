@@ -61,12 +61,12 @@ export const Navbar: React.FC = () => {
       <div
         style={{
           width: '100%',
-          padding: '0 28px',
+          padding: '0 16px',
           height: '74px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: '20px',
+          gap: '12px',
         }}
       >
         {/* Brand / Logo */}
@@ -82,8 +82,10 @@ export const Navbar: React.FC = () => {
           <img
             src="/hp-assets/codathon-2k27-wand.png"
             alt="Codathon 2K27"
+            className="navbar-brand-logo"
             style={{
               height: '56px',
+              maxWidth: '180px',
               width: 'auto',
               objectFit: 'contain',
               filter: 'drop-shadow(0 0 16px rgba(255, 215, 0, 0.75)) drop-shadow(0 0 30px rgba(212, 175, 55, 0.5))',
@@ -258,29 +260,85 @@ export const Navbar: React.FC = () => {
           style={{
             background: 'rgba(10, 13, 28, 0.98)',
             borderTop: '1px solid rgba(212, 175, 55, 0.3)',
-            padding: '16px 24px',
+            padding: '16px 20px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '12px',
+            gap: '8px',
+            maxHeight: 'calc(100vh - 74px)',
+            overflowY: 'auto',
           }}
         >
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
+          {/* If user logged in, display profile header inside drawer */}
+          {(activeTeam || isAdmin) && (
+            <div
               style={{
-                color: '#e5e7eb',
-                fontFamily: 'Cinzel, serif',
-                fontSize: '15px',
-                padding: '8px 0',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
-                textDecoration: 'none',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                background: 'rgba(212, 175, 55, 0.12)',
+                border: '1px solid rgba(212, 175, 55, 0.4)',
+                borderRadius: '12px',
+                padding: '10px 14px',
+                marginBottom: '8px',
               }}
             >
-              {link.label}
-            </Link>
-          ))}
+              <div
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '50%',
+                  background: isAdmin ? 'linear-gradient(135deg, #ffd700, #b8860b)' : 'linear-gradient(135deg, #1e293b, #0f172a)',
+                  border: '1.5px solid #ffd700',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '18px',
+                }}
+              >
+                {isAdmin ? '🧙‍♂️' : (
+                  activeTeam?.house === 'Gryffindor' ? '🦁' :
+                  activeTeam?.house === 'Slytherin' ? '🐍' :
+                  activeTeam?.house === 'Ravenclaw' ? '🦅' : '🦡'
+                )}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontSize: '13px', fontWeight: 800, color: '#ffd700', fontFamily: 'Cinzel, serif' }}>
+                  {isAdmin ? 'Headmaster Admin' : (activeTeam?.teamName || 'Leader')}
+                </span>
+                <span style={{ fontSize: '11px', color: '#94a3b8' }}>
+                  {isAdmin ? 'Sanctum Controller' : `House ${activeTeam?.house} • Leader: ${activeTeam?.leaderName}`}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {navLinks.map((link) => {
+            const isActive = pathname === link.href || (link.href !== '/' && pathname?.startsWith(link.href));
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                style={{
+                  color: isActive ? '#ffd700' : '#e5e7eb',
+                  fontFamily: 'Cinzel, serif',
+                  fontSize: '15px',
+                  fontWeight: isActive ? 700 : 500,
+                  padding: '10px 8px',
+                  borderRadius: '6px',
+                  background: isActive ? 'rgba(212, 175, 55, 0.12)' : 'transparent',
+                  borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                  textDecoration: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <span>{link.label}</span>
+                {isActive && <span style={{ color: '#ffd700', fontSize: '12px' }}>✦</span>}
+              </Link>
+            );
+          })}
           {(activeTeam || isAdmin) && (
             <button
               onClick={() => {
@@ -291,16 +349,21 @@ export const Navbar: React.FC = () => {
                 background: 'rgba(239, 68, 68, 0.2)',
                 border: '1px solid #ef4444',
                 color: '#fca5a5',
-                padding: '10px',
+                padding: '12px',
                 borderRadius: '8px',
-                fontSize: '14px',
+                fontSize: '13px',
                 fontFamily: 'Cinzel, serif',
                 fontWeight: 700,
-                marginTop: '8px',
+                marginTop: '10px',
                 cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
               }}
             >
-              🚪 Logout from {isAdmin ? 'Admin' : activeTeam?.teamName}
+              <span>🚪</span>
+              <span>Logout from {isAdmin ? 'Admin' : (activeTeam?.teamName || 'Team')}</span>
             </button>
           )}
         </div>

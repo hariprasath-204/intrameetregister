@@ -100,7 +100,7 @@ function StepIndicator({ current }: { current: number }) {
     { num: 3, label: 'Payment' },
   ];
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0', marginBottom: '36px', flexWrap: 'wrap' }}>
+    <div className="step-indicator-wrap" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0', marginBottom: '32px' }}>
       {steps.map((s, i) => {
         const done = current > s.num;
         const active = current === s.num;
@@ -109,15 +109,15 @@ function StepIndicator({ current }: { current: number }) {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
               <div
                 style={{
-                  width: '42px',
-                  height: '42px',
+                  width: '38px',
+                  height: '38px',
                   borderRadius: '50%',
                   border: `2px solid ${done ? '#4ade80' : active ? '#ffd700' : 'rgba(212,175,55,0.3)'}`,
                   background: done ? 'rgba(74,222,128,0.15)' : active ? 'rgba(255,215,0,0.18)' : 'rgba(0,0,0,0.4)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: '16px',
+                  fontSize: '15px',
                   fontWeight: 800,
                   color: done ? '#4ade80' : active ? '#ffd700' : '#64748b',
                   fontFamily: 'Cinzel, serif',
@@ -126,12 +126,12 @@ function StepIndicator({ current }: { current: number }) {
               >
                 {done ? '✓' : s.num}
               </div>
-              <span style={{ fontSize: '11px', color: active ? '#ffd700' : done ? '#4ade80' : '#64748b', fontFamily: 'Cinzel, serif', fontWeight: 700, whiteSpace: 'nowrap' }}>
+              <span className="step-label-text" style={{ fontSize: '11px', color: active ? '#ffd700' : done ? '#4ade80' : '#64748b', fontFamily: 'Cinzel, serif', fontWeight: 700, whiteSpace: 'nowrap' }}>
                 {s.label}
               </span>
             </div>
             {i < steps.length - 1 && (
-              <div style={{ width: '60px', height: '2px', background: current > s.num ? 'rgba(74,222,128,0.5)' : 'rgba(212,175,55,0.2)', margin: '0 6px', marginBottom: '22px', flexShrink: 0 }} />
+              <div className="step-divider-line" style={{ width: '48px', height: '2px', background: current > s.num ? 'rgba(74,222,128,0.5)' : 'rgba(212,175,55,0.2)', margin: '0 6px', marginBottom: '22px', flexShrink: 0 }} />
             )}
           </React.Fragment>
         );
@@ -403,8 +403,8 @@ function RegisterForm() {
           </p>
         </div>
 
-        <div className="parchment-scroll" style={{ padding: '36px 32px', marginBottom: '30px' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #8c6d3b', paddingBottom: '20px', marginBottom: '24px' }}>
+        <div className="parchment-scroll ticket-container" style={{ padding: '36px 32px', marginBottom: '30px' }}>
+          <div className="ticket-header-row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #8c6d3b', paddingBottom: '20px', marginBottom: '24px', gap: '14px' }}>
             <div>
               <div className="font-cinzel" style={{ fontSize: '12px', fontWeight: 700, color: '#8c6d3b', letterSpacing: '2px' }}>
                 MINISTRY OF MAGIC • DEPARTMENT OF COMPILATION
@@ -414,7 +414,7 @@ function RegisterForm() {
               </h2>
               <div style={{ fontSize: '13px', color: '#5c4826' }}>Platform 9¾ • Triwizard Codathon 2026</div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '6px' }}>
               <HogwartsCrest size={48} />
               <div style={{ textAlign: 'right' }}>
                 <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 600 }}>REGISTRATION ID</div>
@@ -769,14 +769,16 @@ function RegisterForm() {
             </div>
 
             {/* QR + UPI Details */}
-            <div style={{ background: 'rgba(0,0,0,0.45)', border: '1.5px solid rgba(212,175,55,0.4)', borderRadius: '16px', padding: '24px', display: 'flex', flexWrap: 'wrap', gap: '28px', alignItems: 'center', justifyContent: 'center', marginBottom: '24px' }}>
-              <div style={{ textAlign: 'center', flexShrink: 0 }}>
+            <div className="payment-qr-wrap" style={{ background: 'rgba(0,0,0,0.45)', border: '1.5px solid rgba(212,175,55,0.4)', borderRadius: '16px', padding: '24px', display: 'flex', flexWrap: 'wrap', gap: '28px', alignItems: 'center', justifyContent: 'center', marginBottom: '24px' }}>
+              <div style={{ textAlign: 'center', flexShrink: 0, width: '100%', maxWidth: '280px' }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={config.qrCodeUrl || "/hp-assets/navi-upi-qr.jpg"}
                   alt="Navi UPI Payment QR"
+                  className="upi-qr-image"
                   style={{
-                    width: '260px',
+                    width: '100%',
+                    maxWidth: '260px',
                     height: 'auto',
                     borderRadius: '12px',
                     border: '3px solid #ffd700',
@@ -789,13 +791,13 @@ function RegisterForm() {
                   SCAN WITH ANY UPI APP (GPay / PhonePe / Paytm / Navi)
                 </div>
               </div>
-              <div style={{ flex: 1, minWidth: '260px' }}>
+              <div style={{ flex: '1 1 260px', minWidth: '0', width: '100%' }}>
                 <div style={{ fontSize: '14px', color: '#cbd5e1', marginBottom: '10px' }}>
                   <strong style={{ color: '#ffd700' }}>Payee Name:</strong> {config.upiPayeeName || "MAGESHWARAN B"}
                 </div>
-                <div style={{ fontSize: '14px', color: '#cbd5e1', marginBottom: '12px' }}>
+                <div style={{ fontSize: '14px', color: '#cbd5e1', marginBottom: '12px', wordBreak: 'break-all' }}>
                   <strong style={{ color: '#ffd700' }}>Official UPI ID:</strong>{' '}
-                  <code style={{ color: '#ffd700', background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(212,175,55,0.4)', padding: '4px 10px', borderRadius: '6px', fontSize: '15px', fontWeight: 'bold' }}>
+                  <code style={{ color: '#ffd700', background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(212,175,55,0.4)', padding: '4px 10px', borderRadius: '6px', fontSize: '14px', fontWeight: 'bold', display: 'inline-block', marginTop: '4px' }}>
                     {config.upiId || "8508730390-1@nyes"}
                   </code>
                 </div>

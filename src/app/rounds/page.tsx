@@ -163,8 +163,9 @@ export default function RoundsPage() {
         </span>
       </div>
 
-      {/* Characters + Cards — full flanked row */}
+      {/* Characters + Cards — full flanked row on desktop, stacked & responsive on mobile/tablet */}
       <div
+        className="rounds-flanked-container"
         style={{
           width: '100%',
           maxWidth: '1400px',
@@ -175,38 +176,44 @@ export default function RoundsPage() {
           zIndex: 10,
         }}
       >
-        {/* ════ HARRY — Left of Round 1 ════ */}
-        <div style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          flexShrink: 0,
-          width: '190px',
-          marginRight: '-10px',
-          zIndex: 20,
-          paddingBottom: '0px',
-          transform: harryIn ? 'translateX(0)' : 'translateX(-280px)',
-          opacity: harryIn ? 1 : 0,
-          transition: 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease',
-        }}>
+        {/* ════ HARRY — Left of Round 1 on desktop, placed top/inline on mobile ════ */}
+        <div
+          className="character-flank harry-flank"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            flexShrink: 0,
+            width: '190px',
+            marginRight: '-10px',
+            zIndex: 20,
+            paddingBottom: '0px',
+            transform: harryIn ? 'translateX(0)' : 'translateX(-280px)',
+            opacity: harryIn ? 1 : 0,
+            transition: 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease',
+          }}
+        >
           {/* Harry's speech bubble */}
-          <div style={{
-            background: 'linear-gradient(135deg, rgba(18, 14, 4, 0.97) 0%, rgba(10, 8, 2, 0.99) 100%)',
-            border: '1.5px solid #ffd700',
-            borderRadius: '14px',
-            padding: '12px 14px 10px',
-            width: '175px',
-            position: 'relative',
-            boxShadow: '0 0 20px rgba(255,215,0,0.3), 0 8px 24px rgba(0,0,0,0.8)',
-            textAlign: 'left',
-            marginBottom: '10px',
-            opacity: harryText.length > 0 ? 1 : 0,
-            transition: 'opacity 0.3s ease',
-            minHeight: '120px',
-          }}>
-            {/* Tail pointing right */}
-            <div style={{ position: 'absolute', right: '-11px', top: '50%', transform: 'translateY(-50%)', width: 0, height: 0, borderTop: '7px solid transparent', borderBottom: '7px solid transparent', borderLeft: '12px solid #ffd700' }} />
-            <div style={{ position: 'absolute', right: '-9px', top: '50%', transform: 'translateY(-50%)', width: 0, height: 0, borderTop: '6px solid transparent', borderBottom: '6px solid transparent', borderLeft: '10px solid #0a0802' }} />
+          <div
+            className="speech-bubble-harry"
+            style={{
+              background: 'linear-gradient(135deg, rgba(18, 14, 4, 0.97) 0%, rgba(10, 8, 2, 0.99) 100%)',
+              border: '1.5px solid #ffd700',
+              borderRadius: '14px',
+              padding: '12px 14px 10px',
+              width: '175px',
+              position: 'relative',
+              boxShadow: '0 0 20px rgba(255,215,0,0.3), 0 8px 24px rgba(0,0,0,0.8)',
+              textAlign: 'left',
+              marginBottom: '10px',
+              opacity: harryText.length > 0 ? 1 : 0,
+              transition: 'opacity 0.3s ease',
+              minHeight: '120px',
+            }}
+          >
+            {/* Tail pointing right on desktop, down on mobile */}
+            <div className="bubble-tail-desktop-harry" style={{ position: 'absolute', right: '-11px', top: '50%', transform: 'translateY(-50%)', width: 0, height: 0, borderTop: '7px solid transparent', borderBottom: '7px solid transparent', borderLeft: '12px solid #ffd700' }} />
+            <div className="bubble-tail-desktop-harry-inner" style={{ position: 'absolute', right: '-9px', top: '50%', transform: 'translateY(-50%)', width: 0, height: 0, borderTop: '6px solid transparent', borderBottom: '6px solid transparent', borderLeft: '10px solid #0a0802' }} />
             <span style={{ color: '#ffd700', fontSize: '15px', fontFamily: 'Georgia, serif', display: 'block', lineHeight: 1, marginBottom: '3px' }}>"</span>
             <p style={{ color: '#f0e6c0', fontSize: '10.5px', lineHeight: 1.6, margin: 0, fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', minHeight: '72px' }}>
               {harryText}
@@ -226,6 +233,7 @@ export default function RoundsPage() {
           <img
             src="/hp-assets/harry-chibi.png"
             alt="Harry Potter"
+            className="chibi-avatar"
             style={{
               height: '190px',
               width: 'auto',
@@ -237,12 +245,16 @@ export default function RoundsPage() {
         </div>
 
         {/* ════ 3 ROUND CARDS ════ */}
-        <div style={{
-          flex: 1,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: '24px',
-        }}>
+        <div
+          className="rounds-cards-grid"
+          style={{
+            flex: 1,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: '24px',
+            width: '100%',
+          }}
+        >
         {rounds.map((round) => {
           const logoSrc = roundLogos[round.id] || '/hp-assets/round1-golden-snitch.png';
 
@@ -380,37 +392,43 @@ export default function RoundsPage() {
         })}
         </div>{/* end cards grid */}
 
-        {/* ════ HERMIONE — Right of Round 3 ════ */}
-        <div style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          flexShrink: 0,
-          width: '190px',
-          marginLeft: '-10px',
-          zIndex: 20,
-          transform: hermioneIn ? 'translateX(0)' : 'translateX(280px)',
-          opacity: hermioneIn ? 1 : 0,
-          transition: 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease',
-        }}>
+        {/* ════ HERMIONE — Right of Round 3 on desktop, placed bottom/inline on mobile ════ */}
+        <div
+          className="character-flank hermione-flank"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            flexShrink: 0,
+            width: '190px',
+            marginLeft: '-10px',
+            zIndex: 20,
+            transform: hermioneIn ? 'translateX(0)' : 'translateX(280px)',
+            opacity: hermioneIn ? 1 : 0,
+            transition: 'transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease',
+          }}
+        >
           {/* Hermione's speech bubble */}
-          <div style={{
-            background: 'linear-gradient(135deg, rgba(6, 8, 22, 0.97) 0%, rgba(3, 4, 14, 0.99) 100%)',
-            border: '1.5px solid #c084fc',
-            borderRadius: '14px',
-            padding: '12px 14px 10px',
-            width: '175px',
-            position: 'relative',
-            boxShadow: '0 0 20px rgba(192,132,252,0.3), 0 8px 24px rgba(0,0,0,0.8)',
-            textAlign: 'left',
-            marginBottom: '10px',
-            opacity: hermioneText.length > 0 ? 1 : 0,
-            transition: 'opacity 0.3s ease',
-            minHeight: '140px',
-          }}>
+          <div
+            className="speech-bubble-hermione"
+            style={{
+              background: 'linear-gradient(135deg, rgba(6, 8, 22, 0.97) 0%, rgba(3, 4, 14, 0.99) 100%)',
+              border: '1.5px solid #c084fc',
+              borderRadius: '14px',
+              padding: '12px 14px 10px',
+              width: '175px',
+              position: 'relative',
+              boxShadow: '0 0 20px rgba(192,132,252,0.3), 0 8px 24px rgba(0,0,0,0.8)',
+              textAlign: 'left',
+              marginBottom: '10px',
+              opacity: hermioneText.length > 0 ? 1 : 0,
+              transition: 'opacity 0.3s ease',
+              minHeight: '140px',
+            }}
+          >
             {/* Tail pointing left */}
-            <div style={{ position: 'absolute', left: '-11px', top: '50%', transform: 'translateY(-50%)', width: 0, height: 0, borderTop: '7px solid transparent', borderBottom: '7px solid transparent', borderRight: '12px solid #c084fc' }} />
-            <div style={{ position: 'absolute', left: '-9px', top: '50%', transform: 'translateY(-50%)', width: 0, height: 0, borderTop: '6px solid transparent', borderBottom: '6px solid transparent', borderRight: '10px solid #03040e' }} />
+            <div className="bubble-tail-desktop-hermione" style={{ position: 'absolute', left: '-11px', top: '50%', transform: 'translateY(-50%)', width: 0, height: 0, borderTop: '7px solid transparent', borderBottom: '7px solid transparent', borderRight: '12px solid #c084fc' }} />
+            <div className="bubble-tail-desktop-hermione-inner" style={{ position: 'absolute', left: '-9px', top: '50%', transform: 'translateY(-50%)', width: 0, height: 0, borderTop: '6px solid transparent', borderBottom: '6px solid transparent', borderRight: '10px solid #03040e' }} />
             <span style={{ color: '#c084fc', fontSize: '15px', fontFamily: 'Georgia, serif', display: 'block', lineHeight: 1, marginBottom: '3px' }}>"</span>
             <p style={{ color: '#f0e6c0', fontSize: '10.5px', lineHeight: 1.6, margin: 0, fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', minHeight: '90px' }}>
               {hermioneText}
@@ -430,6 +448,7 @@ export default function RoundsPage() {
           <img
             src="/hp-assets/hermione-chibi.png"
             alt="Hermione Granger"
+            className="chibi-avatar"
             style={{
               height: '200px',
               width: 'auto',
@@ -522,12 +541,13 @@ export default function RoundsPage() {
               </span>
             </div>
 
-            {/* Content Body: Side-by-side (rules left, character right) */}
+            {/* Content Body: Side-by-side on desktop, stacked on mobile */}
             <div
+              className="round-modal-body"
               style={{
                 display: 'flex',
                 flexDirection: 'row',
-                gap: '28px',
+                gap: '24px',
                 alignItems: 'center',
                 overflowY: 'auto',
                 paddingRight: '6px',

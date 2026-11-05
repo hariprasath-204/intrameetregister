@@ -161,6 +161,29 @@ export default function HomePage() {
           <div>
             <CountdownTimer targetDate={config.eventStartDate} label="THE GREAT TOURNAMENT COMMENCES IN" />
           </div>
+
+          {/* Enrol Call To Action Button */}
+          <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'center' }}>
+            <Link
+              href="/register"
+              className="btn-ww-primary"
+              style={{
+                fontSize: '15px',
+                padding: '16px 42px',
+                borderRadius: '8px',
+                boxShadow: '0 8px 30px rgba(231, 202, 122, 0.45), 0 0 40px rgba(255, 215, 0, 0.3)',
+                letterSpacing: '2px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '10px',
+                textDecoration: 'none',
+              }}
+            >
+              <span>⚡</span>
+              <span>ENROL YOUR TEAM NOW</span>
+              <WandIcon size={18} />
+            </Link>
+          </div>
         </div>
       </section>
     </div>

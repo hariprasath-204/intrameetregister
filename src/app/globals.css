@@ -332,3 +332,169 @@ html, body {
     gap: 8px;
   }
 }
+
+/* =============================================
+   MOBILE RESPONSIVENESS & TOUCH OPTIMIZATIONS
+   ============================================= */
+
+/* Responsive tables & horizontal overflow */
+.table-responsive-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* =============================================
+   ROUNDS PAGE: DESKTOP FLANKED & MOBILE STACKED
+   ============================================= */
+@media (max-width: 1100px) {
+  .rounds-flanked-container {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 30px !important;
+  }
+  .character-flank {
+    width: 100% !important;
+    max-width: 380px !important;
+    margin: 0 !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justifyContent: center !important;
+    gap: 16px !important;
+    transform: none !important;
+  }
+  .character-flank.harry-flank {
+    order: -1; /* Display on top */
+  }
+  .character-flank.hermione-flank {
+    order: 2; /* Display at the bottom of the 3 rounds */
+    flex-direction: row-reverse !important;
+  }
+  .speech-bubble-harry,
+  .speech-bubble-hermione {
+    width: auto !important;
+    max-width: 260px !important;
+    margin-bottom: 0 !important;
+    min-height: auto !important;
+  }
+  .bubble-tail-desktop-harry,
+  .bubble-tail-desktop-harry-inner,
+  .bubble-tail-desktop-hermione,
+  .bubble-tail-desktop-hermione-inner {
+    display: none !important;
+  }
+  .chibi-avatar {
+    height: 130px !important;
+  }
+  .rounds-cards-grid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+    gap: 20px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .character-flank {
+    flex-direction: column !important;
+    text-align: center !important;
+  }
+  .character-flank.hermione-flank {
+    flex-direction: column !important;
+  }
+  .speech-bubble-harry,
+  .speech-bubble-hermione {
+    max-width: 90% !important;
+  }
+  .rounds-cards-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Footer Grid Responsive */
+@media (max-width: 960px) {
+  .footer-grid-responsive {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
+    gap: 28px !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .footer-grid-responsive {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+}
+
+/* Modal Body Stacking for Mobile */
+@media (max-width: 720px) {
+  .round-modal-body {
+    flex-direction: column !important;
+    gap: 20px !important;
+  }
+  .round-modal-body > div {
+    width: 100% !important;
+  }
+}
+
+/* Step Indicator on small screens */
+@media (max-width: 520px) {
+  .step-divider-line {
+    width: 20px !important;
+    margin: 0 4px !important;
+    margin-bottom: 20px !important;
+  }
+  .step-label-text {
+    font-size: 10px !important;
+    letter-spacing: 0 !important;
+  }
+}
+
+/* Payment QR & Form Cards */
+@media (max-width: 640px) {
+  .magic-card {
+    padding: 20px 16px !important;
+  }
+  .parchment-scroll {
+    padding: 22px 16px !important;
+  }
+  .ticket-container {
+    padding: 20px 14px !important;
+  }
+  .payment-qr-wrap {
+    padding: 16px 12px !important;
+    gap: 16px !important;
+  }
+  .upi-qr-image {
+    max-width: 220px !important;
+  }
+  .admin-nav-tabs button {
+    font-size: 11.5px !important;
+    padding: 6px 10px !important;
+  }
+}
+
+/* Head of House quote banner on mobile */
+@media (max-width: 480px) {
+  .professor-quote-banner {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+  .professor-avatar {
+    width: 68px !important;
+    height: 92px !important;
+    margin-bottom: 8px !important;
+  }
+}
+
+/* Hero Wand Logo & Header scaling on small phones */
+@media (max-width: 480px) {
+  .navbar-brand-logo {
+    height: 42px !important;
+    max-width: 150px !important;
+  }
+  h1 {
+    font-size: 26px !important;
+    line-height: 1.25 !important;
+  }
+}
+

@@ -6,13 +6,26 @@ interface IconProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const WandIcon: React.FC<IconProps> = ({ size = 20, className = '', ...props }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
-    <path d="m15 4-2 2" />
-    <path d="m17 2-3 3" />
-    <path d="m20 5-3-3" />
-    <path d="M19 9 7.5 20.5a2.12 2.12 0 0 1-3-3L16 6" />
-    <path d="m3 21 2-2" />
-    <path d="m9 3 1 1" />
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+    style={{ overflow: 'visible', flexShrink: 0, ...props.style }}
+    {...props}
+  >
+    {/* Wand Shaft */}
+    <path d="M4 20L17 7" />
+    <path d="M15 9l2-2" />
+    {/* Magic Sparkles / Stars at Tip */}
+    <path d="M19 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="currentColor" stroke="none" />
+    <circle cx="15.5" cy="4.5" r="0.8" fill="currentColor" stroke="none" />
+    <circle cx="21" cy="9.5" r="0.8" fill="currentColor" stroke="none" />
   </svg>
 );
 
