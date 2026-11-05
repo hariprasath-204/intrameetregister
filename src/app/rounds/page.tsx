@@ -200,32 +200,32 @@ export default function RoundsPage() {
               background: 'linear-gradient(135deg, rgba(18, 14, 4, 0.97) 0%, rgba(10, 8, 2, 0.99) 100%)',
               border: '1.5px solid #ffd700',
               borderRadius: '14px',
-              padding: '12px 14px 10px',
-              width: '175px',
+              padding: '14px 16px 12px',
+              width: '210px',
               position: 'relative',
               boxShadow: '0 0 20px rgba(255,215,0,0.3), 0 8px 24px rgba(0,0,0,0.8)',
               textAlign: 'left',
               marginBottom: '10px',
               opacity: harryText.length > 0 ? 1 : 0,
               transition: 'opacity 0.3s ease',
-              minHeight: '120px',
+              minHeight: '130px',
             }}
           >
             {/* Tail pointing right on desktop, down on mobile */}
             <div className="bubble-tail-desktop-harry" style={{ position: 'absolute', right: '-11px', top: '50%', transform: 'translateY(-50%)', width: 0, height: 0, borderTop: '7px solid transparent', borderBottom: '7px solid transparent', borderLeft: '12px solid #ffd700' }} />
             <div className="bubble-tail-desktop-harry-inner" style={{ position: 'absolute', right: '-9px', top: '50%', transform: 'translateY(-50%)', width: 0, height: 0, borderTop: '6px solid transparent', borderBottom: '6px solid transparent', borderLeft: '10px solid #0a0802' }} />
-            <span style={{ color: '#ffd700', fontSize: '15px', fontFamily: 'Georgia, serif', display: 'block', lineHeight: 1, marginBottom: '3px' }}>"</span>
-            <p style={{ color: '#f0e6c0', fontSize: '10.5px', lineHeight: 1.6, margin: 0, fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', minHeight: '72px' }}>
+            <span style={{ color: '#ffd700', fontSize: '18px', fontFamily: 'Georgia, serif', display: 'block', lineHeight: 1, marginBottom: '4px' }}>"</span>
+            <p style={{ color: '#f0e6c0', fontSize: '13px', lineHeight: 1.65, margin: 0, fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic' }}>
               {harryText}
               {/* blinking cursor while typing */}
               {!harryDone && harryText.length > 0 && (
-                <span style={{ display: 'inline-block', width: '2px', height: '11px', background: '#ffd700', marginLeft: '2px', animation: 'candleFloat 0.6s ease-in-out infinite', verticalAlign: 'middle' }} />
+                <span style={{ display: 'inline-block', width: '2px', height: '13px', background: '#ffd700', marginLeft: '2px', animation: 'candleFloat 0.6s ease-in-out infinite', verticalAlign: 'middle' }} />
               )}
             </p>
             {harryDone && (
               <>
-                <span style={{ color: '#ffd700', fontSize: '15px', fontFamily: 'Georgia, serif', display: 'block', textAlign: 'right', lineHeight: 1, marginTop: '3px' }}>"</span>
-                <p className="font-cinzel" style={{ color: '#ffd700', fontSize: '9px', fontWeight: 700, letterSpacing: '1.2px', margin: '4px 0 0', textAlign: 'right' }}>— HARRY POTTER</p>
+                <span style={{ color: '#ffd700', fontSize: '18px', fontFamily: 'Georgia, serif', display: 'block', textAlign: 'right', lineHeight: 1, marginTop: '4px' }}>"</span>
+                <p className="font-cinzel" style={{ color: '#ffd700', fontSize: '11px', fontWeight: 700, letterSpacing: '1px', margin: '4px 0 0', textAlign: 'right' }}>— HARRY POTTER</p>
               </>
             )}
           </div>
@@ -415,32 +415,32 @@ export default function RoundsPage() {
               background: 'linear-gradient(135deg, rgba(6, 8, 22, 0.97) 0%, rgba(3, 4, 14, 0.99) 100%)',
               border: '1.5px solid #c084fc',
               borderRadius: '14px',
-              padding: '12px 14px 10px',
-              width: '175px',
+              padding: '14px 16px 12px',
+              width: '210px',
               position: 'relative',
               boxShadow: '0 0 20px rgba(192,132,252,0.3), 0 8px 24px rgba(0,0,0,0.8)',
               textAlign: 'left',
               marginBottom: '10px',
               opacity: hermioneText.length > 0 ? 1 : 0,
               transition: 'opacity 0.3s ease',
-              minHeight: '140px',
+              minHeight: '150px',
             }}
           >
             {/* Tail pointing left */}
             <div className="bubble-tail-desktop-hermione" style={{ position: 'absolute', left: '-11px', top: '50%', transform: 'translateY(-50%)', width: 0, height: 0, borderTop: '7px solid transparent', borderBottom: '7px solid transparent', borderRight: '12px solid #c084fc' }} />
             <div className="bubble-tail-desktop-hermione-inner" style={{ position: 'absolute', left: '-9px', top: '50%', transform: 'translateY(-50%)', width: 0, height: 0, borderTop: '6px solid transparent', borderBottom: '6px solid transparent', borderRight: '10px solid #03040e' }} />
-            <span style={{ color: '#c084fc', fontSize: '15px', fontFamily: 'Georgia, serif', display: 'block', lineHeight: 1, marginBottom: '3px' }}>"</span>
-            <p style={{ color: '#f0e6c0', fontSize: '10.5px', lineHeight: 1.6, margin: 0, fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic', minHeight: '90px' }}>
+            <span style={{ color: '#c084fc', fontSize: '18px', fontFamily: 'Georgia, serif', display: 'block', lineHeight: 1, marginBottom: '4px' }}>"</span>
+            <p style={{ color: '#f0e6c0', fontSize: '13px', lineHeight: 1.65, margin: 0, fontFamily: "'Playfair Display', Georgia, serif", fontStyle: 'italic' }}>
               {hermioneText}
               {/* blinking cursor while typing */}
               {!hermioneDone && hermioneText.length > 0 && (
-                <span style={{ display: 'inline-block', width: '2px', height: '11px', background: '#c084fc', marginLeft: '2px', animation: 'candleFloat 0.6s ease-in-out infinite', verticalAlign: 'middle' }} />
+                <span style={{ display: 'inline-block', width: '2px', height: '13px', background: '#c084fc', marginLeft: '2px', animation: 'candleFloat 0.6s ease-in-out infinite', verticalAlign: 'middle' }} />
               )}
             </p>
             {hermioneDone && (
               <>
-                <span style={{ color: '#c084fc', fontSize: '15px', fontFamily: 'Georgia, serif', display: 'block', textAlign: 'right', lineHeight: 1, marginTop: '3px' }}>"</span>
-                <p className="font-cinzel" style={{ color: '#c084fc', fontSize: '9px', fontWeight: 700, letterSpacing: '1.2px', margin: '4px 0 0', textAlign: 'right' }}>— HERMIONE GRANGER</p>
+                <span style={{ color: '#c084fc', fontSize: '18px', fontFamily: 'Georgia, serif', display: 'block', textAlign: 'right', lineHeight: 1, marginTop: '4px' }}>"</span>
+                <p className="font-cinzel" style={{ color: '#c084fc', fontSize: '11px', fontWeight: 700, letterSpacing: '1px', margin: '4px 0 0', textAlign: 'right' }}>— HERMIONE GRANGER</p>
               </>
             )}
           </div>
@@ -620,7 +620,7 @@ export default function RoundsPage() {
                       background: 'linear-gradient(135deg, rgba(28, 14, 6, 0.97) 0%, rgba(16, 7, 3, 0.99) 100%)',
                       border: '1.5px solid #f97316',
                       borderRadius: '12px',
-                      padding: '10px 12px 8px',
+                      padding: '14px 16px 12px',
                       width: '100%',
                       position: 'relative',
                       boxShadow: '0 0 16px rgba(249, 115, 22, 0.25), 0 6px 18px rgba(0,0,0,0.8)',
@@ -628,7 +628,7 @@ export default function RoundsPage() {
                       marginBottom: '8px',
                       opacity: modalCharText.length > 0 ? 1 : 0,
                       transition: 'opacity 0.3s ease',
-                      minHeight: '95px',
+                      minHeight: '110px',
                     }}
                   >
                     {/* Bubble Tail pointing down */}
@@ -658,27 +658,26 @@ export default function RoundsPage() {
                         borderTop: '7px solid #100703',
                       }}
                     />
-                    <span style={{ color: '#fb923c', fontSize: '13px', fontFamily: 'Georgia, serif', display: 'block', lineHeight: 1, marginBottom: '2px' }}>"</span>
+                    <span style={{ color: '#fb923c', fontSize: '18px', fontFamily: 'Georgia, serif', display: 'block', lineHeight: 1, marginBottom: '4px' }}>"</span>
                     <p
                       style={{
                         color: '#fed7aa',
-                        fontSize: '10.5px',
-                        lineHeight: 1.45,
+                        fontSize: '13px',
+                        lineHeight: 1.6,
                         margin: 0,
                         fontFamily: "'Playfair Display', Georgia, serif",
                         fontStyle: 'italic',
-                        minHeight: '58px',
                       }}
                     >
                       {modalCharText}
                       {!modalCharDone && modalCharText.length > 0 && (
-                        <span style={{ display: 'inline-block', width: '2px', height: '10px', background: '#f97316', marginLeft: '2px', animation: 'candleFloat 0.6s ease-in-out infinite', verticalAlign: 'middle' }} />
+                        <span style={{ display: 'inline-block', width: '2px', height: '13px', background: '#f97316', marginLeft: '2px', animation: 'candleFloat 0.6s ease-in-out infinite', verticalAlign: 'middle' }} />
                       )}
                     </p>
                     {modalCharDone && (
                       <>
-                        <span style={{ color: '#fb923c', fontSize: '13px', fontFamily: 'Georgia, serif', display: 'block', textAlign: 'right', lineHeight: 1, marginTop: '2px' }}>"</span>
-                        <p className="font-cinzel" style={{ color: '#fb923c', fontSize: '8.5px', fontWeight: 700, letterSpacing: '1px', margin: '3px 0 0', textAlign: 'right' }}>
+                        <span style={{ color: '#fb923c', fontSize: '18px', fontFamily: 'Georgia, serif', display: 'block', textAlign: 'right', lineHeight: 1, marginTop: '4px' }}>"</span>
+                        <p className="font-cinzel" style={{ color: '#fb923c', fontSize: '11px', fontWeight: 700, letterSpacing: '1px', margin: '4px 0 0', textAlign: 'right' }}>
                           — RON WEASLEY
                         </p>
                       </>
@@ -708,7 +707,7 @@ export default function RoundsPage() {
                     flexDirection: 'column',
                     alignItems: 'center',
                     flexShrink: 0,
-                    width: '230px',
+                    width: '260px',
                     transform: modalCharIn ? 'translateY(0)' : 'translateY(40px)',
                     opacity: modalCharIn ? 1 : 0,
                     transition: 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease',
@@ -720,7 +719,7 @@ export default function RoundsPage() {
                       background: 'linear-gradient(135deg, rgba(8, 12, 28, 0.97) 0%, rgba(4, 6, 16, 0.99) 100%)',
                       border: '1.5px solid #c084fc',
                       borderRadius: '12px',
-                      padding: '10px 12px 8px',
+                      padding: '14px 16px 12px',
                       width: '100%',
                       position: 'relative',
                       boxShadow: '0 0 16px rgba(192, 132, 252, 0.25), 0 6px 18px rgba(0,0,0,0.8)',
@@ -728,7 +727,7 @@ export default function RoundsPage() {
                       marginBottom: '8px',
                       opacity: modalCharText.length > 0 ? 1 : 0,
                       transition: 'opacity 0.3s ease',
-                      minHeight: '100px',
+                      minHeight: '120px',
                     }}
                   >
                     {/* Bubble Tail pointing down */}
@@ -758,27 +757,26 @@ export default function RoundsPage() {
                         borderTop: '7px solid #040610',
                       }}
                     />
-                    <span style={{ color: '#c084fc', fontSize: '13px', fontFamily: 'Georgia, serif', display: 'block', lineHeight: 1, marginBottom: '2px' }}>"</span>
+                    <span style={{ color: '#c084fc', fontSize: '18px', fontFamily: 'Georgia, serif', display: 'block', lineHeight: 1, marginBottom: '2px' }}>"</span>
                     <p
                       style={{
                         color: '#fed7aa',
-                        fontSize: '10px',
-                        lineHeight: 1.45,
+                        fontSize: '13px',
+                        lineHeight: 1.6,
                         margin: 0,
                         fontFamily: "'Playfair Display', Georgia, serif",
                         fontStyle: 'italic',
-                        minHeight: '64px',
                       }}
                     >
                       {modalCharText}
                       {!modalCharDone && modalCharText.length > 0 && (
-                        <span style={{ display: 'inline-block', width: '2px', height: '10px', background: '#c084fc', marginLeft: '2px', animation: 'candleFloat 0.6s ease-in-out infinite', verticalAlign: 'middle' }} />
+                        <span style={{ display: 'inline-block', width: '2px', height: '13px', background: '#c084fc', marginLeft: '2px', animation: 'candleFloat 0.6s ease-in-out infinite', verticalAlign: 'middle' }} />
                       )}
                     </p>
                     {modalCharDone && (
                       <>
-                        <span style={{ color: '#c084fc', fontSize: '13px', fontFamily: 'Georgia, serif', display: 'block', textAlign: 'right', lineHeight: 1, marginTop: '2px' }}>"</span>
-                        <p className="font-cinzel" style={{ color: '#c084fc', fontSize: '8.5px', fontWeight: 700, letterSpacing: '1px', margin: '3px 0 0', textAlign: 'right' }}>
+                        <span style={{ color: '#c084fc', fontSize: '18px', fontFamily: 'Georgia, serif', display: 'block', textAlign: 'right', lineHeight: 1, marginTop: '2px' }}>"</span>
+                        <p className="font-cinzel" style={{ color: '#c084fc', fontSize: '11px', fontWeight: 700, letterSpacing: '1px', margin: '3px 0 0', textAlign: 'right' }}>
                           — HERMIONE GRANGER
                         </p>
                       </>
@@ -808,7 +806,7 @@ export default function RoundsPage() {
                     flexDirection: 'column',
                     alignItems: 'center',
                     flexShrink: 0,
-                    width: '230px',
+                    width: '260px',
                     transform: modalCharIn ? 'translateY(0)' : 'translateY(40px)',
                     opacity: modalCharIn ? 1 : 0,
                     transition: 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease',
@@ -820,7 +818,7 @@ export default function RoundsPage() {
                       background: 'linear-gradient(135deg, rgba(20, 16, 4, 0.97) 0%, rgba(10, 8, 2, 0.99) 100%)',
                       border: '1.5px solid #ffd700',
                       borderRadius: '12px',
-                      padding: '10px 12px 8px',
+                      padding: '14px 16px 12px',
                       width: '100%',
                       position: 'relative',
                       boxShadow: '0 0 16px rgba(255, 215, 0, 0.25), 0 6px 18px rgba(0,0,0,0.8)',
@@ -828,7 +826,7 @@ export default function RoundsPage() {
                       marginBottom: '8px',
                       opacity: modalCharText.length > 0 ? 1 : 0,
                       transition: 'opacity 0.3s ease',
-                      minHeight: '95px',
+                      minHeight: '120px',
                     }}
                   >
                     {/* Bubble Tail pointing down */}
@@ -858,27 +856,26 @@ export default function RoundsPage() {
                         borderTop: '7px solid #0a0802',
                       }}
                     />
-                    <span style={{ color: '#ffd700', fontSize: '13px', fontFamily: 'Georgia, serif', display: 'block', lineHeight: 1, marginBottom: '2px' }}>"</span>
+                    <span style={{ color: '#ffd700', fontSize: '18px', fontFamily: 'Georgia, serif', display: 'block', lineHeight: 1, marginBottom: '2px' }}>"</span>
                     <p
                       style={{
                         color: '#fef08a',
-                        fontSize: '10px',
-                        lineHeight: 1.45,
+                        fontSize: '13px',
+                        lineHeight: 1.6,
                         margin: 0,
                         fontFamily: "'Playfair Display', Georgia, serif",
                         fontStyle: 'italic',
-                        minHeight: '62px',
                       }}
                     >
                       {modalCharText}
                       {!modalCharDone && modalCharText.length > 0 && (
-                        <span style={{ display: 'inline-block', width: '2px', height: '10px', background: '#ffd700', marginLeft: '2px', animation: 'candleFloat 0.6s ease-in-out infinite', verticalAlign: 'middle' }} />
+                        <span style={{ display: 'inline-block', width: '2px', height: '13px', background: '#ffd700', marginLeft: '2px', animation: 'candleFloat 0.6s ease-in-out infinite', verticalAlign: 'middle' }} />
                       )}
                     </p>
                     {modalCharDone && (
                       <>
-                        <span style={{ color: '#ffd700', fontSize: '13px', fontFamily: 'Georgia, serif', display: 'block', textAlign: 'right', lineHeight: 1, marginTop: '2px' }}>"</span>
-                        <p className="font-cinzel" style={{ color: '#ffd700', fontSize: '8.5px', fontWeight: 700, letterSpacing: '1px', margin: '3px 0 0', textAlign: 'right' }}>
+                        <span style={{ color: '#ffd700', fontSize: '18px', fontFamily: 'Georgia, serif', display: 'block', textAlign: 'right', lineHeight: 1, marginTop: '2px' }}>"</span>
+                        <p className="font-cinzel" style={{ color: '#ffd700', fontSize: '11px', fontWeight: 700, letterSpacing: '1px', margin: '3px 0 0', textAlign: 'right' }}>
                           — HARRY POTTER
                         </p>
                       </>
