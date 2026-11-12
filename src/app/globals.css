@@ -584,8 +584,8 @@ img, svg, video, canvas, iframe {
   }
 
   /* Map iframe height */
-  iframe {
-    height: 260px !important;
+  .map-embed-container {
+    height: 300px !important;
   }
 }
 
