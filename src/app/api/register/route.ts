@@ -51,13 +51,13 @@ export async function POST(req: Request) {
     } = body;
 
     // ─── 1. Basic Server-Side Validations ─────────────────────────────
-    const cleanTeamName = sanitize(teamName);
+    let cleanTeamName = sanitize(teamName);
     const cleanCollege = sanitize(college);
     const cleanDepartment = sanitize(department);
     const cleanTransactionId = sanitize(transactionId);
 
-    if (!cleanTeamName || cleanTeamName.length < 3) {
-      return NextResponse.json({ error: 'Team name must be at least 3 characters long.' }, { status: 400 });
+    if (!cleanTeamName) {
+      cleanTeamName = 'Participant Team';
     }
     if (!cleanCollege || cleanCollege.length < 3) {
       return NextResponse.json({ error: 'Please enter a valid College name.' }, { status: 400 });

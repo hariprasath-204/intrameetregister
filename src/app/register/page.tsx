@@ -252,7 +252,6 @@ function RegisterForm() {
 
   // ── Step validation ──
   const validateStep1 = () => {
-    if (!teamName.trim()) return 'Please enter your Team Name.';
     if (!college.trim()) return 'Please enter your College / Academy name.';
     if (!department.trim()) return 'Please enter your Department name.';
     return '';
@@ -355,12 +354,13 @@ function RegisterForm() {
 
     setSubmitting(true);
     try {
+      const resolvedTeamName = teamName.trim() || `${members[leaderIdx]?.name?.trim() || 'Team'}'s Team`;
       // Post to our secure server-side endpoint with server-side validation & 200 cap enforcement
       const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          teamName: teamName.trim(),
+          teamName: resolvedTeamName,
           college: college.trim(),
           department: department.trim(),
           members,
@@ -552,15 +552,8 @@ function RegisterForm() {
         {step === 1 && (
           <div>
             <h2 className="font-cinzel" style={{ fontSize: '20px', fontWeight: 800, color: '#ffd700', marginBottom: '24px' }}>
-              🏫 Phase 1 — College & Team Details
+              🏫 Phase 1 — College Details
             </h2>
-
-            {/* Team Name */}
-            <div style={{ marginBottom: '18px' }}>
-              <label style={labelStyle}>Team Name *</label>
-              <input type="text" placeholder="e.g. Order of the Binary" value={teamName}
-                onChange={e => setTeamName(e.target.value)} style={inputStyle} />
-            </div>
 
             {/* College */}
             <div style={{ marginBottom: '18px' }}>
