@@ -529,9 +529,6 @@ function RegisterForm() {
         <h1 className="font-cinzel gold-gradient-text" style={{ fontSize: '32px', fontWeight: 900 }}>
           Enrol In The Goblet of Code
         </h1>
-        <p style={{ color: '#9ca3af', fontSize: '14px', marginTop: '6px' }} suppressHydrationWarning>
-          Register your wizarding team for Codathon 2K26 · Entry fee: ₹{config.entryFee}
-        </p>
       </div>
 
       {/* Step Indicator */}
