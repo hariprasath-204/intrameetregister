@@ -311,54 +311,6 @@ export const INITIAL_PRIZES: import('../types').PrizePosition[] = [
   },
 ];
 
-export const ROUND_1_QUESTIONS: QuizQuestion[] = [
-  {
-    id: "q-1",
-    question: "Which magical Data Structure resembles the Pensieve, where the last memory placed is the first to be extracted (LIFO)?",
-    spellContext: "Pensieve Memory Retrieval Spell",
-    options: ["Queue (Wingardium)", "Stack (Accio LIFO)", "Binary Search Tree", "Linked List"],
-    correctIndex: 1,
-    points: 4,
-    explanation: "A Stack operates on Last-In, First-Out (LIFO), perfectly mirroring the Pensieve extraction charm!"
-  },
-  {
-    id: "q-2",
-    question: "What is the worst-case time complexity of the QuickSort spell when selecting an unlucky pivot against a Horntail dragon?",
-    spellContext: "Triwizard Sorting Charm",
-    options: ["O(N log N)", "O(N²)", "O(log N)", "O(N!)"],
-    correctIndex: 1,
-    points: 4,
-    explanation: "In the worst case (already sorted with poorest pivot), QuickSort degrades to O(N²)."
-  },
-  {
-    id: "q-3",
-    question: "Which algorithm traversal should the Marauder's Map use to find the shortest corridor between the Gryffindor Tower and the Kitchens?",
-    spellContext: "Marauder's Map Pathfinding",
-    options: ["Depth First Search (DFS)", "Breadth First Search (BFS)", "Pre-order Traversal", "Bubble Sort"],
-    correctIndex: 1,
-    points: 4,
-    explanation: "BFS explores unweighted graphs level by level, guaranteeing the shortest magical path!"
-  },
-  {
-    id: "q-4",
-    question: "What spell prevents circular memory leaks in JavaScript closures when dealing with the Room of Requirement?",
-    spellContext: "Memory Exorcism Charm",
-    options: ["Nullifying unused object references", "Infinite Recursion Loop", "Using var everywhere", "Bypassing the Garbage Collector"],
-    correctIndex: 0,
-    points: 4,
-    explanation: "Removing references and clearing event listeners/timers allows the V8 garbage collector to free enchanted memory."
-  },
-  {
-    id: "q-5",
-    question: "In React sorcery, which hook is conjured to maintain mutable references across re-renders without triggering a re-render spell?",
-    spellContext: "State Preservation Enchantment",
-    options: ["useState()", "useEffect()", "useRef()", "useReducer()"],
-    correctIndex: 2,
-    points: 4,
-    explanation: "useRef holds a mutable object whose .current property persists without invoking component re-renders."
-  }
-];
-
 export const INITIAL_HOUSE_CUP_QUESTIONS: import('../types').HouseCupDailyQuestion[] = [
   {
     id: "hcq-1",

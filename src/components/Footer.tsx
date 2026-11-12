@@ -117,7 +117,7 @@ export const Footer: React.FC = () => {
             >
               <li>
                 <Link
-                  href="/rounds/1"
+                  href="/rounds"
                   style={{
                     color: '#d1d5db',
                     textDecoration: 'none',
@@ -134,7 +134,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
-                  href="/rounds/2"
+                  href="/rounds"
                   style={{
                     color: '#d1d5db',
                     textDecoration: 'none',
@@ -151,7 +151,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
-                  href="/rounds/3"
+                  href="/rounds"
                   style={{
                     color: '#d1d5db',
                     textDecoration: 'none',
