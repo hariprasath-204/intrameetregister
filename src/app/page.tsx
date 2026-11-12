@@ -177,16 +177,17 @@ export default function HomePage() {
             />
           </div>
 
-          {/* Trio Character Illustration (Team of 3) */}
-          <div style={{ display: 'flex', justifyContent: 'center', margin: '0 auto 24px' }}>
+          {/* Trio Character Illustration (Team of 3) - Larger size */}
+          <div style={{ display: 'flex', justifyContent: 'center', margin: '10px auto 28px' }}>
             <img
               src="/hp-assets/golden-trio.png"
               alt="Team of 3 Coders"
               style={{
-                maxWidth: '280px',
-                width: '70%',
+                maxWidth: '420px',
+                width: '88%',
                 height: 'auto',
-                filter: 'drop-shadow(0 10px 25px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 30px rgba(255, 215, 0, 0.25))',
+                filter: 'drop-shadow(0 15px 35px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 35px rgba(255, 215, 0, 0.35))',
+                animation: 'candleFloat 5s ease-in-out infinite',
               }}
             />
           </div>

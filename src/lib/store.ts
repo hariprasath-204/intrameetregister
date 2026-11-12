@@ -113,6 +113,25 @@ const notifyListeners = () => {
   }
 };
 
+// Listen across multiple browser tabs / windows via the native storage event
+if (isBrowser) {
+  window.addEventListener('storage', (e) => {
+    if (e.key && Object.values(STORAGE_KEYS).includes(e.key)) {
+      if (e.key === STORAGE_KEYS.EVENT_CONFIG && e.newValue) {
+        try {
+          memoryStore.eventConfig = JSON.parse(e.newValue);
+        } catch { /* ignore */ }
+      }
+      notifyListeners();
+    }
+  });
+  window.addEventListener('hogwarts-store-change', () => {
+    listeners.forEach(fn => {
+      try { fn(); } catch { /* ignore */ }
+    });
+  });
+}
+
 // Strip undefined values because Firestore throws an exception on undefined
 function sanitizeForFirestore(obj: any): any {
   if (obj === null || typeof obj !== 'object') return obj;
@@ -149,6 +168,7 @@ export async function syncFromFirestore() {
       const remoteConfig = configSnap.data() as EventConfig;
       memoryStore.eventConfig = remoteConfig;
       localStorage.setItem(STORAGE_KEYS.EVENT_CONFIG, JSON.stringify(remoteConfig));
+      notifyListeners();
     }
 
     // 2. Fetch registrations (Only allowed if authenticated as admin or user's own ticket)
