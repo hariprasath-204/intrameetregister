@@ -223,6 +223,7 @@ export default function HomePage() {
 
       {/* ─── Harry Potter Themed FAQ & Real College Map Section ─── */}
       <section
+        id="help"
         style={{
           position: 'relative',
           padding: '90px 20px 100px',

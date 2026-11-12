@@ -33,17 +33,14 @@ export const Navbar: React.FC = () => {
     router.push('/login');
   };
 
-  // Menu items: Home, Rounds, Schedule, Winning Prize, Leaderboard, Enrol
+  // Menu items: Home, Rounds, Schedule, Winning Prize, Help, Enrol
   const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/rounds', label: 'Rounds' },
     { href: '/schedule', label: 'Schedule' },
     { href: '/prizes', label: 'Winning Prize' },
-    { href: '/leaderboard', label: 'Leaderboard' },
+    { href: '/#help', label: 'Help' },
     { href: '/register', label: 'Enrol' },
-    ...(isAdmin ? [{ href: '/admin', label: 'Sanctum' }] : []),
-    ...(activeTeam ? [{ href: '/team', label: 'Team Room' }] : []),
-    ...(!activeTeam && !isAdmin ? [{ href: '/login', label: 'Login' }] : []),
   ];
 
   return (
