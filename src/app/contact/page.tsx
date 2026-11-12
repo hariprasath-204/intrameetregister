@@ -48,9 +48,7 @@ export default function ContactPage() {
     return () => unsub();
   }, []);
 
-  const contacts: ContactPerson[] = config.contacts && config.contacts.length > 0
-    ? config.contacts
-    : (INITIAL_EVENT_CONFIG.contacts || []);
+  const contacts: ContactPerson[] = config.contacts || [];
 
   // Distinct categories
   const categories = ['All', ...Array.from(new Set(contacts.map(c => c.category)))];
@@ -188,6 +186,30 @@ export default function ContactPage() {
           gap: '36px',
         }}
       >
+        {contacts.length === 0 && (
+          <div
+            style={{
+              textAlign: 'center',
+              padding: '60px 24px',
+              background: 'linear-gradient(160deg, rgba(16, 20, 38, 0.94) 0%, rgba(9, 12, 24, 0.98) 100%)',
+              border: '1.5px solid rgba(212, 175, 55, 0.35)',
+              borderRadius: '20px',
+              boxShadow: '0 15px 40px rgba(0, 0, 0, 0.7)',
+            }}
+          >
+            <div style={{ fontSize: '48px', marginBottom: '16px' }}>📭</div>
+            <h3
+              className="font-cinzel"
+              style={{ color: '#ffd700', fontSize: '20px', fontWeight: 800, margin: '0 0 8px' }}
+            >
+              Contact Details Coming Soon
+            </h3>
+            <p style={{ color: '#94a3b8', fontSize: '14px', margin: 0 }}>
+              Contact information will be updated by the admin before the event.
+            </p>
+          </div>
+        )}
+
         {Object.entries(groupedContacts).map(([categoryName, personList]) => (
           <div
             key={categoryName}
