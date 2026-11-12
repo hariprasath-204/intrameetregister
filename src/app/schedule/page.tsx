@@ -83,10 +83,7 @@ export default function SchedulePage() {
             <MapPinIcon size={16} style={{ color: '#ffd700' }} />
             <span>PG Lab, Ayya Nadar Janaki Ammal College</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <ClockIcon size={16} style={{ color: '#ffd700' }} />
-            <span>08:30 AM to 05:45 PM</span>
-          </div>
+
         </div>
       </div>
 
