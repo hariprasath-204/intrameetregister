@@ -68,7 +68,7 @@ export default function ContactPage() {
     <div
       style={{
         minHeight: 'calc(100vh - 120px)',
-        backgroundImage: `radial-gradient(ellipse at 50% 20%, rgba(10, 14, 28, 0.85) 0%, rgba(4, 6, 14, 0.98) 85%), url('/hp-assets/hero-bg.jpg')`,
+        backgroundImage: `radial-gradient(ellipse at 50% 20%, rgba(10, 14, 28, 0.85) 0%, rgba(4, 6, 14, 0.98) 85%), url('/hp-assets/anjac-hero-bg.jpg')`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         backgroundAttachment: 'fixed',

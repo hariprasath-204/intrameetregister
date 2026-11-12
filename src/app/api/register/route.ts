@@ -216,7 +216,7 @@ export async function POST(req: Request) {
       teamSize: 3,
       members: companionMembers,
       paymentStatus: 'pending',
-      paymentAmount: 150,
+      paymentAmount: 600,
       transactionId: cleanTransactionId,
       paymentProofUrl: paymentProofUrl ? sanitize(paymentProofUrl) : '',
       preferredPassword: preferredPassword ? sanitize(preferredPassword) : '',

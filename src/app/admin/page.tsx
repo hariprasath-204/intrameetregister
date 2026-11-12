@@ -119,12 +119,8 @@ export default function AdminPage() {
     };
     load();
 
-    // Fetch live registrations from server API to guarantee syncing with Firebase
-    const token = typeof window !== 'undefined' ? localStorage.getItem('hogwarts_admin_token') : null;
-    if (token) {
-      fetch('/api/admin/registrations', {
-        headers: { Authorization: `Bearer ${token}` }
-      })
+    // Fetch live registrations from Firestore via server API (no auth required)
+    fetch('/api/admin/registrations')
       .then(res => res.json())
       .then(data => {
         if (data.registrations && Array.isArray(data.registrations)) {
@@ -135,7 +131,6 @@ export default function AdminPage() {
         }
       })
       .catch(err => console.warn('Admin registrations fetch note:', err));
-    }
 
     const unsub = subscribeToStore(load);
     return () => unsub();

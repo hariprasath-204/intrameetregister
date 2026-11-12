@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     siteName: "Codathon 2K26",
     images: [
       {
-        url: "/hp-assets/hero-bg.jpg",
+        url: "/hp-assets/anjac-hero-bg.jpg",
         width: 1200,
         height: 630,
         alt: "Codathon 2K26 - ANJAC National Level Coding Championship",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Codathon 2K26 | ANJAC Department of Computer Application",
     description: "National Level Codathon 2K26 on January 10, 2026 at PG Lab, ANJAC. Teams of 3 competing in C++ and Java!",
-    images: ["/hp-assets/hero-bg.jpg"],
+    images: ["/hp-assets/anjac-hero-bg.jpg"],
   },
 };
 
