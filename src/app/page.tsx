@@ -354,15 +354,24 @@ export default function HomePage() {
                 paddingBottom: '16px',
               }}
             >
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '22px' }}>🏰</span>
-                  <span className="font-cinzel" style={{ fontSize: '18px', fontWeight: 900, color: '#ffd700' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                <img
+                  src="/hp-assets/anjac-logo.png"
+                  alt="ANJAC College Logo"
+                  style={{
+                    width: '46px',
+                    height: '46px',
+                    objectFit: 'contain',
+                    filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.6))',
+                  }}
+                />
+                <div>
+                  <div className="font-cinzel" style={{ fontSize: '18px', fontWeight: 900, color: '#ffd700' }}>
                     Tournament Grounds • ANJAC PG Lab
-                  </span>
-                </div>
-                <div style={{ color: '#94a3b8', fontSize: '13px', marginTop: '4px' }}>
-                  Ayya Nadar Janaki Ammal College (Autonomous), Sivakasi, Tamil Nadu
+                  </div>
+                  <div style={{ color: '#94a3b8', fontSize: '13px', marginTop: '4px' }}>
+                    Ayya Nadar Janaki Ammal College (Autonomous), Sivakasi, Tamil Nadu
+                  </div>
                 </div>
               </div>
 
