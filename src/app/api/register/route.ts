@@ -239,6 +239,26 @@ export async function POST(req: Request) {
       }
     }
 
+    // Trigger Harry Potter acceptance email to all 3 registered members asynchronously
+    try {
+      const emailEndpoint = new URL('/api/send-registration-email', req.url).toString();
+      fetch(emailEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          registrationId: teamId,
+          college: cleanCollege,
+          department: cleanDepartment,
+          members: sanitizedMembers,
+          transactionId: cleanTransactionId,
+          amount: 600,
+          paymentStatus: 'pending',
+        }),
+      }).catch((emailErr) => console.warn('Background email trigger note:', emailErr));
+    } catch {
+      // Best-effort non-blocking email trigger
+    }
+
     return NextResponse.json({
       success: true,
       team: newRegistrationData,

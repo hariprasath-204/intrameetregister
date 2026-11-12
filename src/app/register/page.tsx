@@ -403,6 +403,53 @@ function RegisterForm() {
           </p>
         </div>
 
+        {/* Notice to download PDF */}
+        <div
+          style={{
+            background: 'linear-gradient(135deg, rgba(212,175,55,0.18), rgba(255,215,0,0.08))',
+            border: '1.5px solid #ffd700',
+            borderRadius: '12px',
+            padding: '16px 20px',
+            marginBottom: '24px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '16px',
+            flexWrap: 'wrap',
+            boxShadow: '0 0 20px rgba(255, 215, 0, 0.2)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span style={{ fontSize: '28px' }}>📥</span>
+            <div>
+              <div className="font-cinzel" style={{ color: '#ffd700', fontWeight: 800, fontSize: '15px' }}>
+                Download &amp; Save Your Registration PDF Pass
+              </div>
+              <div style={{ color: '#cbd5e1', fontSize: '12.5px', marginTop: '2px' }}>
+                Please download your official pass now or check anytime under the <strong>Registration Status</strong> menu.
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="btn-ww-primary"
+            style={{
+              padding: '10px 22px',
+              fontSize: '13px',
+              fontWeight: 800,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <DownloadIcon size={16} />
+            <span>Download PDF Pass</span>
+          </button>
+        </div>
+
         <div className="parchment-scroll ticket-container" style={{ padding: '36px 32px', marginBottom: '30px' }}>
           <div className="ticket-header-row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #8c6d3b', paddingBottom: '20px', marginBottom: '24px', gap: '14px' }}>
             <div>
@@ -488,11 +535,11 @@ function RegisterForm() {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '16px' }}>
-          <button onClick={() => window.print()} className="btn-hogwarts-primary" style={{ fontSize: '14px', padding: '12px 28px' }}>
-            <DownloadIcon size={16} /> Print Hogwarts Pass
+          <button onClick={() => window.print()} className="btn-hogwarts-primary" style={{ fontSize: '14px', padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <DownloadIcon size={16} /> Download / Print PDF Pass
           </button>
           <Link href={`/ticket?id=${registeredTeam.id}`} className="btn-hogwarts-secondary" style={{ fontSize: '14px', padding: '12px 24px' }}>
-            View in Pass Portal
+            Check Registration Status
           </Link>
           <button
             onClick={() => {

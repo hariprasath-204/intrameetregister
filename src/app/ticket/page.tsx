@@ -40,14 +40,14 @@ function TicketContent() {
   };
 
   return (
-    <div style={{ maxWidth: '820px', margin: '40px auto', padding: '0 20px' }}>
+    <div style={{ maxWidth: '880px', margin: '40px auto', padding: '0 20px' }}>
       <div style={{ textAlign: 'center', marginBottom: '32px' }}>
         <div style={{ fontSize: '42px', marginBottom: '8px' }}>🎟</div>
         <h1 className="font-cinzel gold-gradient-text" style={{ fontSize: '34px', fontWeight: 900 }}>
-          Codathon 2K26 — Registration Pass Retrieval
+          Registration Status &amp; PDF Pass
         </h1>
         <p style={{ color: '#9ca3af', fontSize: '14px', marginTop: '6px' }}>
-          Enter your Registration ID (e.g. HOG-2026-7A1B) or Leader Email to view and print your official pass
+          Search with your Registration ID (e.g. HOG-2026-XXXX) or Member Email to view team details and download your official PDF pass.
         </p>
       </div>
 
@@ -131,24 +131,26 @@ function TicketContent() {
             {/* Members List */}
             {ticket.members && ticket.members.length > 0 && (
               <div style={{ borderTop: '1px dashed #8c6d3b', paddingTop: '14px', marginBottom: '20px' }}>
-                <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700, marginBottom: '6px' }}>
-                  COMPANION WIZARDS ({ticket.members.length}):
+                <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700, marginBottom: '8px' }}>
+                  REGISTERED TEAM PARTICIPANTS ({ticket.members.length}):
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
                   {ticket.members.map((m, idx) => (
-                    <span
+                    <div
                       key={idx}
                       style={{
-                        background: 'rgba(140, 109, 59, 0.15)',
-                        padding: '4px 10px',
-                        borderRadius: '4px',
-                        fontSize: '12px',
+                        background: 'rgba(140, 109, 59, 0.12)',
+                        border: '1px solid rgba(140, 109, 59, 0.25)',
+                        padding: '8px 12px',
+                        borderRadius: '6px',
+                        fontSize: '12.5px',
                         color: '#2b1f14',
-                        fontWeight: 600,
                       }}
                     >
-                      ✦ {m.name} ({m.college || ticket.college})
-                    </span>
+                      <div style={{ fontWeight: 800 }}>✦ {m.name}</div>
+                      {m.rollNo && <div style={{ fontSize: '11px', color: '#5c4826' }}>Roll No: {m.rollNo}</div>}
+                      {m.phone && <div style={{ fontSize: '11px', color: '#5c4826' }}>Phone: {m.phone}</div>}
+                    </div>
                   ))}
                 </div>
               </div>
@@ -171,7 +173,7 @@ function TicketContent() {
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#dcfce7', border: '1px solid #16a34a', padding: '6px 14px', borderRadius: '6px' }}>
                     <CheckCircleIcon size={16} style={{ color: '#16a34a' }} />
                     <span style={{ fontSize: '12px', fontWeight: 800, color: '#166534' }}>
-                      OFFICIALLY VERIFIED BY DUMBLEDORE (₹{ticket.paymentAmount})
+                      REGISTRATION &amp; PAYMENT VERIFIED (₹{ticket.paymentAmount})
                     </span>
                   </div>
                 ) : ticket.paymentStatus === 'rejected' ? (
@@ -216,12 +218,12 @@ function TicketContent() {
             <button
               onClick={() => window.print()}
               className="btn-hogwarts-primary"
-              style={{ fontSize: '14px', padding: '12px 28px' }}
+              style={{ fontSize: '14px', padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
             >
-              <DownloadIcon size={16} /> Print Official Pass
+              <DownloadIcon size={16} /> Download / Print PDF Pass
             </button>
             <Link href="/rounds" className="btn-hogwarts-secondary" style={{ fontSize: '14px', padding: '12px 24px' }}>
-              Go to Trials Portal
+              View Event Rounds
             </Link>
           </div>
         </div>

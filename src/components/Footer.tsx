@@ -197,6 +197,24 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
+                  href="/ticket"
+                  style={{
+                    color: '#d1d5db',
+                    textDecoration: 'none',
+                    transition: 'color 0.2s',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontFamily: 'Cinzel, serif',
+                  }}
+                  className="hover:text-yellow-400"
+                >
+                  <span style={{ color: '#ffd700' }}>✦</span>
+                  Registration Status
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/register"
                   style={{
                     color: '#ffd700',

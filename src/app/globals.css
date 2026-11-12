@@ -498,3 +498,25 @@ html, body {
   }
 }
 
+/* Print Optimization for Registration PDF Pass */
+@media print {
+  header, footer, nav, button, .no-print, input, form {
+    display: none !important;
+  }
+  body, html {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .parchment-scroll, .ticket-container {
+    background: #ffffff !important;
+    border: 2px solid #8c6d3b !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+    padding: 20px !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+    page-break-inside: avoid !important;
+  }
+}
+
+
