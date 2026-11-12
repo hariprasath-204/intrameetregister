@@ -97,7 +97,7 @@ export const Footer: React.FC = () => {
             </p>
           </div>
 
-          {/* Col 2: The 3 Coding Rounds */}
+          {/* Col 2: Quick Links */}
           <div>
             <h4
               className="font-cinzel"
@@ -110,7 +110,7 @@ export const Footer: React.FC = () => {
                 textShadow: '0 0 10px rgba(255, 215, 0, 0.3)',
               }}
             >
-              The 3 Coding Rounds
+              Quick Links
             </h4>
             <ul
               style={{
@@ -120,24 +120,25 @@ export const Footer: React.FC = () => {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '10px',
-                fontSize: '12.5px',
+                fontSize: '13px',
               }}
             >
               <li>
                 <Link
-                  href="/rounds"
+                  href="/"
                   style={{
                     color: '#d1d5db',
                     textDecoration: 'none',
                     transition: 'color 0.2s',
-                    display: 'block',
-                    lineHeight: 1.45,
-                    fontFamily: 'Inter, system-ui, sans-serif',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontFamily: 'Cinzel, serif',
                   }}
                   className="hover:text-yellow-400"
                 >
-                  <span style={{ color: '#ffd700', marginRight: '6px' }}>✦</span>
-                  Round 1: The Algorithm Sprint <span style={{ color: '#9ca3af', fontSize: '11.5px' }}>(Individual Coding Round)</span>
+                  <span style={{ color: '#ffd700' }}>✦</span>
+                  Home
                 </Link>
               </li>
               <li>
@@ -147,46 +148,88 @@ export const Footer: React.FC = () => {
                     color: '#d1d5db',
                     textDecoration: 'none',
                     transition: 'color 0.2s',
-                    display: 'block',
-                    lineHeight: 1.45,
-                    fontFamily: 'Inter, system-ui, sans-serif',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontFamily: 'Cinzel, serif',
                   }}
                   className="hover:text-yellow-400"
                 >
-                  <span style={{ color: '#ffd700', marginRight: '6px' }}>✦</span>
-                  Round 2: The Silent Relay <span style={{ color: '#9ca3af', fontSize: '11.5px' }}>(Team Relay Coding Round)</span>
+                  <span style={{ color: '#ffd700' }}>✦</span>
+                  Rounds
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/rounds"
+                  href="/schedule"
                   style={{
                     color: '#d1d5db',
                     textDecoration: 'none',
                     transition: 'color 0.2s',
-                    display: 'block',
-                    lineHeight: 1.45,
-                    fontFamily: 'Inter, system-ui, sans-serif',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontFamily: 'Cinzel, serif',
                   }}
                   className="hover:text-yellow-400"
                 >
-                  <span style={{ color: '#ffd700', marginRight: '6px' }}>✦</span>
-                  Round 3: The Code Siege <span style={{ color: '#9ca3af', fontSize: '11.5px' }}>(Team Collaboration Round)</span>
+                  <span style={{ color: '#ffd700' }}>✦</span>
+                  Schedule
                 </Link>
               </li>
-              <li style={{ marginTop: '2px' }}>
+              <li>
                 <Link
-                  href="/leaderboard"
-                  className="font-cinzel hover:text-yellow-300"
+                  href="/prizes"
+                  style={{
+                    color: '#d1d5db',
+                    textDecoration: 'none',
+                    transition: 'color 0.2s',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontFamily: 'Cinzel, serif',
+                  }}
+                  className="hover:text-yellow-400"
+                >
+                  <span style={{ color: '#ffd700' }}>✦</span>
+                  Winning Prize
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/register"
                   style={{
                     color: '#ffd700',
                     textDecoration: 'none',
                     transition: 'color 0.2s',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontFamily: 'Cinzel, serif',
                     fontWeight: 700,
-                    fontSize: '12.5px',
                   }}
+                  className="hover:text-yellow-300"
                 >
-                  🏆 Tournament Leaderboard
+                  <span style={{ color: '#ffd700' }}>⚡</span>
+                  Enrol Now
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#faq-section"
+                  style={{
+                    color: '#d1d5db',
+                    textDecoration: 'none',
+                    transition: 'color 0.2s',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    fontFamily: 'Cinzel, serif',
+                  }}
+                  className="hover:text-yellow-400"
+                >
+                  <span style={{ color: '#ffd700' }}>✦</span>
+                  Contact &amp; Map
                 </Link>
               </li>
             </ul>
