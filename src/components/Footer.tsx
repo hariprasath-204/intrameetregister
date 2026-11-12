@@ -216,7 +216,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
-                  href="/#faq-section"
+                  href="/contact"
                   style={{
                     color: '#d1d5db',
                     textDecoration: 'none',

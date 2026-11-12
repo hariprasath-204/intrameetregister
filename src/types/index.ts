@@ -57,6 +57,16 @@ export interface FAQItem {
   answer: string;
 }
 
+export interface ContactPerson {
+  id: string;
+  category: 'Venue & Transport' | 'Event & Rounds' | 'Registration & Payment' | 'General Enquiry' | string;
+  role: 'Faculty Coordinator' | 'Student Coordinator' | string;
+  name: string;
+  designation?: string;
+  phone: string;
+  email?: string;
+}
+
 export interface EventConfig {
   title: string;
   subtitle: string;
@@ -78,6 +88,7 @@ export interface EventConfig {
   discordUrl?: string;
   mapEmbedUrl?: string;
   faqs?: FAQItem[];
+  contacts?: ContactPerson[];
   prizePool: {
     first: string;
     second: string;

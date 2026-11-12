@@ -61,7 +61,7 @@ export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
-  const [activeTab, setActiveTab] = useState<'overview' | 'event' | 'schedule' | 'prizes' | 'rounds' | 'registrations' | 'announcements'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'event' | 'schedule' | 'prizes' | 'rounds' | 'registrations' | 'announcements' | 'contacts'>('overview');
 
   // State data
   const [config, setConfig] = useState<EventConfig>(INITIAL_EVENT_CONFIG);
@@ -456,6 +456,7 @@ export default function AdminPage() {
           { id: 'schedule', icon: '⏳', label: 'Timeline' },
           { id: 'prizes', icon: '🏅', label: 'Prizes' },
           { id: 'announcements', icon: '🦉', label: 'Owl Posts' },
+          { id: 'contacts', icon: '📞', label: 'Contacts' },
         ].map((t) => {
           const isActive = activeTab === t.id;
           return (
@@ -1820,6 +1821,120 @@ export default function AdminPage() {
               >
                 Close Preview
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          TAB: CONTACTS MANAGEMENT
+          ======================================================== */}
+      {activeTab === 'contacts' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          <div className="magic-card" style={{ padding: '24px' }}>
+            <h3 className="font-cinzel gold-gradient-text" style={{ fontSize: '18px', fontWeight: 800, marginBottom: '16px' }}>
+              ➕ Add New Contact Person
+            </h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const form = e.target as HTMLFormElement;
+                const fd = new FormData(form);
+                const newContact = {
+                  id: `c-${Date.now()}`,
+                  category: (fd.get('category') as string) || 'General Enquiry',
+                  role: (fd.get('role') as string) || 'Student Coordinator',
+                  name: (fd.get('name') as string) || '',
+                  designation: (fd.get('designation') as string) || '',
+                  phone: (fd.get('phone') as string) || '',
+                  email: (fd.get('email') as string) || '',
+                };
+                if (!newContact.name || !newContact.phone) {
+                  triggerToast('Name and Phone are required!');
+                  return;
+                }
+                const updatedContacts = [...(config.contacts || []), newContact];
+                const updatedConfig = { ...config, contacts: updatedContacts };
+                setConfig(updatedConfig);
+                saveEventConfig(updatedConfig);
+                triggerToast(`Contact "${newContact.name}" added!`);
+                form.reset();
+              }}
+            >
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Category *</label>
+                  <select name="category" defaultValue="General Enquiry" style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.4)', borderRadius: '6px', padding: '8px 10px', color: '#fff', fontSize: '13px' }}>
+                    <option value="Registration & Payment">Registration &amp; Payment</option>
+                    <option value="Venue & Transport">Venue &amp; Transport</option>
+                    <option value="Event & Rounds">Event &amp; Rounds</option>
+                    <option value="General Enquiry">General Enquiry</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Role *</label>
+                  <select name="role" defaultValue="Student Coordinator" style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.4)', borderRadius: '6px', padding: '8px 10px', color: '#fff', fontSize: '13px' }}>
+                    <option value="Faculty Coordinator">Faculty Coordinator</option>
+                    <option value="Student Coordinator">Student Coordinator</option>
+                    <option value="Head of Department">Head of Department</option>
+                    <option value="Lab In-Charge">Lab In-Charge</option>
+                  </select>
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Person Name *</label>
+                  <input name="name" type="text" required placeholder="e.g. Dr. K. Subramanian" style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.4)', borderRadius: '6px', padding: '8px 10px', color: '#fff', fontSize: '13px' }} />
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '14px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Designation</label>
+                  <input name="designation" type="text" placeholder="e.g. Assistant Professor" style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.4)', borderRadius: '6px', padding: '8px 10px', color: '#fff', fontSize: '13px' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Mobile Number *</label>
+                  <input name="phone" type="text" required placeholder="e.g. 7358810478" style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.4)', borderRadius: '6px', padding: '8px 10px', color: '#fff', fontSize: '13px' }} />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Email (Optional)</label>
+                  <input name="email" type="email" placeholder="e.g. name@anjac.ac.in" style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.4)', borderRadius: '6px', padding: '8px 10px', color: '#fff', fontSize: '13px' }} />
+                </div>
+              </div>
+              <button type="submit" className="btn-hogwarts-primary" style={{ fontSize: '13px', padding: '10px 24px' }}>➕ Add Contact</button>
+            </form>
+          </div>
+
+          <div className="magic-card" style={{ padding: '24px' }}>
+            <h3 className="font-cinzel gold-gradient-text" style={{ fontSize: '18px', fontWeight: 800, marginBottom: '16px' }}>
+              📞 All Contact Persons ({(config.contacts || []).length})
+            </h3>
+            {(config.contacts || []).length === 0 && (
+              <div style={{ color: '#94a3b8', fontSize: '13px', padding: '20px 0', textAlign: 'center' }}>
+                No contacts added yet. Use the form above to add contact persons.
+              </div>
+            )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {(config.contacts || []).map((person) => {
+                const isFaculty = person.role.toLowerCase().includes('faculty') || person.role.toLowerCase().includes('head');
+                return (
+                  <div key={person.id} style={{ background: 'rgba(7, 9, 18, 0.7)', border: isFaculty ? '1px solid rgba(212, 175, 55, 0.4)' : '1px solid rgba(148, 163, 184, 0.2)', borderRadius: '12px', padding: '16px 18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                    <div style={{ flex: 1, minWidth: '200px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '4px' }}>
+                        <span className="font-cinzel" style={{ fontSize: '14px', fontWeight: 800, color: '#fff' }}>{person.name}</span>
+                        <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '9999px', fontWeight: 700, background: isFaculty ? 'rgba(212, 175, 55, 0.18)' : 'rgba(59, 130, 246, 0.18)', color: isFaculty ? '#ffd700' : '#60a5fa', border: isFaculty ? '1px solid rgba(212, 175, 55, 0.3)' : '1px solid rgba(59, 130, 246, 0.3)' }}>{person.role}</span>
+                        <span style={{ fontSize: '10px', padding: '2px 8px', borderRadius: '9999px', fontWeight: 600, background: 'rgba(255,255,255,0.06)', color: '#cbd5e1', border: '1px solid rgba(255,255,255,0.1)' }}>{person.category}</span>
+                      </div>
+                      <div style={{ color: '#94a3b8', fontSize: '12px' }}>
+                        {person.designation && <span>{person.designation} · </span>}
+                        📞 {person.phone}
+                        {person.email && <span> · ✉ {person.email}</span>}
+                      </div>
+                    </div>
+                    <button type="button" onClick={() => { if (confirm(`Remove "${person.name}" from contacts?`)) { const updated = (config.contacts || []).filter(c => c.id !== person.id); const updatedConfig = { ...config, contacts: updated }; setConfig(updatedConfig); saveEventConfig(updatedConfig); triggerToast(`"${person.name}" removed.`); } }} style={{ background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.4)', color: '#f87171', borderRadius: '6px', padding: '6px 14px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }}>
+                      🗑 Remove
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

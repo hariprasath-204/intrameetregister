@@ -35,7 +35,7 @@ export const Navbar: React.FC = () => {
     { href: '/rounds', label: 'Rounds' },
     { href: '/schedule', label: 'Schedule' },
     { href: '/prizes', label: 'Winning Prize' },
-    { href: '/#contact', label: 'Contact' },
+    { href: '/contact', label: 'Contact' },
     { href: '/register', label: 'Enrol' },
   ];
 
