@@ -101,7 +101,12 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
-    setIsAuthenticated(checkAdminAuth());
+    const authGranted = checkAdminAuth();
+    setIsAuthenticated(authGranted);
+    if (!authGranted) {
+      router.replace('/login');
+      return;
+    }
     const load = () => {
       setConfig(getEventConfig());
       setRounds(getRounds());
@@ -113,7 +118,7 @@ export default function AdminPage() {
     load();
     const unsub = subscribeToStore(load);
     return () => unsub();
-  }, []);
+  }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -260,55 +265,12 @@ export default function AdminPage() {
     triggerToast('Participant roster exported to CSV!');
   };
 
-  // If NOT Authenticated, show Login Screen
+  // If NOT Authenticated, show redirecting state
   if (!isAuthenticated) {
     return (
-      <div style={{ maxWidth: '440px', margin: '80px auto', padding: '0 20px' }}>
-        <div className="magic-card" style={{ padding: '40px 32px', textAlign: 'center' }}>
-          <div style={{ fontSize: '48px', marginBottom: '12px' }}>🗝</div>
-          <h1 className="font-cinzel gold-gradient-text" style={{ fontSize: '26px', fontWeight: 900 }}>
-            Headmaster Sanctum
-          </h1>
-          <p style={{ color: '#9ca3af', fontSize: '13px', marginTop: '6px', marginBottom: '24px' }}>
-            Whisper the Alohomora passkey to access event administrative controls
-          </p>
-
-          {authError && (
-            <div style={{ background: 'rgba(239, 68, 68, 0.2)', border: '1px solid #ef4444', borderRadius: '8px', padding: '10px', color: '#fca5a5', fontSize: '13px', marginBottom: '18px' }}>
-              {authError}
-            </div>
-          )}
-
-          <form onSubmit={handleLogin}>
-            <div style={{ marginBottom: '20px' }}>
-              <input
-                type="password"
-                required
-                placeholder="Enter Alohomora Spell Key..."
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                style={{
-                  width: '100%',
-                  background: 'rgba(0, 0, 0, 0.5)',
-                  border: '1px solid rgba(212, 175, 55, 0.4)',
-                  borderRadius: '8px',
-                  padding: '12px 16px',
-                  color: '#fff',
-                  fontSize: '14px',
-                  textAlign: 'center',
-                  fontFamily: 'monospace',
-                }}
-              />
-              <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '8px' }}>
-                Enter admin password to access controls
-              </div>
-            </div>
-
-            <button type="submit" className="btn-hogwarts-primary" style={{ width: '100%', padding: '12px', fontSize: '14px' }}>
-              <KeyIcon size={16} />
-              <span>Unlock Admin Controls</span>
-            </button>
-          </form>
+      <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center', color: '#ffd700', fontFamily: 'Cinzel, serif', fontSize: '15px' }}>
+          🔒 Redirecting to Admin Login...
         </div>
       </div>
     );
