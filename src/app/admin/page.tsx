@@ -765,7 +765,7 @@ export default function AdminPage() {
                           onClick={() => {
                             const newId = prompt('Assign Login ID for Leader:', reg.loginId || `LEADER-${Math.floor(100 + Math.random()*900)}`);
                             if (newId) {
-                              const newPw = prompt('Assign Password for Leader:', reg.loginPassword || 'magic2027');
+                              const newPw = prompt('Assign Password for Leader:', reg.loginPassword || 'magic2026');
                               if (newPw) {
                                 const updated = registrations.map(r => r.id === reg.id ? { ...r, loginId: newId, loginPassword: newPw } : r);
                                 saveRegistrations(updated);
@@ -1003,7 +1003,7 @@ export default function AdminPage() {
               </label>
               <input
                 type="text"
-                placeholder="e.g. JANUARY 10, 2027"
+                placeholder="e.g. JANUARY 10, 2026"
                 value={config.dates}
                 onChange={(e) => setConfig({ ...config, dates: e.target.value })}
                 style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
@@ -1019,7 +1019,7 @@ export default function AdminPage() {
               </label>
               <input
                 type="text"
-                placeholder="e.g. 2027-01-10T09:00:00Z"
+                placeholder="e.g. 2026-01-10T09:00:00Z"
                 value={config.eventStartDate}
                 onChange={(e) => setConfig({ ...config, eventStartDate: e.target.value })}
                 style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px', fontFamily: 'monospace' }}

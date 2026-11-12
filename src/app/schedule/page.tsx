@@ -46,7 +46,7 @@ export default function SchedulePage() {
             marginBottom: '16px',
           }}
         >
-          ✦ CODATHON 2K27 ✦
+          ✦ CODATHON 2K26 ✦
         </span>
 
         <h1
@@ -88,7 +88,7 @@ export default function SchedulePage() {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <CalendarIcon size={16} style={{ color: '#ffd700' }} />
-            <span>January 10, 2027</span>
+            <span>January 10, 2026</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <MapPinIcon size={16} style={{ color: '#ffd700' }} />

@@ -72,7 +72,7 @@ export default function LeaderboardPage() {
               fontWeight: 700,
             }}
           >
-            <span>🏆 CODATHON 2K27 TOURNAMENT STANDINGS</span>
+            <span>🏆 CODATHON 2K26 TOURNAMENT STANDINGS</span>
           </div>
 
           <h1

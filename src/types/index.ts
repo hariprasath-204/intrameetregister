@@ -10,7 +10,7 @@ export interface TeamMember {
 }
 
 export interface Registration {
-  id: string; // e.g., HOGWARTS-2027-X7K9
+  id: string; // e.g., HOGWARTS-2026-X7K9
   teamName: string;
   house?: string;
   leaderName: string;
@@ -29,7 +29,7 @@ export interface Registration {
   qualifiedRound: number; // 1, 2, or 3
   totalPoints: number;
   loginId?: string; // Assigned by Admin, e.g. "LEADER-101"
-  loginPassword?: string; // Assigned by Admin, e.g. "magic2027"
+  loginPassword?: string; // Assigned by Admin, e.g. "magic2026"
   preferredPassword?: string; // Participant's secret passcode created during enrolment
 }
 
@@ -140,7 +140,7 @@ export interface PrizePosition {
 export interface HouseCupDailyQuestion {
   id: string;
   dayNumber: number; // e.g. Day 1, Day 2, Day 3
-  dateStr: string; // e.g. "2027-02-15"
+  dateStr: string; // e.g. "2026-02-15"
   question: string;
   category: 'Algorithm' | 'Data Structures' | 'Debugging' | 'Logical Spell' | 'Tech Trivia';
   options: string[];
@@ -152,8 +152,8 @@ export interface HouseCupDailyQuestion {
 }
 
 export interface HouseCupConfig {
-  startDate: string; // ISO date string, e.g. "2027-01-02T00:00:00Z"
-  endDate: string; // Ends 1 day before Codathon date, e.g. "2027-01-09T23:59:59Z"
+  startDate: string; // ISO date string, e.g. "2026-01-02T00:00:00Z"
+  endDate: string; // Ends 1 day before Codathon date, e.g. "2026-01-09T23:59:59Z"
   isActive: boolean;
   announcement?: string;
 }

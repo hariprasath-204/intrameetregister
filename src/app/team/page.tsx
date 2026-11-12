@@ -125,7 +125,7 @@ export default function TeamPortalPage() {
                 marginBottom: '6px',
               }}
             >
-              ⚡ TEAM ROOM • CODATHON 2K27
+              ⚡ TEAM ROOM • CODATHON 2K26
             </div>
             <h1 className="font-cinzel gold-gradient-text" style={{ fontSize: '28px', fontWeight: 900, margin: '0 0 4px' }}>
               {team.teamName}

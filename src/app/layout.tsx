@@ -6,21 +6,21 @@ import { OwlPostBanner } from "../components/OwlPostBanner";
 import { MagicParticles } from "../components/MagicParticles";
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://codathon2k27.vercel.app'),
-  title: "Codathon 2K27 | ANJAC Department of Computer Application",
-  description: "National Level Codathon 2K27, Dept. of Computer Application (UG & PG), Ayya Nadar Janaki Ammal College (Autonomous). Teams of 3, C++ & Java, 3 rounds, real cash prizes on Jan 10, 2027!",
-  keywords: ["Codathon 2K27", "ANJAC Codathon", "Coding Contest", "ANJAC Computer Application", "Programming Contest", "National Level Hackathon"],
+  metadataBase: new URL('https://codathon2k26.vercel.app'),
+  title: "Codathon 2K26 | ANJAC Department of Computer Application",
+  description: "National Level Codathon 2K26, Dept. of Computer Application (UG & PG), Ayya Nadar Janaki Ammal College (Autonomous). Teams of 3, C++ & Java, 3 rounds, real cash prizes on Jan 10, 2026!",
+  keywords: ["Codathon 2K26", "ANJAC Codathon", "Coding Contest", "ANJAC Computer Application", "Programming Contest", "National Level Hackathon"],
   openGraph: {
-    title: "Codathon 2K27 | ANJAC Department of Computer Application",
-    description: "National Level Codathon 2K27 on January 10, 2027 at PG Lab, ANJAC. Teams of 3 competing for the Grand Code Cup in C++ and Java!",
-    url: "https://codathon2k27.vercel.app/",
-    siteName: "Codathon 2K27",
+    title: "Codathon 2K26 | ANJAC Department of Computer Application",
+    description: "National Level Codathon 2K26 on January 10, 2026 at PG Lab, ANJAC. Teams of 3 competing for the Grand Code Cup in C++ and Java!",
+    url: "https://codathon2k26.vercel.app/",
+    siteName: "Codathon 2K26",
     images: [
       {
         url: "/hp-assets/hero-bg.jpg",
         width: 1200,
         height: 630,
-        alt: "Codathon 2K27 - ANJAC National Level Coding Championship",
+        alt: "Codathon 2K26 - ANJAC National Level Coding Championship",
       },
     ],
     locale: "en_US",
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Codathon 2K27 | ANJAC Department of Computer Application",
-    description: "National Level Codathon 2K27 on January 10, 2027 at PG Lab, ANJAC. Teams of 3 competing in C++ and Java!",
+    title: "Codathon 2K26 | ANJAC Department of Computer Application",
+    description: "National Level Codathon 2K26 on January 10, 2026 at PG Lab, ANJAC. Teams of 3 competing in C++ and Java!",
     images: ["/hp-assets/hero-bg.jpg"],
   },
 };

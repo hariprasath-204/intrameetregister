@@ -44,10 +44,10 @@ function TicketContent() {
       <div style={{ textAlign: 'center', marginBottom: '32px' }}>
         <div style={{ fontSize: '42px', marginBottom: '8px' }}>🎟</div>
         <h1 className="font-cinzel gold-gradient-text" style={{ fontSize: '34px', fontWeight: 900 }}>
-          Codathon 2K27 — Registration Pass Retrieval
+          Codathon 2K26 — Registration Pass Retrieval
         </h1>
         <p style={{ color: '#9ca3af', fontSize: '14px', marginTop: '6px' }}>
-          Enter your Registration ID (e.g. HOG-2027-7A1B) or Leader Email to view and print your official pass
+          Enter your Registration ID (e.g. HOG-2026-7A1B) or Leader Email to view and print your official pass
         </p>
       </div>
 
@@ -85,10 +85,10 @@ function TicketContent() {
                   DEPT. OF COMPUTER APPLICATIONS • ANJAC
                 </div>
                 <h2 className="font-cinzel" style={{ fontSize: '24px', fontWeight: 900, color: '#2b1f14', marginTop: '4px' }}>
-                  CODATHON 2K27 REGISTRATION PASS
+                  CODATHON 2K26 REGISTRATION PASS
                 </h2>
                 <div style={{ fontSize: '13px', color: '#5c4826' }}>
-                  Ayya Nadar Janaki Ammal College • Codathon 2K27
+                  Ayya Nadar Janaki Ammal College • Codathon 2K26
                 </div>
               </div>
 

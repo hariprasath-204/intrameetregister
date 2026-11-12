@@ -57,7 +57,7 @@ export const Footer: React.FC = () => {
                 textShadow: '0 0 12px rgba(255, 215, 0, 0.4)',
               }}
             >
-              CODATHON 2K27
+              CODATHON 2K26
             </h3>
             <p
               className="font-cinzel"
@@ -380,7 +380,7 @@ export const Footer: React.FC = () => {
           }}
         >
           <div>
-            &copy; 2027 Codathon 2K27. Try It Studio
+            &copy; 2026 Codathon 2K26. Try It Studio
           </div>
           <div className="font-cinzel" style={{ color: '#d1c4a0', fontSize: '11px', letterSpacing: '0.8px' }}>
             DEPARTMENT OF COMPUTER APPLICATION (UG &amp; PG) • AYYA NADAR JANAKI AMMAL COLLEGE

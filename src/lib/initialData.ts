@@ -1,23 +1,23 @@
 import { EventConfig, RoundConfig, Announcement, HouseScore, Registration, QuizQuestion } from '../types';
 
 export const INITIAL_EVENT_CONFIG: EventConfig = {
-  title: "Codathon 2K27",
+  title: "Codathon 2K26",
   subtitle: "Make a Record Or Break a Record",
   edition: "Department of Computer Application (UG & PG) • AYYA NADAR JANAKI AMMAL COLLEGE",
-  dates: "January 10, 2027",
+  dates: "January 10, 2026",
   venue: "PG Lab, Ayya Nadar Janaki Ammal College",
   mode: "Offline",
   registrationOpen: true,
-  registrationDeadline: "2027-01-08T23:59:59Z",
-  eventStartDate: "2027-01-10T09:00:00Z",
-  eventEndDate: "2027-01-10T18:00:00Z",
+  registrationDeadline: "2026-01-08T23:59:59Z",
+  eventStartDate: "2026-01-10T09:00:00Z",
+  eventEndDate: "2026-01-10T18:00:00Z",
   entryFee: 600,
   upiId: "8508730390-1@nyes",
   upiPayeeName: "MAGESHWARAN B",
   qrCodeUrl: "/hp-assets/navi-upi-qr.jpg",
-  contactEmail: "codathon2k27@anjac.ac.in",
+  contactEmail: "codathon2k26@anjac.ac.in",
   contactPhone: "+91 94420 00000",
-  whatsappGroupUrl: "https://chat.whatsapp.com/anjac-codathon-2k27",
+  whatsappGroupUrl: "https://chat.whatsapp.com/anjac-codathon-2k26",
   discordUrl: "https://discord.gg/anjac-codathon",
   mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15746.260634687445!2d77.7487698!3d9.4715343!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b06cf85d5a9c21d%3A0xa3062c58f8f3bdb!2sAyya%20Nadar%20Janaki%20Ammal%20College!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin",
   faqs: [],
@@ -43,8 +43,8 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
       "Cumulative individual scores contribute to team standing."
     ],
     status: "active",
-    startTime: "2027-01-10T10:00:00Z",
-    endTime: "2027-01-10T11:30:00Z",
+    startTime: "2026-01-10T10:00:00Z",
+    endTime: "2026-01-10T11:30:00Z",
     venue: "PG Lab, Ayya Nadar Janaki Ammal College",
     durationMinutes: 90,
     submissionOpen: true,
@@ -63,8 +63,8 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
       "Execution time and test-case precision strictly scored."
     ],
     status: "upcoming",
-    startTime: "2027-01-10T12:00:00Z",
-    endTime: "2027-01-10T13:30:00Z",
+    startTime: "2026-01-10T12:00:00Z",
+    endTime: "2026-01-10T13:30:00Z",
     venue: "PG Lab, Ayya Nadar Janaki Ammal College",
     durationMinutes: 90,
     submissionOpen: false,
@@ -80,11 +80,11 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
       "Team Collaboration Round: All 3 members collaborate together on a grand problem.",
       "Languages permitted: C++ and Java.",
       "Full team strategy, architecture, and live debugging under pressure.",
-      "Top team wins the coveted Codathon 2K27 Code Cup."
+      "Top team wins the coveted Codathon 2K26 Code Cup."
     ],
     status: "upcoming",
-    startTime: "2027-01-10T14:30:00Z",
-    endTime: "2027-01-10T17:00:00Z",
+    startTime: "2026-01-10T14:30:00Z",
+    endTime: "2026-01-10T17:00:00Z",
     venue: "PG Lab, Ayya Nadar Janaki Ammal College",
     durationMinutes: 150,
     submissionOpen: false,
@@ -228,7 +228,7 @@ export const INITIAL_PRIZES: import('../types').PrizePosition[] = [
     crest: '/hp-assets/prize-first.png',
     icon: '🏆',
     perks: [
-      'Codathon 2K27 Grand Trophy & Gold Medals',
+      'Codathon 2K26 Grand Trophy & Gold Medals',
       'Certificate of Excellence (UG & PG Department of Computer Application, ANJAC)',
       'Exclusive Champion Goodies & Swag Kit'
     ],
@@ -280,8 +280,8 @@ export const INITIAL_PRIZES: import('../types').PrizePosition[] = [
 export const INITIAL_HOUSE_CUP_QUESTIONS: import('../types').HouseCupDailyQuestion[] = [];
 
 export const INITIAL_HOUSE_CUP_CONFIG: import('../types').HouseCupConfig = {
-  startDate: '2027-01-02T00:00:00Z',
-  endDate: '2027-01-09T23:59:59Z',
+  startDate: '2026-01-02T00:00:00Z',
+  endDate: '2026-01-09T23:59:59Z',
   isActive: false,
   announcement: ''
 };

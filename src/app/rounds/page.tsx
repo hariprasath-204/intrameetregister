@@ -159,7 +159,7 @@ export default function RoundsPage() {
             boxShadow: '0 0 15px rgba(255, 215, 0, 0.3)',
           }}
         >
-          ✦ CODATHON 2K27 — THE 3 CODING ROUNDS ✦
+          ✦ CODATHON 2K26 — THE 3 CODING ROUNDS ✦
         </span>
       </div>
 

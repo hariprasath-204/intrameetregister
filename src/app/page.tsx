@@ -30,7 +30,7 @@ export default function HomePage() {
   return (
     <div style={{ minHeight: 'calc(100vh - 120px)', display: 'flex', flexDirection: 'column', margin: 0, padding: 0 }}>
       {/* ================================================================
-          HERO LANDING PAGE — ANJAC Parchment Crest + Codathon 2K27
+          HERO LANDING PAGE — ANJAC Parchment Crest + Codathon 2K26
           ================================================================ */}
       <section
         style={{
@@ -275,7 +275,7 @@ export default function HomePage() {
                 lineHeight: 1.6,
               }}
             >
-              Everything you must know before participating in Codathon 2K27.
+              Everything you must know before participating in Codathon 2K26.
             </p>
           </div>
 

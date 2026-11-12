@@ -201,7 +201,7 @@ export async function POST(req: Request) {
     }
 
     // ─── 4. Generate Official Unique Registration ID ──────────────────
-    // Format: CDT-001 to CDT-200 or HOG-2027-XXXX
+    // Format: CDT-001 to CDT-200 or HOG-2026-XXXX
     const nextNum = (currentCount + 1).toString().padStart(3, '0');
     const randomChars = Math.random().toString(36).substring(2, 6).toUpperCase();
     const teamId = `CDT-${nextNum}-${randomChars}`;

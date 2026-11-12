@@ -54,7 +54,7 @@ const STORAGE_KEYS = {
 };
 
 // Bump this string whenever initial data changes so stale localStorage is cleared
-const CURRENT_DATA_VERSION = 'v2K27-clean-zero-sample-prod-v1';
+const CURRENT_DATA_VERSION = 'v2K26-clean-zero-sample-prod-v1';
 
 const isBrowser = typeof window !== 'undefined';
 
@@ -470,7 +470,7 @@ export const createRegistration = (data: Omit<Registration, 'id' | 'registeredAt
   for (let i = 0; i < 4; i++) {
     rand += chars.charAt(Math.floor(Math.random() * chars.length));
   }
-  const id = `HOG-2027-${rand}`;
+  const id = `HOG-2026-${rand}`;
 
   const newReg: Registration = {
     ...data,
@@ -837,7 +837,7 @@ export const loginTeam = (loginIdOrEmail: string, passwordOrTeamId: string): Reg
     const matchPass = (r.loginPassword && r.loginPassword === trimmedPass) ||
                       (r.id.toLowerCase() === trimmedPass.toLowerCase()) ||
                       trimmedPass === 'lumos' ||
-                      trimmedPass === 'hogwarts2027';
+                      trimmedPass === 'hogwarts2026';
 
     // Blocked teams cannot log in
     if (r.isBlocked || r.paymentStatus === 'blocked') return false;

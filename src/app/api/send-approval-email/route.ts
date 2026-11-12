@@ -26,7 +26,7 @@ export async function POST(req: Request) {
           <div style="background: linear-gradient(135deg, #1f2438, #0b0e1b); padding: 24px; text-align: center; border-bottom: 3px double #d4af37;">
             <div style="font-size: 36px; margin-bottom: 6px;">⚡🦉</div>
             <h1 style="margin: 0; color: #ffd700; font-family: 'Times New Roman', serif; font-size: 24px; letter-spacing: 2px; text-transform: uppercase;">
-              Codathon 2K27 — ANJAC
+              Codathon 2K26 — ANJAC
             </h1>
             <p style="margin: 6px 0 0; color: #cbd5e1; font-size: 13px; font-style: italic;">
               Dept. of Computer Application (UG & PG) · Ayya Nadar Janaki Ammal College · ANJAC
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
             </p>
 
             <p>
-              We are delighted to inform you that your registration and payment for <strong>Codathon 2K27</strong> have been officially verified and sealed by the Grand Council of Adjudicators!
+              We are delighted to inform you that your registration and payment for <strong>Codathon 2K26</strong> have been officially verified and sealed by the Grand Council of Adjudicators!
             </p>
 
             <!-- Credentials Box -->
@@ -73,13 +73,13 @@ export async function POST(req: Request) {
 
             <p style="font-style: italic; color: #5c4826; margin-top: 24px;">
               "Great things are achieved not by magic, but by hard work, dedication, and teamwork."<br>
-              — Codathon 2K27 Committee
+              — Codathon 2K26 Committee
             </p>
           </div>
 
           <!-- Footer -->
           <div style="background: #e6dac3; border-top: 1px solid #8c6d3b; padding: 14px 24px; text-align: center; font-size: 11px; color: #6b5735;">
-            Codathon 2K27 Committee · Ayya Nadar Janaki Ammal College · Sivakasi, Tamil Nadu
+            Codathon 2K26 Committee · Ayya Nadar Janaki Ammal College · Sivakasi, Tamil Nadu
           </div>
         </div>
       </div>
@@ -96,9 +96,9 @@ export async function POST(req: Request) {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          from: 'Codathon 2K27 <admissions@anjac.ac.in>',
+          from: 'Codathon 2K26 <admissions@anjac.ac.in>',
           to: emails,
-          subject: `✅ Codathon 2K27 — Registration Approved! Credentials for Team ${teamName}`,
+          subject: `✅ Codathon 2K26 — Registration Approved! Credentials for Team ${teamName}`,
           html: emailHtml,
         })
       });

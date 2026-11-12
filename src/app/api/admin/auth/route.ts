@@ -4,7 +4,7 @@ import crypto from 'crypto';
 // The admin password is read from environment variable or falls back to server-only default
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'softtech.admin.st@gmail.com';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Password123hi!';
-const JWT_SECRET = process.env.ADMIN_JWT_SECRET || 'codathon-2k27-hogwarts-secret-key-salt-9988';
+const JWT_SECRET = process.env.ADMIN_JWT_SECRET || 'codathon-2k26-hogwarts-secret-key-salt-9988';
 
 export async function POST(req: Request) {
   try {

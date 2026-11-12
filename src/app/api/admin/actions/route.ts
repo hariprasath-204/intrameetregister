@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import { db } from '../../../../lib/firebase';
 import { doc, updateDoc, deleteDoc, setDoc, getDocs, collection } from 'firebase/firestore';
 
-const JWT_SECRET = process.env.ADMIN_JWT_SECRET || 'codathon-2k27-hogwarts-secret-key-salt-9988';
+const JWT_SECRET = process.env.ADMIN_JWT_SECRET || 'codathon-2k26-hogwarts-secret-key-salt-9988';
 
 function verifyAdminToken(authHeader: string | null): boolean {
   if (!authHeader || !authHeader.startsWith('Bearer ')) return false;

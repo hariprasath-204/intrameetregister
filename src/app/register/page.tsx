@@ -410,9 +410,9 @@ function RegisterForm() {
                 DEPT. OF COMPUTER APPLICATIONS • ANJAC
               </div>
               <h2 className="font-cinzel" style={{ fontSize: '24px', fontWeight: 900, color: '#2b1f14', marginTop: '4px' }}>
-                CODATHON 2K27 REGISTRATION PASS
+                CODATHON 2K26 REGISTRATION PASS
               </h2>
-              <div style={{ fontSize: '13px', color: '#5c4826' }}>Ayya Nadar Janaki Ammal College • Codathon 2K27</div>
+              <div style={{ fontSize: '13px', color: '#5c4826' }}>Ayya Nadar Janaki Ammal College • Codathon 2K26</div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '6px' }}>
               <HogwartsCrest size={48} />
@@ -530,7 +530,7 @@ function RegisterForm() {
           Enrol In The Goblet of Code
         </h1>
         <p style={{ color: '#9ca3af', fontSize: '14px', marginTop: '6px' }} suppressHydrationWarning>
-          Register your wizarding team for Codathon 2K27 · Entry fee: ₹{config.entryFee}
+          Register your wizarding team for Codathon 2K26 · Entry fee: ₹{config.entryFee}
         </p>
       </div>
 
@@ -789,7 +789,7 @@ function RegisterForm() {
                 {/* Direct One-Click Google Pay / UPI App Button */}
                 <div style={{ margin: '16px 0 12px' }}>
                   <a
-                    href={`upi://pay?pa=${encodeURIComponent(config.upiId || "8508730390-1@nyes")}&pn=${encodeURIComponent(config.upiPayeeName || "MAGESHWARAN B")}&am=${config.entryFee || 150}&cu=INR&tn=${encodeURIComponent(`Codathon 2K27 - ${teamName.trim() || 'Team'}`)}`}
+                    href={`upi://pay?pa=${encodeURIComponent(config.upiId || "8508730390-1@nyes")}&pn=${encodeURIComponent(config.upiPayeeName || "MAGESHWARAN B")}&am=${config.entryFee || 150}&cu=INR&tn=${encodeURIComponent(`Codathon 2K26 - ${teamName.trim() || 'Team'}`)}`}
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
