@@ -242,8 +242,8 @@ export default function TeamPortalPage() {
           <Link href="/schedule" className="btn-hogwarts-secondary" style={{ textDecoration: 'none' }}>
             ⏳ View Event Schedule
           </Link>
-          <Link href="/leaderboard" className="btn-hogwarts-secondary" style={{ textDecoration: 'none' }}>
-            🏆 View Tournament Leaderboard
+          <Link href="/prizes" className="btn-hogwarts-secondary" style={{ textDecoration: 'none' }}>
+            🏆 View Winning Prizes
           </Link>
         </div>
       </div>

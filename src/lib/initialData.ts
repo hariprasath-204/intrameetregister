@@ -217,7 +217,7 @@ export const INITIAL_SCHEDULE: import('../types').ScheduleItem[] = [
     badge: 'Grand Finale',
     icon: '🥇',
     image: '/hp-assets/sched-valedictory.png',
-    link: '/leaderboard',
+    link: '/prizes',
   },
 ];
 
