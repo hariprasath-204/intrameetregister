@@ -54,7 +54,7 @@ const STORAGE_KEYS = {
 };
 
 // Bump this string whenever initial data changes so stale localStorage is cleared
-const CURRENT_DATA_VERSION = 'v2K26-dual-round-names-v2';
+const CURRENT_DATA_VERSION = 'v2K26-prizes-link-v3';
 
 const isBrowser = typeof window !== 'undefined';
 

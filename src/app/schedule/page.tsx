@@ -219,7 +219,7 @@ export default function SchedulePage() {
             {/* Action button if trial */}
             {item.link && (
               <Link
-                href={item.link}
+                href={item.link === '/leaderboard' ? '/prizes' : item.link}
                 className="btn-ww-primary"
                 style={{
                   flexShrink: 0,
