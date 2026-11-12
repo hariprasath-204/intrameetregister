@@ -118,6 +118,25 @@ export default function AdminPage() {
       setPrizesList(getPrizes());
     };
     load();
+
+    // Fetch live registrations from server API to guarantee syncing with Firebase
+    const token = typeof window !== 'undefined' ? localStorage.getItem('hogwarts_admin_token') : null;
+    if (token) {
+      fetch('/api/admin/registrations', {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.registrations && Array.isArray(data.registrations)) {
+          setRegistrations(data.registrations);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('hogwarts_registrations', JSON.stringify(data.registrations));
+          }
+        }
+      })
+      .catch(err => console.warn('Admin registrations fetch note:', err));
+    }
+
     const unsub = subscribeToStore(load);
     return () => unsub();
   }, [router]);
