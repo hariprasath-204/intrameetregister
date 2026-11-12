@@ -431,31 +431,6 @@ export default function HomePage() {
             </div>
 
             {/* Department accreditation strip below map */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                gap: '16px',
-                marginTop: '20px',
-                paddingTop: '16px',
-                borderTop: '1px solid rgba(212, 175, 55, 0.2)',
-                fontSize: '12.5px',
-                color: '#cbd5e1',
-              }}
-            >
-              <div>
-                <strong style={{ color: '#ffd700' }}>Host Institution:</strong>
-                <div>Ayya Nadar Janaki Ammal College (Autonomous), Sivakasi</div>
-              </div>
-              <div>
-                <strong style={{ color: '#ffd700' }}>Organizing Department:</strong>
-                <div>Dept. of Computer Application (UG & PG)</div>
-              </div>
-              <div>
-                <strong style={{ color: '#ffd700' }}>Direct Contact:</strong>
-                <div>📞 {config.contactPhone || "7358810478"}</div>
-              </div>
-            </div>
           </div>
         </div>
       </section>

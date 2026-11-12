@@ -254,23 +254,42 @@ export const Footer: React.FC = () => {
               style={{
                 fontSize: '12.5px',
                 color: '#9ca3af',
-                lineHeight: 1.6,
+                lineHeight: 1.8,
                 fontFamily: 'Inter, system-ui, sans-serif',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '6px',
               }}
             >
-              <span style={{ color: '#cbd5e1' }}>Email: </span>
-              <a
-                href="mailto:softtech.admin.st@gmail.com"
-                style={{
-                  color: '#ffd700',
-                  textDecoration: 'none',
-                  transition: 'text-decoration 0.2s',
-                  wordBreak: 'break-all',
-                }}
-                className="hover:underline"
-              >
-                softtech.admin.st@gmail.com
-              </a>
+              <div>
+                <span style={{ color: '#cbd5e1' }}>Phone: </span>
+                <a
+                  href="tel:7358810478"
+                  style={{
+                    color: '#ffd700',
+                    textDecoration: 'none',
+                    fontWeight: 600,
+                  }}
+                  className="hover:underline"
+                >
+                  📞 7358810478
+                </a>
+              </div>
+              <div>
+                <span style={{ color: '#cbd5e1' }}>Email: </span>
+                <a
+                  href="mailto:softtech.admin.st@gmail.com"
+                  style={{
+                    color: '#ffd700',
+                    textDecoration: 'none',
+                    transition: 'text-decoration 0.2s',
+                    wordBreak: 'break-all',
+                  }}
+                  className="hover:underline"
+                >
+                  softtech.admin.st@gmail.com
+                </a>
+              </div>
             </div>
           </div>
 
