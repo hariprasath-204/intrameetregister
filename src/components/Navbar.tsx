@@ -80,8 +80,8 @@ export const Navbar: React.FC = () => {
           }}
         >
           <img
-            src="/hp-assets/codathon-2k27-wand.png"
-            alt="Codathon 2K27"
+            src="/hp-assets/codathon-2k26-logo.png"
+            alt="Codathon 2K26"
             className="navbar-brand-logo"
             style={{
               height: '56px',

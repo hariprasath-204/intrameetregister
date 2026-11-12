@@ -51,14 +51,14 @@ export default function HomePage() {
       >
         <div style={{ maxWidth: '1080px', margin: '0 auto', position: 'relative', zIndex: 10, width: '100%' }}>
 
-          {/* Official Codathon 2K27 Wand Logo (Standalone with Golden Glow, No Black BG) */}
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px' }}>
+          {/* Official Codathon 2K26 Wand Logo */}
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '22px' }}>
             <img
-              src="/hp-assets/codathon-2k27-wand.png"
-              alt="Codathon 2K27"
+              src="/hp-assets/codathon-2k26-logo.png"
+              alt="Codathon 2K26"
               style={{
-                maxWidth: '680px',
-                width: '94%',
+                maxWidth: '720px',
+                width: '95%',
                 height: 'auto',
                 filter: 'drop-shadow(0 0 25px rgba(255, 215, 0, 0.75)) drop-shadow(0 0 50px rgba(212, 175, 55, 0.5))',
                 animation: 'candleFloat 6s ease-in-out infinite',
@@ -66,81 +66,115 @@ export default function HomePage() {
             />
           </div>
 
-          {/* National level Codathon Pill */}
-          <div style={{ marginBottom: '12px' }}>
-            <span className="ww-category-badge" style={{ fontSize: '13px', letterSpacing: '3px', padding: '6px 22px' }}>
-              ✦ NATIONAL LEVEL CODATHON 2K27 ✦
-            </span>
-          </div>
-
-          {/* Department and College Banner */}
-          <div style={{ marginBottom: '10px' }}>
+          {/* National Level Codathon Title - Increased size */}
+          <div style={{ marginBottom: '16px' }}>
             <span
-              className="ww-category-badge"
+              className="font-cinzel"
               style={{
-                background: 'rgba(0,0,0,0.5)',
-                border: '1px solid rgba(212,175,55,0.3)',
-                color: '#e2e8f0',
-                fontSize: '11.5px',
-                letterSpacing: '1.5px',
-                padding: '5px 16px',
+                fontSize: 'clamp(18px, 2.8vw, 28px)',
+                fontWeight: 900,
+                letterSpacing: '4px',
+                color: '#ffd700',
+                textShadow: '0 0 20px rgba(255, 215, 0, 0.6), 0 2px 10px rgba(0, 0, 0, 0.9)',
+                display: 'inline-block',
+                borderBottom: '2px solid rgba(255, 215, 0, 0.6)',
+                paddingBottom: '6px',
               }}
             >
-              DEPARTMENT OF COMPUTER APPLICATION (UG & PG) • AYYA NADAR JANAKI AMMAL COLLEGE
+              ✦ NATIONAL LEVEL CODATHON ✦
             </span>
           </div>
 
-          {/* Slogan */}
-          <p
-            className="font-playfair"
+          {/* Split into Two: College Name, then Department */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'center', marginBottom: '28px' }}>
+            <div
+              className="font-cinzel"
+              style={{
+                fontSize: 'clamp(15px, 2.2vw, 22px)',
+                fontWeight: 800,
+                letterSpacing: '2px',
+                color: '#f8fafc',
+                textShadow: '0 2px 10px rgba(0, 0, 0, 0.9)',
+                lineHeight: 1.3,
+              }}
+            >
+              AYYA NADAR JANAKI AMMAL COLLEGE
+            </div>
+            <div
+              className="font-cinzel"
+              style={{
+                fontSize: 'clamp(12px, 1.6vw, 16px)',
+                fontWeight: 700,
+                letterSpacing: '1.5px',
+                color: '#cbd5e1',
+                background: 'rgba(0, 0, 0, 0.55)',
+                border: '1px solid rgba(212, 175, 55, 0.35)',
+                padding: '6px 20px',
+                borderRadius: '9999px',
+                display: 'inline-block',
+              }}
+            >
+              DEPARTMENT OF COMPUTER APPLICATION (UG &amp; PG)
+            </div>
+          </div>
+
+          {/* Event Date - Prominent, larger, with left & right wings utilizing empty sides */}
+          <div
             style={{
-              fontSize: 'clamp(18px, 2.5vw, 26px)',
-              fontStyle: 'italic',
-              color: '#ffd700',
-              maxWidth: '820px',
-              margin: '18px auto 14px',
-              lineHeight: 1.5,
-              textShadow: '0 2px 14px rgba(0,0,0,0.95), 0 0 20px rgba(255,215,0,0.35)',
-              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '18px',
+              margin: '0 auto 34px',
+              maxWidth: '850px',
+              width: '100%',
+              padding: '0 12px',
             }}
           >
-            &ldquo;Make a Record Or Break a Record&rdquo;
-          </p>
+            {/* Left ornamental divider utilizing left side */}
+            <div
+              style={{
+                flex: 1,
+                height: '2px',
+                background: 'linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.6))',
+              }}
+            />
 
-          {/* Three Trials Summary Text */}
-          <p
-            style={{
-              fontSize: 'clamp(14px, 1.6vw, 17px)',
-              color: '#f1f5f9',
-              maxWidth: '860px',
-              margin: '0 auto 30px',
-              lineHeight: 1.6,
-              fontFamily: 'Cinzel, serif',
-              letterSpacing: '0.8px',
-              textShadow: '0 2px 10px rgba(0,0,0,0.85)',
-            }}
-          >
-            Three rounds, one Code Cup: compete in <span style={{ color: '#ffd700', fontWeight: 700 }}>C++</span> and <span style={{ color: '#ffd700', fontWeight: 700 }}>Java</span>, survive the silent relay, win together.
-          </p>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '12px',
+                background: 'linear-gradient(135deg, rgba(20, 24, 38, 0.95) 0%, rgba(10, 12, 22, 0.98) 100%)',
+                border: '1.5px solid rgba(255, 215, 0, 0.55)',
+                boxShadow: '0 0 25px rgba(255, 215, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.8)',
+                padding: '12px 28px',
+                borderRadius: '12px',
+              }}
+            >
+              <CalendarIcon size={22} style={{ color: '#ffd700' }} />
+              <span
+                className="font-cinzel"
+                style={{
+                  color: '#ffd700',
+                  fontSize: 'clamp(15px, 2vw, 20px)',
+                  fontWeight: 900,
+                  letterSpacing: '2.5px',
+                  textShadow: '0 0 12px rgba(255, 215, 0, 0.5)',
+                }}
+              >
+                {config.dates.toUpperCase()}
+              </span>
+            </div>
 
-          {/* Event info strip */}
-          <div style={{
-            display: 'flex', flexWrap: 'wrap', justifyContent: 'center',
-            gap: '24px', color: '#d1c4a0', fontSize: '12.5px',
-            fontFamily: 'Cinzel, serif', letterSpacing: '1.5px', marginBottom: '38px',
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-              <CalendarIcon size={16} style={{ color: '#ffd700' }} />
-              <span>{config.dates.toUpperCase()}</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-              <MapPinIcon size={16} style={{ color: '#ffd700' }} />
-              <span>{config.venue.toUpperCase()}</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-              <UsersIcon size={16} style={{ color: '#ffd700' }} />
-              <span>TEAMS OF 3 MEMBERS</span>
-            </div>
+            {/* Right ornamental divider utilizing right side */}
+            <div
+              style={{
+                flex: 1,
+                height: '2px',
+                background: 'linear-gradient(90deg, rgba(255, 215, 0, 0.6), transparent)',
+              }}
+            />
           </div>
 
           {/* Trio Character Illustration (Team of 3) */}
