@@ -48,3 +48,4 @@ export function getAdminDb(): Firestore {
   }
   return adminDb;
 }
+
