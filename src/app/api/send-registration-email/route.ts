@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import { db } from '../../../lib/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { INITIAL_EVENT_CONFIG } from '../../../lib/initialData';
 
 export async function POST(req: Request) {
   try {
@@ -15,6 +18,22 @@ export async function POST(req: Request) {
 
     if (!Array.isArray(members) || members.length === 0) {
       return NextResponse.json({ error: 'No member emails provided' }, { status: 400 });
+    }
+
+    // Fetch dynamic event config (venue, dates) from Firestore DB with fallback to INITIAL_EVENT_CONFIG
+    let eventVenue = INITIAL_EVENT_CONFIG.venue;
+    let eventDates = INITIAL_EVENT_CONFIG.dates;
+    try {
+      if (db) {
+        const configSnap = await getDoc(doc(db, 'events', 'config'));
+        if (configSnap.exists()) {
+          const cfg = configSnap.data();
+          if (cfg?.venue) eventVenue = cfg.venue;
+          if (cfg?.dates) eventDates = cfg.dates;
+        }
+      }
+    } catch (dbErr) {
+      console.warn('Config fetch error in email route:', dbErr);
     }
 
     // Collect all valid emails from all 3 team members
@@ -114,7 +133,7 @@ export async function POST(req: Request) {
           <!-- Instructions & PDF notice -->
           <div style="background: rgba(140, 109, 59, 0.12); border-left: 4px solid #8c6d3b; padding: 14px 16px; margin: 22px 0; font-size: 13px;">
             📌 <strong>Important Notice:</strong><br>
-            • Please arrive at the <strong>PG Lab, Ayya Nadar Janaki Ammal College</strong> by <strong>08:30 AM</strong> on <strong>January 10, 2026</strong>.<br>
+            • Please arrive at <strong>${eventVenue}</strong> on <strong>${eventDates}</strong>.<br>
             • You can view and download your official <strong>Registration PDF Pass</strong> anytime from the website via the <strong>Registration Status</strong> menu using your ID: <strong>${registrationId}</strong>.
           </div>
 
@@ -203,3 +222,4 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: error.message || 'Failed to dispatch email' }, { status: 500 });
   }
 }
+
