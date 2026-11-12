@@ -222,9 +222,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ─── Harry Potter Themed FAQ & Real College Map Section ─── */}
+      {/* ─── FAQ & Real College Map Section ─── */}
       <section
-        id="help"
+        id="contact"
         style={{
           position: 'relative',
           padding: '90px 20px 100px',
