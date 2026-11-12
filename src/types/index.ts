@@ -5,6 +5,7 @@ export interface TeamMember {
   email: string;
   phone?: string;
   college: string;
+  rollNo?: string;
   year?: string;
   github?: string;
 }
