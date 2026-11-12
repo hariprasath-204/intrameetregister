@@ -64,8 +64,21 @@ export const Footer: React.FC = () => {
               style={{
                 fontSize: '12.5px',
                 color: '#e2e8f0',
-                fontWeight: 600,
+                fontWeight: 700,
                 letterSpacing: '0.8px',
+                margin: '0 0 8px 0',
+                lineHeight: 1.5,
+              }}
+            >
+              Ayya Nadar Janaki Ammal College (Autonomous)
+            </p>
+            <p
+              className="font-cinzel"
+              style={{
+                fontSize: '12px',
+                color: '#cbd5e1',
+                fontWeight: 600,
+                letterSpacing: '0.6px',
                 margin: '0 0 10px 0',
                 lineHeight: 1.5,
               }}
@@ -74,15 +87,10 @@ export const Footer: React.FC = () => {
             </p>
             <p
               style={{
-                fontSize: '12px',
-                lineHeight: 1.65,
-                color: '#9ca3af',
                 margin: 0,
-                fontFamily: 'Inter, system-ui, sans-serif',
+                lineHeight: 1.6,
               }}
             >
-              Ayya Nadar Janaki Ammal College (Autonomous).
-              <br />
               <span style={{ color: '#d1c4a0', fontStyle: 'italic', fontFamily: 'Playfair Display, serif', fontSize: '13px' }}>
                 &ldquo;Make a Record Or Break a Record&rdquo;
               </span>
