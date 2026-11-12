@@ -62,18 +62,6 @@ export default function SchedulePage() {
           Event Schedule &amp; Timeline
         </h1>
 
-        <p
-          style={{
-            color: '#ffd700',
-            fontFamily: "'Playfair Display', serif",
-            fontStyle: 'italic',
-            fontSize: '17px',
-            margin: '0 0 18px',
-          }}
-        >
-          “Make a Record Or Break a Record”
-        </p>
-
         <div
           style={{
             display: 'flex',
@@ -84,6 +72,7 @@ export default function SchedulePage() {
             fontSize: '13px',
             fontFamily: 'Cinzel, serif',
             letterSpacing: '1px',
+            marginTop: '16px',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -93,10 +82,6 @@ export default function SchedulePage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <MapPinIcon size={16} style={{ color: '#ffd700' }} />
             <span>PG Lab, Ayya Nadar Janaki Ammal College</span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <ClockIcon size={16} style={{ color: '#ffd700' }} />
-            <span>Full Day • 08:30 AM to 05:45 PM</span>
           </div>
         </div>
       </div>
