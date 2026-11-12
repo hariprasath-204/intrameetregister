@@ -457,20 +457,8 @@ function RegisterForm() {
                       REGISTRATION & PAYMENT APPROVED BY ADMIN!
                     </span>
                   </div>
-                  <div style={{ background: '#111528', border: '1.5px solid #ffd700', borderRadius: '8px', padding: '12px 16px', marginTop: '6px' }}>
-                    <div style={{ fontSize: '11px', color: '#ffd700', fontWeight: 700, marginBottom: '4px' }}>
-                      🗝️ YOUR OFFICIAL LEADER CREDENTIALS:
-                    </div>
-                    <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '13px' }}>
-                      <div>
-                        <span style={{ color: '#94a3b8' }}>Login ID: </span>
-                        <code style={{ color: '#60a5fa', fontWeight: 'bold' }}>{registeredTeam.loginId || 'Assigned'}</code>
-                      </div>
-                      <div>
-                        <span style={{ color: '#94a3b8' }}>Password: </span>
-                        <code style={{ color: '#ffd700', fontWeight: 'bold' }}>{registeredTeam.loginPassword || registeredTeam.preferredPassword || 'Password123hi!'}</code>
-                      </div>
-                    </div>
+                  <div style={{ fontSize: '12px', color: '#15803d', fontWeight: 600 }}>
+                    Your official pass is confirmed. Show your Registration ID at the desk on event day.
                   </div>
                 </div>
               ) : (
@@ -484,11 +472,6 @@ function RegisterForm() {
                   <div style={{ fontSize: '11px', color: '#78350f', marginTop: '6px' }}>
                     UTR / Ref: <code style={{ fontWeight: 'bold' }}>{registeredTeam.transactionId}</code>
                   </div>
-                  {registeredTeam.preferredPassword && (
-                    <div style={{ fontSize: '11px', color: '#4b5563', marginTop: '4px' }}>
-                      Saved pass spell: <code style={{ color: '#8b0000' }}>{registeredTeam.preferredPassword}</code> (active once approved)
-                    </div>
-                  )}
                 </div>
               )}
             </div>
@@ -508,11 +491,6 @@ function RegisterForm() {
           <button onClick={() => window.print()} className="btn-hogwarts-primary" style={{ fontSize: '14px', padding: '12px 28px' }}>
             <DownloadIcon size={16} /> Print Hogwarts Pass
           </button>
-          {registeredTeam.paymentStatus === 'verified' && (
-            <Link href="/login" className="btn-hogwarts-primary" style={{ fontSize: '14px', padding: '12px 24px', background: 'linear-gradient(135deg, #10b981, #059669)' }}>
-              🔑 Go to Leader Login
-            </Link>
-          )}
           <Link href={`/ticket?id=${registeredTeam.id}`} className="btn-hogwarts-secondary" style={{ fontSize: '14px', padding: '12px 24px' }}>
             View in Pass Portal
           </Link>
@@ -849,30 +827,12 @@ function RegisterForm() {
             </div>
 
             {/* Transaction ID & Custom Team Passcode */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px', marginBottom: '20px' }}>
+            <div style={{ marginBottom: '20px' }}>
               <div>
                 <label style={labelStyle}>UPI Transaction ID / UTR Number *</label>
                 <input type="text" required placeholder="e.g. 429810293847" value={transactionId}
                   onChange={e => setTransactionId(e.target.value)}
                   style={{ ...inputStyle, fontFamily: 'monospace' }} />
-              </div>
-
-              <div>
-                <label style={labelStyle}>
-                  Choose Leader Password / Passcode *
-                  <span style={{ color: '#94a3b8', fontSize: '11px', fontWeight: 'normal', marginLeft: '6px' }}>(Your secret password)</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Lumos@2027 or magic123"
-                  value={preferredPassword}
-                  onChange={e => setPreferredPassword(e.target.value)}
-                  style={inputStyle}
-                />
-                <div style={{ color: '#ffd700', fontSize: '11px', marginTop: '4px' }}>
-                  🔑 Keep this safe! Once Admin approves your payment, this unlocks your team login.
-                </div>
               </div>
             </div>
 

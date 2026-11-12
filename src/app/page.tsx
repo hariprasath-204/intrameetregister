@@ -279,92 +279,63 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* FAQ Parchment Grid */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-              gap: '22px',
-              marginBottom: '60px',
-            }}
-          >
-            {(config.faqs && config.faqs.length > 0 ? config.faqs : [
-              {
-                id: "faq-1",
-                question: "Who is eligible to participate?",
-                answer: "B.Sc (CS/IT/BCA), B.Tech, BE, MCA, and M.Sc students from recognized colleges and universities across the nation are eligible. Valid college ID card is mandatory on the event day.",
-              },
-              {
-                id: "faq-2",
-                question: "What is the team size requirement?",
-                answer: "Teams must consist of STRICTLY 3 members. Individual registrations or teams with 2 or 4 members are not permitted under the Tournament Code of Conduct.",
-              },
-              {
-                id: "faq-3",
-                question: "Which programming languages are permitted?",
-                answer: "Only C++ and Java are permitted across all three rounds. Python, JavaScript, and other languages are strictly barred by the Grand Adjudicators.",
-              },
-              {
-                id: "faq-4",
-                question: "What are the 3 rounds?",
-                answer: "Round 1 is 'The Algorithm Sprint' (individual problem solving). Round 2 is 'The Silent Relay' (sequential relay coding without verbal handover). Round 3 is 'The Code Siege' (3-member full collaborative problem solving).",
-              },
-              {
-                id: "faq-5",
-                question: "What is the team registration capacity?",
-                answer: "Registration is strictly capped at 200 teams (600 participants total). Once 200 approved teams are registered, registrations will automatically lock.",
-              },
-              {
-                id: "faq-6",
-                question: "What should participants bring on event day?",
-                answer: "Your college ID card and your registration reference (Registration ID). Systems will be provided at the PG Lab. Laptops are not required.",
-              },
-            ]).map((item, idx) => (
-              <div
-                key={item.id || idx}
-                style={{
-                  background: 'linear-gradient(145deg, rgba(16, 20, 36, 0.95) 0%, rgba(9, 12, 22, 0.98) 100%)',
-                  border: '1.5px solid rgba(212, 175, 55, 0.35)',
-                  borderRadius: '16px',
-                  padding: '24px 22px',
-                  boxShadow: '0 10px 30px rgba(0, 0, 0, 0.6), 0 0 15px rgba(212, 175, 55, 0.1)',
-                  position: 'relative',
-                  transition: 'transform 0.2s ease, border-color 0.2s ease',
-                }}
-              >
-                {/* Gold corner accent */}
-                <div style={{ position: 'absolute', top: '8px', right: '12px', fontSize: '10px', color: '#ffd700', opacity: 0.6 }}>✦</div>
-
+          {/* FAQ Parchment Grid (only rendered if FAQs are added by admin) */}
+          {config.faqs && config.faqs.length > 0 && (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+                gap: '22px',
+                marginBottom: '60px',
+              }}
+            >
+              {config.faqs.map((item, idx) => (
                 <div
-                  className="font-cinzel"
+                  key={item.id || idx}
                   style={{
-                    fontSize: '14.5px',
-                    fontWeight: 800,
-                    color: '#ffd700',
-                    marginBottom: '10px',
-                    lineHeight: 1.45,
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '8px',
+                    background: 'linear-gradient(145deg, rgba(16, 20, 36, 0.95) 0%, rgba(9, 12, 22, 0.98) 100%)',
+                    border: '1.5px solid rgba(212, 175, 55, 0.35)',
+                    borderRadius: '16px',
+                    padding: '24px 22px',
+                    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.6), 0 0 15px rgba(212, 175, 55, 0.1)',
+                    position: 'relative',
+                    transition: 'transform 0.2s ease, border-color 0.2s ease',
                   }}
                 >
-                  <span style={{ color: '#ffd700', flexShrink: 0 }}>⚡</span>
-                  <span>{item.question}</span>
+                  {/* Gold corner accent */}
+                  <div style={{ position: 'absolute', top: '8px', right: '12px', fontSize: '10px', color: '#ffd700', opacity: 0.6 }}>✦</div>
+
+                  <div
+                    className="font-cinzel"
+                    style={{
+                      fontSize: '14.5px',
+                      fontWeight: 800,
+                      color: '#ffd700',
+                      marginBottom: '10px',
+                      lineHeight: 1.45,
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: '8px',
+                    }}
+                  >
+                    <span style={{ color: '#ffd700', flexShrink: 0 }}>⚡</span>
+                    <span>{item.question}</span>
+                  </div>
+                  <p
+                    style={{
+                      color: '#cbd5e1',
+                      fontSize: '13.5px',
+                      lineHeight: 1.65,
+                      margin: 0,
+                      paddingLeft: '22px',
+                    }}
+                  >
+                    {item.answer}
+                  </p>
                 </div>
-                <p
-                  style={{
-                    color: '#cbd5e1',
-                    fontSize: '13.5px',
-                    lineHeight: 1.65,
-                    margin: 0,
-                    paddingLeft: '22px',
-                  }}
-                >
-                  {item.answer}
-                </p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           {/* ── Real Google Map of Ayya Nadar Janaki Ammal College ── */}
           <div
@@ -412,7 +383,7 @@ export default function HomePage() {
               </div>
 
               <a
-                href="https://maps.google.com/?q=Ayya+Nadar+Janaki+Ammal+College+Sivakasi"
+                href="https://www.google.com/maps/place/Ayya+Nadar+Janaki+Ammal+College/@9.4715343,77.7487698,15.95z/data=!4m6!3m5!1s0x3b06cf85d5a9c21d:0xa3062c58f8f3bdb!8m2!3d9.4720056!4d77.7510166!16s%2Fm%2F047qr_5"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
@@ -449,7 +420,7 @@ export default function HomePage() {
             >
               <iframe
                 title="Ayya Nadar Janaki Ammal College Location Map"
-                src={config.mapEmbedUrl || "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3936.565158671846!2d77.77884247576595!3d9.459957382103444!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b06cf1ff8f24b07%3A0xcda6b73a5a4c5ce7!2sAyya%20Nadar%20Janaki%20Ammal%20College!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"}
+                src={config.mapEmbedUrl || "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15746.260634687445!2d77.7487698!3d9.4715343!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b06cf85d5a9c21d%3A0xa3062c58f8f3bdb!2sAyya%20Nadar%20Janaki%20Ammal%20College!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
@@ -482,8 +453,7 @@ export default function HomePage() {
               </div>
               <div>
                 <strong style={{ color: '#ffd700' }}>Direct Contact:</strong>
-                <div>📞 {config.contactPhone || "+91 94420 00000"}</div>
-                <div>✉️ {config.contactEmail || "admissions@anjac.ac.in"}</div>
+                <div>📞 {config.contactPhone || "7358810478"}</div>
               </div>
             </div>
           </div>

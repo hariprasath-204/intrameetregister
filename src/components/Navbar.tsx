@@ -3,21 +3,19 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { getEventConfig, getActiveTeamSession, setActiveTeamSession, checkAdminAuth, setAdminAuth, subscribeToStore } from '../lib/store';
+import { getEventConfig, checkAdminAuth, setAdminAuth, subscribeToStore } from '../lib/store';
 import { INITIAL_EVENT_CONFIG } from '../lib/initialData';
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
   const [eventConfig, setEventConfig] = useState(INITIAL_EVENT_CONFIG);
-  const [activeTeam, setActiveTeam] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const load = () => {
       setEventConfig(getEventConfig());
-      setActiveTeam(getActiveTeamSession());
       setIsAdmin(checkAdminAuth() || (typeof window !== 'undefined' && localStorage.getItem('hogwarts_admin_auth') === 'granted'));
     };
     load();
@@ -26,11 +24,9 @@ export const Navbar: React.FC = () => {
   }, [pathname]);
 
   const handleLogout = () => {
-    setActiveTeam(null);
     setIsAdmin(false);
-    setActiveTeamSession(null);
     setAdminAuth(false);
-    router.push('/login');
+    router.push('/');
   };
 
   // Menu items: Home, Rounds, Schedule, Winning Prize, Contact, Enrol
@@ -154,11 +150,11 @@ export const Navbar: React.FC = () => {
             );
           })}
 
-          {/* User Profile & Logout section when logged in (Team or Admin) */}
-          {(activeTeam || isAdmin) && (
+          {/* Admin Sanctum Quick Link if logged in */}
+          {isAdmin && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginLeft: '10px', borderLeft: '1.5px solid rgba(212,175,55,0.35)', paddingLeft: '18px' }}>
               <Link
-                href={isAdmin ? '/admin' : '/team'}
+                href="/admin"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -172,13 +168,12 @@ export const Navbar: React.FC = () => {
                   transition: 'transform 0.2s ease, box-shadow 0.2s ease',
                 }}
               >
-                {/* Profile Avatar / Badge */}
                 <div
                   style={{
                     width: '34px',
                     height: '34px',
                     borderRadius: '50%',
-                    background: isAdmin ? 'linear-gradient(135deg, #ffd700 0%, #b8860b 100%)' : 'linear-gradient(135deg, #1e293b, #0f172a)',
+                    background: 'linear-gradient(135deg, #ffd700 0%, #b8860b 100%)',
                     border: '1.5px solid #fff',
                     display: 'flex',
                     alignItems: 'center',
@@ -186,20 +181,20 @@ export const Navbar: React.FC = () => {
                     fontSize: '17px',
                     boxShadow: '0 2px 8px rgba(0,0,0,0.6)',
                   }}
-                  title={isAdmin ? 'Headmaster Admin' : `Leader: ${activeTeam?.leaderName}`}
+                  title="Headmaster Admin"
                 >
-                  {isAdmin ? '🧙‍♂️' : '👨‍💻'}
+                  🧙‍♂️
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <span style={{ fontSize: '12px', fontWeight: 800, color: '#ffd700', fontFamily: 'Cinzel, serif', lineHeight: 1.2 }}>
-                      {isAdmin ? 'Headmaster' : (activeTeam?.teamName?.substring(0, 14) || 'Leader')}
+                      Admin
                     </span>
                     <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
                   </div>
                   <span style={{ fontSize: '10px', color: '#cbd5e1', letterSpacing: '0.5px' }}>
-                    {isAdmin ? 'Admin Sanctum' : `Team Leader`}
+                    Sanctum
                   </span>
                 </div>
               </Link>
@@ -271,7 +266,7 @@ export const Navbar: React.FC = () => {
           }}
         >
           {/* If user logged in, display profile header inside drawer */}
-          {(activeTeam || isAdmin) && (
+          {isAdmin && (
             <div
               style={{
                 display: 'flex',
@@ -289,7 +284,7 @@ export const Navbar: React.FC = () => {
                   width: '36px',
                   height: '36px',
                   borderRadius: '50%',
-                  background: isAdmin ? 'linear-gradient(135deg, #ffd700, #b8860b)' : 'linear-gradient(135deg, #1e293b, #0f172a)',
+                  background: 'linear-gradient(135deg, #ffd700, #b8860b)',
                   border: '1.5px solid #ffd700',
                   display: 'flex',
                   alignItems: 'center',
@@ -297,14 +292,14 @@ export const Navbar: React.FC = () => {
                   fontSize: '18px',
                 }}
               >
-                {isAdmin ? '🧙‍♂️' : '👨‍💻'}
+                🧙‍♂️
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontSize: '13px', fontWeight: 800, color: '#ffd700', fontFamily: 'Cinzel, serif' }}>
-                  {isAdmin ? 'Headmaster Admin' : (activeTeam?.teamName || 'Leader')}
+                  Headmaster Admin
                 </span>
                 <span style={{ fontSize: '11px', color: '#94a3b8' }}>
-                  {isAdmin ? 'Sanctum Controller' : `Team Leader: ${activeTeam?.leaderName}`}
+                  Sanctum Controller
                 </span>
               </div>
             </div>
@@ -337,7 +332,7 @@ export const Navbar: React.FC = () => {
               </Link>
             );
           })}
-          {(activeTeam || isAdmin) && (
+          {isAdmin && (
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
@@ -361,7 +356,7 @@ export const Navbar: React.FC = () => {
               }}
             >
               <span>🚪</span>
-              <span>Logout from {isAdmin ? 'Admin' : (activeTeam?.teamName || 'Team')}</span>
+              <span>Logout from Admin</span>
             </button>
           )}
         </div>
