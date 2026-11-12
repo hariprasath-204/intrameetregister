@@ -12,7 +12,7 @@ export interface TeamMember {
 export interface Registration {
   id: string; // e.g., HOGWARTS-2027-X7K9
   teamName: string;
-  house: House;
+  house?: string;
   leaderName: string;
   leaderEmail: string;
   leaderPhone: string;
@@ -28,8 +28,8 @@ export interface Registration {
   notes?: string;
   qualifiedRound: number; // 1, 2, or 3
   totalPoints: number;
-  loginId?: string; // Assigned by Admin, e.g. "LEADER-GRY-101"
-  loginPassword?: string; // Assigned by Admin, e.g. "spell2027"
+  loginId?: string; // Assigned by Admin, e.g. "LEADER-101"
+  loginPassword?: string; // Assigned by Admin, e.g. "magic2027"
   preferredPassword?: string; // Participant's secret passcode created during enrolment
 }
 

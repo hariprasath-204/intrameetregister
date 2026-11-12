@@ -56,7 +56,7 @@ export default function LoginPage() {
       // Participant Leader Login
       const team = loginTeam(emailOrTeam, password);
       if (team) {
-        setSuccessMsg(`Welcome, Leader ${team.leaderName}! House: ${team.house}`);
+        setSuccessMsg(`Welcome, Leader ${team.leaderName}!`);
         setTimeout(() => {
           router.push('/team');
         }, 800);
@@ -117,7 +117,7 @@ export default function LoginPage() {
             Wizard Portal Login
           </h1>
           <p style={{ color: '#d1c4a0', fontSize: '13px', margin: 0, fontStyle: 'italic', fontFamily: "'Playfair Display', serif" }}>
-            Cast &ldquo;Alohomora&rdquo; to enter your house trials
+            Cast &ldquo;Alohomora&rdquo; to enter your team dashboard
           </p>
         </div>
 
@@ -274,7 +274,7 @@ export default function LoginPage() {
             }}
           >
             <WandIcon size={16} />
-            <span>{role === 'admin' ? 'ENTER ADMIN SANCTUM' : 'UNLOCK HOUSE ARENA'}</span>
+            <span>{role === 'admin' ? 'ENTER ADMIN SANCTUM' : 'ENTER TEAM DASHBOARD'}</span>
           </button>
         </form>
 

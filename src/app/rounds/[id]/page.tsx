@@ -23,7 +23,7 @@ export default function RoundDetailPage() {
         fontSize: '16px',
       }}
     >
-      <span>⚡ Transporting to the Great Hall Trials…</span>
+      <span>⏳ Loading rounds…</span>
     </div>
   );
 }

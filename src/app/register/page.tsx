@@ -95,7 +95,7 @@ const validators = {
 // ─── Step Indicator ────────────────────────────────────────────────────────────
 function StepIndicator({ current }: { current: number }) {
   const steps = [
-    { num: 1, label: 'College & House' },
+    { num: 1, label: 'College & Team' },
     { num: 2, label: 'Team Members' },
     { num: 3, label: 'Payment' },
   ];
@@ -407,12 +407,12 @@ function RegisterForm() {
           <div className="ticket-header-row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #8c6d3b', paddingBottom: '20px', marginBottom: '24px', gap: '14px' }}>
             <div>
               <div className="font-cinzel" style={{ fontSize: '12px', fontWeight: 700, color: '#8c6d3b', letterSpacing: '2px' }}>
-                MINISTRY OF MAGIC • DEPARTMENT OF COMPILATION
+                DEPT. OF COMPUTER APPLICATIONS • ANJAC
               </div>
               <h2 className="font-cinzel" style={{ fontSize: '24px', fontWeight: 900, color: '#2b1f14', marginTop: '4px' }}>
-                HOGWARTS EXPRESS PASS
+                CODATHON 2K27 REGISTRATION PASS
               </h2>
-              <div style={{ fontSize: '13px', color: '#5c4826' }}>Platform 9¾ • Triwizard Codathon 2K27</div>
+              <div style={{ fontSize: '13px', color: '#5c4826' }}>Ayya Nadar Janaki Ammal College • Codathon 2K27</div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '6px' }}>
               <HogwartsCrest size={48} />
@@ -427,18 +427,6 @@ function RegisterForm() {
             <div>
               <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700 }}>TEAM NAME</div>
               <div className="font-cinzel" style={{ fontSize: '18px', fontWeight: 800, color: '#2b1f14' }}>{registeredTeam.teamName}</div>
-            </div>
-            <div>
-              <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700, marginBottom: '4px' }}>ASSIGNED HOUSE</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <HouseCrestBadge house={registeredTeam.house} size={28} />
-                <span className="font-cinzel" style={{ fontSize: '16px', fontWeight: 800, color: '#8b0000' }}>House {registeredTeam.house}</span>
-              </div>
-            </div>
-            <div>
-              <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700 }}>TEAM LEADER</div>
-              <div style={{ fontSize: '15px', fontWeight: 700, color: '#2b1f14' }}>{registeredTeam.leaderName}</div>
-              <div style={{ fontSize: '12px', color: '#5c4826' }}>{registeredTeam.leaderEmail}</div>
             </div>
             <div>
               <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700 }}>COLLEGE / DEPT</div>
@@ -581,21 +569,13 @@ function RegisterForm() {
       <div className="magic-card" style={{ padding: '36px 30px' }}>
 
         {/* ══════════════════════════════════════════════
-            PHASE 1 — College Details & House Selection
+            PHASE 1 — College & Team Details
             ══════════════════════════════════════════════ */}
         {step === 1 && (
           <div>
             <h2 className="font-cinzel" style={{ fontSize: '20px', fontWeight: 800, color: '#ffd700', marginBottom: '24px' }}>
-              🏫 Phase 1 — College Details
+              🏫 Phase 1 — College & Team Details
             </h2>
-
-            {/* House assigned by admin notice */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(212,175,55,0.1)', border: '1px solid rgba(212,175,55,0.35)', borderRadius: '10px', padding: '12px 16px', marginBottom: '24px' }}>
-              <span style={{ fontSize: '22px' }}>🎩</span>
-              <span style={{ fontSize: '13px', color: '#fbbf24', lineHeight: 1.5 }}>
-                <strong>House Assignment:</strong> Your Hogwarts House will be assigned by the Admin after registration. The Sorting Hat awaits!
-              </span>
-            </div>
 
             {/* Team Name */}
             <div style={{ marginBottom: '18px' }}>
@@ -760,7 +740,7 @@ function RegisterForm() {
         {step === 3 && (
           <form onSubmit={handleSubmit}>
             <h2 className="font-cinzel" style={{ fontSize: '20px', fontWeight: 800, color: '#ffd700', marginBottom: '8px' }}>
-              💰 Phase 3 — Galleons Transfer (Payment)
+              💳 Phase 3 — Entry Fee Payment
             </h2>
             <div style={{ marginBottom: '24px' }}>
               <span style={{ background: 'rgba(212,175,55,0.15)', border: '1px solid #d4af37', color: '#ffd700', padding: '4px 14px', borderRadius: '9999px', fontSize: '13px', fontWeight: 800 }} suppressHydrationWarning>

@@ -209,7 +209,6 @@ export async function POST(req: Request) {
     const newRegistrationData = {
       id: teamId,
       teamName: cleanTeamName,
-      house: 'Gryffindor', // Default initial house before Admin Sorting Hat ceremony
       leaderName: leader.name,
       leaderEmail: leader.email,
       leaderPhone: leader.phone,

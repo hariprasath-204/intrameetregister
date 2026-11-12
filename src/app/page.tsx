@@ -120,7 +120,7 @@ export default function HomePage() {
               textShadow: '0 2px 10px rgba(0,0,0,0.85)',
             }}
           >
-            Three trials, one Code Cup: cast your spells in <span style={{ color: '#ffd700', fontWeight: 700 }}>C++</span> and <span style={{ color: '#ffd700', fontWeight: 700 }}>Java</span>, survive the silent relay, win together.
+            Three rounds, one Code Cup: compete in <span style={{ color: '#ffd700', fontWeight: 700 }}>C++</span> and <span style={{ color: '#ffd700', fontWeight: 700 }}>Java</span>, survive the silent relay, win together.
           </p>
 
           {/* Event info strip */}
@@ -147,7 +147,7 @@ export default function HomePage() {
           <div style={{ display: 'flex', justifyContent: 'center', margin: '0 auto 24px' }}>
             <img
               src="/hp-assets/golden-trio.png"
-              alt="Team of 3 Wizards"
+              alt="Team of 3 Coders"
               style={{
                 maxWidth: '280px',
                 width: '70%',
@@ -239,7 +239,7 @@ export default function HomePage() {
                 lineHeight: 1.6,
               }}
             >
-              &ldquo;Messrs Moony, Wormtail, Padfoot, and Prongs are proud to present everything you must know before entering the PG Lab.&rdquo;
+              Everything you must know before participating in Codathon 2K27.
             </p>
           </div>
 
@@ -271,7 +271,7 @@ export default function HomePage() {
               {
                 id: "faq-4",
                 question: "What are the 3 rounds?",
-                answer: "Round 1 is 'The Golden Snitch Chase' (individual problem solving). Round 2 is 'The Triwizard Relay' (silent sequential relay coding without verbal handover). Round 3 is 'The Battle of Hogwarts' (3-member full collaborative problem solving).",
+                answer: "Round 1 is 'The Algorithm Sprint' (individual problem solving). Round 2 is 'The Silent Relay' (sequential relay coding without verbal handover). Round 3 is 'The Code Siege' (3-member full collaborative problem solving).",
               },
               {
                 id: "faq-5",
@@ -281,7 +281,7 @@ export default function HomePage() {
               {
                 id: "faq-6",
                 question: "What should participants bring on event day?",
-                answer: "Your college ID card, your downloaded Hogwarts Express Pass, and your registration reference. Systems will be provided at the PG Lab. Laptops are not required.",
+                answer: "Your college ID card and your registration reference (Registration ID). Systems will be provided at the PG Lab. Laptops are not required.",
               },
             ]).map((item, idx) => (
               <div

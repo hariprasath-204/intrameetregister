@@ -61,32 +61,15 @@ export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
-  const [activeTab, setActiveTab] = useState<'overview' | 'event' | 'schedule' | 'prizes' | 'rounds' | 'registrations' | 'housecup' | 'announcements' | 'houses'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'event' | 'schedule' | 'prizes' | 'rounds' | 'registrations' | 'announcements'>('overview');
 
   // State data
   const [config, setConfig] = useState<EventConfig>(INITIAL_EVENT_CONFIG);
   const [rounds, setRounds] = useState<RoundConfig[]>(INITIAL_ROUNDS);
   const [registrations, setRegistrations] = useState<Registration[]>(INITIAL_REGISTRATIONS);
   const [announcements, setAnnouncements] = useState<Announcement[]>(INITIAL_ANNOUNCEMENTS);
-  const [houses, setHouses] = useState<HouseScore[]>(INITIAL_HOUSES);
   const [scheduleList, setScheduleList] = useState<ScheduleItem[]>(INITIAL_SCHEDULE);
   const [prizesList, setPrizesList] = useState<PrizePosition[]>(INITIAL_PRIZES);
-  const [houseCupQuestions, setHouseCupQuestions] = useState<HouseCupDailyQuestion[]>(INITIAL_HOUSE_CUP_QUESTIONS);
-  const [houseCupConfig, setHouseCupConfig] = useState<HouseCupConfig>(INITIAL_HOUSE_CUP_CONFIG);
-
-  // New House Cup Question Form
-  const [newHcqDay, setNewHcqDay] = useState(1);
-  const [newHcqDateStr, setNewHcqDateStr] = useState('Day 1 - Daily Challenge');
-  const [newHcqCategory, setNewHcqCategory] = useState<'Algorithm' | 'Data Structures' | 'Debugging' | 'Logical Spell' | 'Tech Trivia'>('Algorithm');
-  const [newHcqQuestion, setNewHcqQuestion] = useState('');
-  const [newHcqOptA, setNewHcqOptA] = useState('');
-  const [newHcqOptB, setNewHcqOptB] = useState('');
-  const [newHcqOptC, setNewHcqOptC] = useState('');
-  const [newHcqOptD, setNewHcqOptD] = useState('');
-  const [newHcqCorrect, setNewHcqCorrect] = useState(0);
-  const [newHcqPoints, setNewHcqPoints] = useState(20);
-  const [newHcqNegPoints, setNewHcqNegPoints] = useState(5);
-  const [newHcqExpl, setNewHcqExpl] = useState('');
 
   // New schedule item form
   const [newSchedTime, setNewSchedTime] = useState('');
@@ -124,11 +107,8 @@ export default function AdminPage() {
       setRounds(getRounds());
       setRegistrations(getRegistrations());
       setAnnouncements(getAnnouncements());
-      setHouses(getHouseScores());
       setScheduleList(getSchedule());
       setPrizesList(getPrizes());
-      setHouseCupQuestions(getHouseCupQuestions());
-      setHouseCupConfig(getHouseCupConfig());
     };
     load();
     const unsub = subscribeToStore(load);
@@ -189,9 +169,8 @@ export default function AdminPage() {
 
     if (status === 'verified' && targetReg) {
       if (!assignedLoginId) {
-        const houseCode = (targetReg.house || 'GRY').substring(0, 3).toUpperCase();
         const randNum = Math.floor(100 + Math.random() * 900);
-        assignedLoginId = `LEADER-${houseCode}-${randNum}`;
+        assignedLoginId = `LEADER-${randNum}`;
       }
       if (!assignedPassword) {
         assignedPassword = targetReg.preferredPassword || `magic${Math.floor(1000 + Math.random() * 9000)}`;
@@ -254,11 +233,10 @@ export default function AdminPage() {
 
   // Export Roster to CSV
   const handleExportCSV = () => {
-    const headers = ['Registration ID', 'Team Name', 'House', 'Leader Name', 'Leader Email', 'Leader Phone', 'College', 'Team Size', 'Payment Status', 'Fee Paid', 'UTR Reference', 'Desk Check-In', 'Registered At'];
+    const headers = ['Registration ID', 'Team Name', 'Leader Name', 'Leader Email', 'Leader Phone', 'College', 'Team Size', 'Payment Status', 'Fee Paid', 'UTR Reference', 'Desk Check-In', 'Registered At'];
     const rows = registrations.map(r => [
       r.id,
       `"${r.teamName.replace(/"/g, '""')}"`,
-      r.house,
       `"${r.leaderName.replace(/"/g, '""')}"`,
       r.leaderEmail,
       r.leaderPhone,
@@ -474,8 +452,6 @@ export default function AdminPage() {
           { id: 'overview', icon: '📊', label: 'Overview' },
           { id: 'registrations', icon: '🎟️', label: 'Registrations & Desk', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
           { id: 'rounds', icon: '⚡', label: '3 Trials Controller' },
-          { id: 'housecup', icon: '🏆', label: 'House Cup MCQs' },
-          { id: 'houses', icon: '🏰', label: 'House Points' },
           { id: 'event', icon: '📅', label: 'Venue & FAQ' },
           { id: 'schedule', icon: '⏳', label: 'Timeline' },
           { id: 'prizes', icon: '🏅', label: 'Prizes' },
@@ -655,38 +631,8 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Filter Pills & Sorting Action */}
+            {/* Filter Pills & Actions */}
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <button
-                onClick={() => {
-                  if (confirm('🎩 Run Sorting Hat Ceremony? This will automatically and evenly distribute all teams across Gryffindor, Ravenclaw, Hufflepuff, and Slytherin.')) {
-                    const houses: House[] = ['Gryffindor', 'Ravenclaw', 'Hufflepuff', 'Slytherin'];
-                    const updated = registrations.map((r, i) => ({
-                      ...r,
-                      house: houses[i % 4],
-                    }));
-                    saveRegistrations(updated);
-                    triggerToast(`🎩 Sorting Hat ceremony complete! ${updated.length} teams sorted evenly across 4 Houses.`);
-                  }
-                }}
-                style={{
-                  background: 'linear-gradient(135deg, rgba(212,175,55,0.25), rgba(255,215,0,0.1))',
-                  color: '#ffd700',
-                  border: '1.5px solid #ffd700',
-                  borderRadius: '9999px',
-                  padding: '4px 14px',
-                  fontSize: '11px',
-                  fontFamily: 'Cinzel, serif',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <span>🎩</span> Auto-Sort All Houses
-              </button>
-
               {/* Clean Corrupted / Empty Teams Button */}
               <button
                 onClick={() => {
@@ -789,7 +735,6 @@ export default function AdminPage() {
               <thead>
                 <tr style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.3)', color: '#ffd700', fontFamily: 'Cinzel, serif' }}>
                   <th style={{ padding: '10px 8px' }}>TEAM / ID</th>
-                  <th style={{ padding: '10px 8px' }}>ASSIGNED HOUSE</th>
                   <th style={{ padding: '10px 8px' }}>LEADER & CREDENTIALS</th>
                   <th style={{ padding: '10px 8px' }}>COLLEGE / SIZE</th>
                   <th style={{ padding: '10px 8px' }}>PAYMENT / UTR</th>
@@ -807,33 +752,6 @@ export default function AdminPage() {
                     </td>
 
                     <td style={{ padding: '12px 8px' }}>
-                      <select
-                        value={reg.house || 'Gryffindor'}
-                        onChange={(e) => {
-                          const newHouse = e.target.value as House;
-                          const updated = registrations.map(r => r.id === reg.id ? { ...r, house: newHouse } : r);
-                          saveRegistrations(updated);
-                          triggerToast(`Assigned ${reg.teamName} to ${newHouse}!`);
-                        }}
-                        style={{
-                          background: 'rgba(0,0,0,0.6)',
-                          border: '1px solid rgba(212,175,55,0.4)',
-                          color: '#ffd700',
-                          borderRadius: '6px',
-                          padding: '4px 8px',
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <option value="Gryffindor">🦁 Gryffindor</option>
-                        <option value="Ravenclaw">🦅 Ravenclaw</option>
-                        <option value="Slytherin">🐍 Slytherin</option>
-                        <option value="Hufflepuff">🦡 Hufflepuff</option>
-                      </select>
-                    </td>
-
-                    <td style={{ padding: '12px 8px' }}>
                       <div style={{ color: '#e5e7eb', fontWeight: 600 }}>{reg.leaderName}</div>
                       <div style={{ color: '#9ca3af', fontSize: '11px' }}>{reg.leaderEmail}</div>
                       <div style={{ marginTop: '4px', display: 'flex', gap: '6px', alignItems: 'center' }}>
@@ -845,8 +763,7 @@ export default function AdminPage() {
                         </span>
                         <button
                           onClick={() => {
-                            const houseCode = (reg.house || 'GRY').substring(0, 3).toUpperCase();
-                            const newId = prompt('Assign Login ID for Leader:', reg.loginId || `LEADER-${houseCode}-${Math.floor(100 + Math.random()*900)}`);
+                            const newId = prompt('Assign Login ID for Leader:', reg.loginId || `LEADER-${Math.floor(100 + Math.random()*900)}`);
                             if (newId) {
                               const newPw = prompt('Assign Password for Leader:', reg.loginPassword || 'magic2027');
                               if (newPw) {
@@ -1063,341 +980,6 @@ export default function AdminPage() {
                 No registrations found matching the criteria.
               </div>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================
-          TAB: PRELUDE HOUSE CUP DAILY MCQS & TIMELINE
-          ======================================================== */}
-      {activeTab === 'housecup' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          {/* House Cup Timeline & Dates Controller */}
-          <div className="magic-card" style={{ padding: '28px' }}>
-            <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '20px', fontWeight: 800, marginBottom: '6px' }}>
-              ⏳ Prelude House Cup Timeline &amp; Dates
-            </h2>
-            <p style={{ color: '#9ca3af', fontSize: '13px', margin: '0 0 20px' }}>
-              Prelude House Cup starts before Codathon and officially ends <strong style={{ color: '#ffd700' }}>one day before the Codathon main event</strong>.
-            </p>
-
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontFamily: 'Cinzel, serif' }}>
-                  House Cup Start Date
-                </label>
-                <input
-                  type="date"
-                  value={houseCupConfig.startDate ? houseCupConfig.startDate.split('T')[0] : '2027-01-02'}
-                  onChange={(e) => {
-                    const newStart = `${e.target.value}T00:00:00Z`;
-                    updateHouseCupConfig({ startDate: newStart });
-                    triggerToast('House Cup start date updated in Firebase!');
-                  }}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(212,175,55,0.4)', borderRadius: '6px', padding: '8px 12px', color: '#fff', fontSize: '13px' }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontFamily: 'Cinzel, serif' }}>
-                  House Cup End Date (Ends 1 Day Before Codathon)
-                </label>
-                <input
-                  type="date"
-                  value={houseCupConfig.endDate ? houseCupConfig.endDate.split('T')[0] : '2027-01-09'}
-                  onChange={(e) => {
-                    const newEnd = `${e.target.value}T23:59:59Z`;
-                    updateHouseCupConfig({ endDate: newEnd });
-                    triggerToast('House Cup end date updated in Firebase!');
-                  }}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(212,175,55,0.4)', borderRadius: '6px', padding: '8px 12px', color: '#fff', fontSize: '13px' }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontFamily: 'Cinzel, serif' }}>
-                  Tournament Status
-                </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const newActive = !houseCupConfig.isActive;
-                    updateHouseCupConfig({ isActive: newActive });
-                    triggerToast(`House Cup tournament ${newActive ? 'activated' : 'paused'}!`);
-                  }}
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    borderRadius: '6px',
-                    background: houseCupConfig.isActive ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)',
-                    border: `1px solid ${houseCupConfig.isActive ? '#22c55e' : '#ef4444'}`,
-                    color: houseCupConfig.isActive ? '#86efac' : '#fca5a5',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {houseCupConfig.isActive ? '● TOURNAMENT IS ACTIVE' : '○ TOURNAMENT IS PAUSED'}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Add New Question */}
-          <div className="magic-card" style={{ padding: '28px' }}>
-            <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '20px', fontWeight: 800, marginBottom: '6px' }}>
-              Add Daily House Cup MCQ Question
-            </h2>
-            <p style={{ color: '#9ca3af', fontSize: '13px', margin: '0 0 20px' }}>
-              Admin publishes N daily technical questions. Teams answer together: <strong style={{ color: '#4ade80' }}>Positive points for correct</strong>, <strong style={{ color: '#f87171' }}>Negative points for wrong answers</strong>!
-            </p>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!newHcqQuestion.trim() || !newHcqOptA.trim() || !newHcqOptB.trim()) {
-                  alert('Please enter the question and at least options A and B!');
-                  return;
-                }
-                addHouseCupQuestion({
-                  dayNumber: newHcqDay,
-                  dateStr: newHcqDateStr,
-                  category: newHcqCategory,
-                  question: newHcqQuestion,
-                  options: [newHcqOptA, newHcqOptB, newHcqOptC || 'Option C', newHcqOptD || 'Option D'],
-                  correctIndex: newHcqCorrect,
-                  points: newHcqPoints,
-                  negativePoints: newHcqNegPoints,
-                  explanation: newHcqExpl || 'Correct answer verified by Admin.',
-                  isActive: true,
-                });
-                setNewHcqQuestion('');
-                setNewHcqOptA('');
-                setNewHcqOptB('');
-                setNewHcqOptC('');
-                setNewHcqOptD('');
-                setNewHcqExpl('');
-                triggerToast('New House Cup Daily Question published to Firebase!');
-              }}
-              style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}
-            >
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontFamily: 'Cinzel, serif' }}>Day Number</label>
-                <input
-                  type="number"
-                  value={newHcqDay}
-                  onChange={(e) => setNewHcqDay(parseInt(e.target.value) || 1)}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '8px 12px', color: '#fff', fontSize: '13px' }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontFamily: 'Cinzel, serif' }}>Date / Label</label>
-                <input
-                  type="text"
-                  value={newHcqDateStr}
-                  onChange={(e) => setNewHcqDateStr(e.target.value)}
-                  placeholder="e.g. Day 1 - Daily Algorithm"
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '8px 12px', color: '#fff', fontSize: '13px' }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontFamily: 'Cinzel, serif' }}>Category</label>
-                <select
-                  value={newHcqCategory}
-                  onChange={(e) => setNewHcqCategory(e.target.value as any)}
-                  style={{ width: '100%', background: 'rgba(15,20,32,0.95)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '8px 12px', color: '#ffd700', fontSize: '13px' }}
-                >
-                  <option value="Algorithm">Algorithm</option>
-                  <option value="Data Structures">Data Structures</option>
-                  <option value="Debugging">Debugging</option>
-                  <option value="Logical Spell">Logical Spell</option>
-                  <option value="Tech Trivia">Tech Trivia</option>
-                </select>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#4ade80', marginBottom: '4px', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>
-                  ✓ Positive Points (Correct Ans)
-                </label>
-                <input
-                  type="number"
-                  value={newHcqPoints}
-                  onChange={(e) => setNewHcqPoints(parseInt(e.target.value) || 10)}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid #22c55e', borderRadius: '6px', padding: '8px 12px', color: '#4ade80', fontWeight: 700, fontSize: '13px' }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#f87171', marginBottom: '4px', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>
-                  ✗ Negative Points (Wrong Ans)
-                </label>
-                <input
-                  type="number"
-                  value={newHcqNegPoints}
-                  onChange={(e) => setNewHcqNegPoints(parseInt(e.target.value) || 0)}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid #ef4444', borderRadius: '6px', padding: '8px 12px', color: '#f87171', fontWeight: 700, fontSize: '13px' }}
-                />
-              </div>
-
-              <div style={{ gridColumn: '1 / -1' }}>
-                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontFamily: 'Cinzel, serif' }}>Question Statement</label>
-                <textarea
-                  rows={2}
-                  required
-                  value={newHcqQuestion}
-                  onChange={(e) => setNewHcqQuestion(e.target.value)}
-                  placeholder="Enter the technical / algorithmic question..."
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '8px 12px', color: '#fff', fontSize: '13px' }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#94a3b8', marginBottom: '4px' }}>Option A</label>
-                <input
-                  type="text"
-                  required
-                  value={newHcqOptA}
-                  onChange={(e) => setNewHcqOptA(e.target.value)}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#fff', fontSize: '12px' }}
-                />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#94a3b8', marginBottom: '4px' }}>Option B</label>
-                <input
-                  type="text"
-                  required
-                  value={newHcqOptB}
-                  onChange={(e) => setNewHcqOptB(e.target.value)}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#fff', fontSize: '12px' }}
-                />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#94a3b8', marginBottom: '4px' }}>Option C</label>
-                <input
-                  type="text"
-                  value={newHcqOptC}
-                  onChange={(e) => setNewHcqOptC(e.target.value)}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#fff', fontSize: '12px' }}
-                />
-              </div>
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#94a3b8', marginBottom: '4px' }}>Option D</label>
-                <input
-                  type="text"
-                  value={newHcqOptD}
-                  onChange={(e) => setNewHcqOptD(e.target.value)}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#fff', fontSize: '12px' }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#22c55e', marginBottom: '4px', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>Correct Option</label>
-                <select
-                  value={newHcqCorrect}
-                  onChange={(e) => setNewHcqCorrect(parseInt(e.target.value) || 0)}
-                  style={{ width: '100%', background: 'rgba(15,20,32,0.95)', border: '1px solid #22c55e', borderRadius: '6px', padding: '8px 12px', color: '#86efac', fontSize: '13px', fontWeight: 700 }}
-                >
-                  <option value={0}>Option A</option>
-                  <option value={1}>Option B</option>
-                  <option value={2}>Option C</option>
-                  <option value={3}>Option D</option>
-                </select>
-              </div>
-
-              <div style={{ gridColumn: '1 / -1' }}>
-                <label style={{ display: 'block', fontSize: '11px', color: '#94a3b8', marginBottom: '4px', fontFamily: 'Cinzel, serif' }}>Answer Explanation</label>
-                <input
-                  type="text"
-                  value={newHcqExpl}
-                  onChange={(e) => setNewHcqExpl(e.target.value)}
-                  placeholder="Explanation displayed to participants after attempt..."
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '8px 12px', color: '#cbd5e1', fontSize: '13px' }}
-                />
-              </div>
-
-              <div style={{ gridColumn: '1 / -1', marginTop: '8px' }}>
-                <button type="submit" className="btn-ww-primary" style={{ padding: '10px 24px', fontSize: '13px' }}>
-                  + Publish Daily House Question
-                </button>
-              </div>
-            </form>
-          </div>
-
-          {/* Existing Questions List */}
-          <div className="magic-card" style={{ padding: '28px' }}>
-            <h3 className="font-cinzel gold-gradient-text" style={{ fontSize: '18px', fontWeight: 800, marginBottom: '16px' }}>
-              Published Daily House Cup Questions ({houseCupQuestions.length})
-            </h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {houseCupQuestions.map((q, idx) => (
-                <div
-                  key={q.id}
-                  style={{
-                    background: 'rgba(0,0,0,0.4)',
-                    border: '1px solid rgba(212,175,55,0.3)',
-                    borderRadius: '10px',
-                    padding: '16px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '10px',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ color: '#ffd700', fontFamily: 'Cinzel, serif', fontWeight: 800, fontSize: '13px' }}>
-                        #{idx + 1} • {q.dateStr}
-                      </span>
-                      <span style={{ fontSize: '11px', color: '#93c5fd', background: 'rgba(59,130,246,0.15)', padding: '2px 8px', borderRadius: '4px' }}>
-                        {q.category}
-                      </span>
-                      <span style={{ fontSize: '11px', color: '#ffd700', fontWeight: 700 }}>
-                        +{q.points} pts
-                      </span>
-                    </div>
-
-                    <button
-                      onClick={() => {
-                        if (confirm('Delete this question?')) {
-                          deleteHouseCupQuestion(q.id);
-                          triggerToast('Question deleted');
-                        }
-                      }}
-                      style={{
-                        background: 'rgba(239, 68, 68, 0.15)',
-                        border: '1px solid rgba(239, 68, 68, 0.4)',
-                        color: '#fca5a5',
-                        borderRadius: '4px',
-                        padding: '4px 10px',
-                        fontSize: '11px',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Delete
-                    </button>
-                  </div>
-
-                  <div style={{ color: '#f8fafc', fontSize: '14px', fontWeight: 600 }}>{q.question}</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px', fontSize: '12px' }}>
-                    {q.options.map((opt, optIdx) => (
-                      <div
-                        key={optIdx}
-                        style={{
-                          padding: '6px 10px',
-                          borderRadius: '6px',
-                          background: optIdx === q.correctIndex ? 'rgba(34, 197, 94, 0.2)' : 'rgba(255,255,255,0.03)',
-                          border: optIdx === q.correctIndex ? '1px solid #22c55e' : '1px solid rgba(255,255,255,0.08)',
-                          color: optIdx === q.correctIndex ? '#86efac' : '#cbd5e1',
-                        }}
-                      >
-                        {String.fromCharCode(65 + optIdx)}. {opt} {optIdx === q.correctIndex ? '✓' : ''}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       )}
@@ -2165,33 +1747,6 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* ========================================================
-          TAB: HOUSE POINTS
-          ======================================================== */}
-      {activeTab === 'houses' && (
-        <div className="magic-card" style={{ padding: '28px' }}>
-          <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '20px', fontWeight: 800, marginBottom: '20px' }}>
-            The Great Hall Hourglasses (House Points)
-          </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '20px' }}>
-            {houses.map(h => (
-              <div key={h.house} style={{ background: 'rgba(0,0,0,0.4)', border: `2px solid ${h.color}`, borderRadius: '12px', padding: '20px', textAlign: 'center' }}>
-                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px' }}>
-                  <HouseCrestBadge house={h.house} size={42} />
-                </div>
-                <h3 className="font-cinzel" style={{ fontSize: '18px', fontWeight: 800, color: '#fdf5e6' }}>{h.house}</h3>
-                <div className="font-cinzel" style={{ fontSize: '28px', fontWeight: 900, color: h.secondaryColor || '#ffd700', margin: '8px 0' }}>
-                  {h.points} pts
-                </div>
-                <div style={{ fontSize: '11px', color: '#94a3b8', fontStyle: 'italic', textAlign: 'center' }}>
-                  Live aggregate of all team quiz scores in this House
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Payment Screenshot Modal Preview */}
       {previewProof && (
         <div
@@ -2298,9 +1853,6 @@ export default function AdminPage() {
                 >
                   {selectedTeamModal.isBlocked ? 'BLOCKED' : selectedTeamModal.paymentStatus.toUpperCase()}
                 </span>
-                <div style={{ fontSize: '12px', color: '#ffd700', fontWeight: 700, marginTop: '4px' }}>
-                  House {selectedTeamModal.house}
-                </div>
               </div>
             </div>
 

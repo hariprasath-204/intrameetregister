@@ -7,20 +7,20 @@ import { MagicParticles } from "../components/MagicParticles";
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://codathon2k27.vercel.app'),
-  title: "Triwizard Codathon 2K27 | Hogwarts School of Code Sorcery",
+  title: "Codathon 2K27 | ANJAC Department of Computer Application",
   description: "National Level Codathon 2K27, Dept. of Computer Application (UG & PG), Ayya Nadar Janaki Ammal College (Autonomous). Teams of 3, C++ & Java, 3 rounds, real cash prizes on Jan 10, 2027!",
-  keywords: ["Triwizard Codathon", "Codathon 2K27", "Harry Potter Coding Event", "Hogwarts Hackathon", "ANJAC Computer Application", "Programming Contest"],
+  keywords: ["Codathon 2K27", "ANJAC Codathon", "Coding Contest", "ANJAC Computer Application", "Programming Contest", "National Level Hackathon"],
   openGraph: {
-    title: "Triwizard Codathon 2K27 | Hogwarts School of Code Sorcery",
+    title: "Codathon 2K27 | ANJAC Department of Computer Application",
     description: "National Level Codathon 2K27 on January 10, 2027 at PG Lab, ANJAC. Teams of 3 competing for the Grand Code Cup in C++ and Java!",
     url: "https://codathon2k27.vercel.app/",
-    siteName: "Triwizard Codathon 2K27",
+    siteName: "Codathon 2K27",
     images: [
       {
         url: "/hp-assets/hero-bg.jpg",
         width: 1200,
         height: 630,
-        alt: "Triwizard Codathon 2K27 - Hogwarts Coding Championship",
+        alt: "Codathon 2K27 - ANJAC National Level Coding Championship",
       },
     ],
     locale: "en_US",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Triwizard Codathon 2K27 | Hogwarts School of Code Sorcery",
+    title: "Codathon 2K27 | ANJAC Department of Computer Application",
     description: "National Level Codathon 2K27 on January 10, 2027 at PG Lab, ANJAC. Teams of 3 competing in C++ and Java!",
     images: ["/hp-assets/hero-bg.jpg"],
   },

@@ -89,7 +89,7 @@ export const Footer: React.FC = () => {
             </p>
           </div>
 
-          {/* Col 2: The 3 Wizard Trials */}
+          {/* Col 2: The 3 Coding Rounds */}
           <div>
             <h4
               className="font-cinzel"
@@ -102,7 +102,7 @@ export const Footer: React.FC = () => {
                 textShadow: '0 0 10px rgba(255, 215, 0, 0.3)',
               }}
             >
-              The 3 Wizard Trials
+              The 3 Coding Rounds
             </h4>
             <ul
               style={{
@@ -129,7 +129,7 @@ export const Footer: React.FC = () => {
                   className="hover:text-yellow-400"
                 >
                   <span style={{ color: '#ffd700', marginRight: '6px' }}>✦</span>
-                  Round 1: The Golden Snitch Chase <span style={{ color: '#9ca3af', fontSize: '11.5px' }}>(Individual Coding Round)</span>
+                  Round 1: The Algorithm Sprint <span style={{ color: '#9ca3af', fontSize: '11.5px' }}>(Individual Coding Round)</span>
                 </Link>
               </li>
               <li>
@@ -146,7 +146,7 @@ export const Footer: React.FC = () => {
                   className="hover:text-yellow-400"
                 >
                   <span style={{ color: '#ffd700', marginRight: '6px' }}>✦</span>
-                  Round 2: The Triwizard Relay <span style={{ color: '#9ca3af', fontSize: '11.5px' }}>(Team Relay Coding Round)</span>
+                  Round 2: The Silent Relay <span style={{ color: '#9ca3af', fontSize: '11.5px' }}>(Team Relay Coding Round)</span>
                 </Link>
               </li>
               <li>
@@ -163,7 +163,7 @@ export const Footer: React.FC = () => {
                   className="hover:text-yellow-400"
                 >
                   <span style={{ color: '#ffd700', marginRight: '6px' }}>✦</span>
-                  Round 3: The Battle of Hogwarts <span style={{ color: '#9ca3af', fontSize: '11.5px' }}>(Team Collaboration Round)</span>
+                  Round 3: The Code Siege <span style={{ color: '#9ca3af', fontSize: '11.5px' }}>(Team Collaboration Round)</span>
                 </Link>
               </li>
               <li style={{ marginTop: '2px' }}>
@@ -178,7 +178,7 @@ export const Footer: React.FC = () => {
                     fontSize: '12.5px',
                   }}
                 >
-                  🏆 Live House Leaderboard
+                  🏆 Tournament Leaderboard
                 </Link>
               </li>
             </ul>

@@ -33,13 +33,13 @@ export const Navbar: React.FC = () => {
     router.push('/login');
   };
 
-  // Menu items: Home, Rounds, Schedule, Winning Prize, House Cup, Enrol
+  // Menu items: Home, Rounds, Schedule, Winning Prize, Leaderboard, Enrol
   const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/rounds', label: 'Rounds' },
     { href: '/schedule', label: 'Schedule' },
     { href: '/prizes', label: 'Winning Prize' },
-    { href: '/leaderboard', label: 'House Cup' },
+    { href: '/leaderboard', label: 'Leaderboard' },
     { href: '/register', label: 'Enrol' },
     ...(isAdmin ? [{ href: '/admin', label: 'Sanctum' }] : []),
     ...(activeTeam ? [{ href: '/team', label: 'Team Room' }] : []),
@@ -191,11 +191,7 @@ export const Navbar: React.FC = () => {
                   }}
                   title={isAdmin ? 'Headmaster Admin' : `Leader: ${activeTeam?.leaderName}`}
                 >
-                  {isAdmin ? '🧙‍♂️' : (
-                    activeTeam?.house === 'Gryffindor' ? '🦁' :
-                    activeTeam?.house === 'Slytherin' ? '🐍' :
-                    activeTeam?.house === 'Ravenclaw' ? '🦅' : '🦡'
-                  )}
+                  {isAdmin ? '🧙‍♂️' : '👨‍💻'}
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
@@ -206,7 +202,7 @@ export const Navbar: React.FC = () => {
                     <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
                   </div>
                   <span style={{ fontSize: '10px', color: '#cbd5e1', letterSpacing: '0.5px' }}>
-                    {isAdmin ? 'Admin Sanctum' : `House ${activeTeam?.house}`}
+                    {isAdmin ? 'Admin Sanctum' : `Team Leader`}
                   </span>
                 </div>
               </Link>
@@ -304,18 +300,14 @@ export const Navbar: React.FC = () => {
                   fontSize: '18px',
                 }}
               >
-                {isAdmin ? '🧙‍♂️' : (
-                  activeTeam?.house === 'Gryffindor' ? '🦁' :
-                  activeTeam?.house === 'Slytherin' ? '🐍' :
-                  activeTeam?.house === 'Ravenclaw' ? '🦅' : '🦡'
-                )}
+                {isAdmin ? '🧙‍♂️' : '👨‍💻'}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontSize: '13px', fontWeight: 800, color: '#ffd700', fontFamily: 'Cinzel, serif' }}>
                   {isAdmin ? 'Headmaster Admin' : (activeTeam?.teamName || 'Leader')}
                 </span>
                 <span style={{ fontSize: '11px', color: '#94a3b8' }}>
-                  {isAdmin ? 'Sanctum Controller' : `House ${activeTeam?.house} • Leader: ${activeTeam?.leaderName}`}
+                  {isAdmin ? 'Sanctum Controller' : `Team Leader: ${activeTeam?.leaderName}`}
                 </span>
               </div>
             </div>

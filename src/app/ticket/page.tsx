@@ -44,7 +44,7 @@ function TicketContent() {
       <div style={{ textAlign: 'center', marginBottom: '32px' }}>
         <div style={{ fontSize: '42px', marginBottom: '8px' }}>🎟</div>
         <h1 className="font-cinzel gold-gradient-text" style={{ fontSize: '34px', fontWeight: 900 }}>
-          Hogwarts Express Pass Retrieval
+          Codathon 2K27 — Registration Pass Retrieval
         </h1>
         <p style={{ color: '#9ca3af', fontSize: '14px', marginTop: '6px' }}>
           Enter your Registration ID (e.g. HOG-2027-7A1B) or Leader Email to view and print your official pass
@@ -82,13 +82,13 @@ function TicketContent() {
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #8c6d3b', paddingBottom: '20px', marginBottom: '24px' }}>
               <div>
                 <div className="font-cinzel" style={{ fontSize: '11px', fontWeight: 700, color: '#8c6d3b', letterSpacing: '2px' }}>
-                  MINISTRY OF MAGIC • DEPARTMENT OF COMPILATION
+                  DEPT. OF COMPUTER APPLICATIONS • ANJAC
                 </div>
                 <h2 className="font-cinzel" style={{ fontSize: '24px', fontWeight: 900, color: '#2b1f14', marginTop: '4px' }}>
-                  HOGWARTS EXPRESS PASS
+                  CODATHON 2K27 REGISTRATION PASS
                 </h2>
                 <div style={{ fontSize: '13px', color: '#5c4826' }}>
-                  Platform 9¾ • Triwizard Codathon 2K27
+                  Ayya Nadar Janaki Ammal College • Codathon 2K27
                 </div>
               </div>
 
@@ -109,16 +109,6 @@ function TicketContent() {
                 <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700 }}>TEAM NAME</div>
                 <div className="font-cinzel" style={{ fontSize: '18px', fontWeight: 800, color: '#2b1f14' }}>
                   {ticket.teamName}
-                </div>
-              </div>
-
-              <div>
-                <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700, marginBottom: '4px' }}>ASSIGNED HOUSE</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <HouseCrestBadge house={ticket.house} size={28} />
-                  <span className="font-cinzel" style={{ fontSize: '16px', fontWeight: 800, color: '#8b0000' }}>
-                    House {ticket.house}
-                  </span>
                 </div>
               </div>
 

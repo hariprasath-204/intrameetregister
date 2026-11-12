@@ -39,7 +39,7 @@ export const INITIAL_EVENT_CONFIG: EventConfig = {
     {
       id: "faq-4",
       question: "What are the 3 rounds?",
-      answer: "Round 1 is 'The Golden Snitch Chase' (individual problem solving). Round 2 is 'The Triwizard Relay' (silent sequential relay coding without verbal handover). Round 3 is 'The Battle of Hogwarts' (3-member full collaborative problem solving).",
+      answer: "Round 1 is 'The Algorithm Sprint' (individual problem solving). Round 2 is 'The Silent Relay' (sequential relay coding without verbal handover). Round 3 is 'The Code Siege' (3-member full collaborative problem solving).",
     },
     {
       id: "faq-5",
@@ -49,14 +49,14 @@ export const INITIAL_EVENT_CONFIG: EventConfig = {
     {
       id: "faq-6",
       question: "What should participants bring on event day?",
-      answer: "Your college ID card, your downloaded Hogwarts Express Pass, and your registration reference. Systems will be provided at the PG Lab. Laptops are not required.",
+      answer: "Your college ID card and your registration reference (Registration ID). Systems will be provided at the PG Lab. Laptops are not required.",
     },
   ],
   prizePool: {
-    first: "₹40,000 + Elder Wand Trophy & Certificate of Archmage",
-    second: "₹25,000 + Silver Cauldron Trophy & Certificate",
-    third: "₹15,000 + Golden Snitch Trophy & Certificate",
-    special: "₹10,000 Best House Spirit + Hogwarts Swag Packs"
+    first: "₹40,000 + Grand Trophy & Certificate of Excellence",
+    second: "₹25,000 + Silver Trophy & Certificate",
+    third: "₹15,000 + Bronze Trophy & Certificate",
+    special: "₹10,000 Best Team Spirit Award + Codathon Swag Packs"
   }
 };
 
@@ -64,9 +64,9 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
   {
     id: 1,
     title: "Round 1",
-    magicalName: "The Golden Snitch Chase",
+    magicalName: "The Algorithm Sprint",
     tagline: "Individual Coding Round",
-    description: "Individual wizards will race to catch the Golden Snitch — solve algorithmic challenges faster than your rivals to prove your technical prowess. Cast your spells in C++ and Java.",
+    description: "Each team member competes individually — solve algorithmic challenges faster than your rivals to prove your technical prowess. Code in C++ and Java.",
     rules: [
       "Individual Coding Round: Each team member competes individually.",
       "Languages permitted: C++ and Java.",
@@ -84,9 +84,9 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
   {
     id: 2,
     title: "Round 2",
-    magicalName: "The Triwizard Relay",
+    magicalName: "The Silent Relay",
     tagline: "Team Relay Coding Round",
-    description: "Survive the silent relay! Team members take turns coding sequentially without verbal communication, passing the wand to conquer complex algorithms.",
+    description: "Survive the silent relay! Team members take turns coding sequentially without verbal communication, passing the baton to conquer complex algorithms.",
     rules: [
       "Team Relay Coding Round: Strictly 3 members per team.",
       "Silent baton-style relay coding — no talking between handovers.",
@@ -104,7 +104,7 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
   {
     id: 3,
     title: "Round 3",
-    magicalName: "The Battle of Hogwarts",
+    magicalName: "The Code Siege",
     tagline: "Team Collaboration Round",
     description: "Win together! Full team collaboration to build, optimize, and defend solutions against grand algorithmic challenges and live test trials.",
     rules: [
@@ -166,8 +166,8 @@ export const INITIAL_SCHEDULE: import('../types').ScheduleItem[] = [
   {
     id: 's-1',
     time: '08:30 AM – 09:30 AM',
-    title: 'Reporting & Sorting Ceremony',
-    desc: 'Registration desk verification, ID badges, team confirmation, and Sorting Hat welcome.',
+    title: 'Reporting & Desk Verification',
+    desc: 'Registration desk verification, ID badges, and team confirmation.',
     stage: 'Registration & Welcome',
     badge: 'Arrival',
     icon: '⚡',
@@ -186,7 +186,7 @@ export const INITIAL_SCHEDULE: import('../types').ScheduleItem[] = [
   {
     id: 's-3',
     time: '10:00 AM – 11:30 AM',
-    title: 'Round 1: The Golden Snitch Chase',
+    title: 'Round 1: The Algorithm Sprint',
     desc: 'Individual Coding Round in C++ and Java. Timed algorithmic challenge testing speed, logic, and precision.',
     stage: 'Trial I',
     badge: '90 Minutes',
@@ -198,7 +198,7 @@ export const INITIAL_SCHEDULE: import('../types').ScheduleItem[] = [
     id: 's-4',
     time: '11:30 AM – 12:00 PM',
     title: 'Tea & Refreshment Break',
-    desc: 'Butterbeer & wizard refreshments served at the foyer.',
+    desc: 'Tea & refreshments served at the foyer.',
     stage: 'Break',
     badge: 'Refreshment',
     icon: '☕',
@@ -207,8 +207,8 @@ export const INITIAL_SCHEDULE: import('../types').ScheduleItem[] = [
   {
     id: 's-5',
     time: '12:00 PM – 01:30 PM',
-    title: 'Round 2: The Triwizard Relay',
-    desc: 'Team Relay Coding Round. 3 members per team, silent handover, passing the wand.',
+    title: 'Round 2: The Silent Relay',
+    desc: 'Team Relay Coding Round. 3 members per team, silent handover, passing the baton.',
     stage: 'Trial II',
     badge: '90 Minutes',
     icon: '🏆',
@@ -228,7 +228,7 @@ export const INITIAL_SCHEDULE: import('../types').ScheduleItem[] = [
   {
     id: 's-7',
     time: '02:30 PM – 05:00 PM',
-    title: 'Round 3: The Battle of Hogwarts',
+    title: 'Round 3: The Code Siege',
     desc: 'Team Collaboration Round. Grand finale coding trials, live test evaluation, and defense.',
     stage: 'Trial III',
     badge: '150 Minutes',
@@ -239,7 +239,7 @@ export const INITIAL_SCHEDULE: import('../types').ScheduleItem[] = [
   {
     id: 's-8',
     time: '05:00 PM – 05:45 PM',
-    title: 'Valedictory & House Cup Award Ceremony',
+    title: 'Valedictory & Grand Award Ceremony',
     desc: 'Announcement of winners, trophy distribution, cash prizes, and closing remarks.',
     stage: 'Awards',
     badge: 'Grand Finale',
@@ -254,191 +254,68 @@ export const INITIAL_PRIZES: import('../types').PrizePosition[] = [
     id: 'prize-1',
     rank: 1,
     position: 'First Prize — Grand Champion',
-    title: 'The Coveted Wizarding Code Cup',
+    title: 'The Coveted Codathon Code Cup',
     prizeAmount: '₹25,000',
     crest: '/hp-assets/prize-first.png',
     icon: '🏆',
     perks: [
       'Codathon 2K27 Grand Trophy & Gold Medals',
       'Certificate of Excellence (UG & PG Department of Computer Application, ANJAC)',
-      '150 Galleons awarded to Winner\'s House',
-      'Exclusive Wizard Champion Goodies & Swag Kit'
+      'Exclusive Champion Goodies & Swag Kit'
     ],
   },
   {
     id: 'prize-2',
     rank: 2,
     position: 'Second Prize — Runner Up',
-    title: 'Silver Sorcerer Chalice',
+    title: 'Silver Runner-Up Chalice',
     prizeAmount: '₹15,000',
     crest: '/hp-assets/prize-second.png',
     icon: '🥈',
     perks: [
       'Silver Runner-Up Trophy & Medals',
       'Certificate of Merit',
-      '100 Galleons awarded to Runner-Up\'s House',
-      'Wizard Swag Kit'
+      'Swag Kit'
     ],
   },
   {
     id: 'prize-3',
     rank: 3,
     position: 'Third Prize — Second Runner Up',
-    title: 'Bronze Alchemist Medallion',
+    title: 'Bronze Achiever Medallion',
     prizeAmount: '₹10,000',
     crest: '/hp-assets/prize-third.png',
     icon: '🥉',
     perks: [
       'Bronze Trophy & Medals',
       'Certificate of Merit',
-      '50 Galleons awarded to House',
-      'Wizard Swag Kit'
+      'Swag Kit'
     ],
   },
   {
     id: 'prize-4',
     rank: 4,
     position: 'Special Award — Best Algorithmic Speed',
-    title: 'The Golden Snitch Speed Award',
+    title: 'Best Algorithmic Speed Award',
     prizeAmount: '₹5,000',
     crest: '/hp-assets/round1-golden-snitch.png',
     icon: '⚡',
     perks: [
       'Fastest Testcase Solver Plaque',
       'Special Certificate of Distinction',
-      'Gryffindor & Ravenclaw Speed Honors'
+      'Speed Excellence Honors'
     ],
   },
 ];
 
-export const INITIAL_HOUSE_CUP_QUESTIONS: import('../types').HouseCupDailyQuestion[] = [
-  {
-    id: "hcq-1",
-    dayNumber: 1,
-    dateStr: "Day 1 - The Marauder's Map Algorithm",
-    category: "Algorithm",
-    question: "Which graph traversal algorithm guarantees the shortest path on an unweighted grid of Hogwarts secret passages?",
-    options: [
-      "Breadth First Search (BFS)",
-      "Depth First Search (DFS)",
-      "Bellman-Ford",
-      "Kruskal's Minimum Spanning Tree"
-    ],
-    correctIndex: 0,
-    points: 20,
-    negativePoints: 5,
-    explanation: "BFS explores level by level, ensuring the minimum steps on unweighted edges like Hogwarts corridors.",
-    isActive: true,
-  },
-  {
-    id: "hcq-2",
-    dayNumber: 1,
-    dateStr: "Day 1 - The Time-Turner Complexity",
-    category: "Algorithm",
-    question: "Hermione turns back time. What is the time complexity to find an element in a balanced Binary Search Tree with N nodes?",
-    options: [
-      "O(1)",
-      "O(log N)",
-      "O(N)",
-      "O(N log N)"
-    ],
-    correctIndex: 1,
-    points: 20,
-    negativePoints: 5,
-    explanation: "Each comparison cuts the search space in half in a balanced BST, yielding O(log N).",
-    isActive: true,
-  },
-  {
-    id: "hcq-3",
-    dayNumber: 2,
-    dateStr: "Day 2 - Room of Requirement Memory Management",
-    category: "Debugging",
-    question: "In C++ and Java, what happens when an enchanted object is allocated in heap memory and all references to it are severed without deallocation?",
-    options: [
-      "Memory Leak in C++, Garbage Collected in Java",
-      "Segmentation fault in both languages",
-      "Automatic compile-time warning",
-      "Heap memory expands infinitely with zero cost"
-    ],
-    correctIndex: 0,
-    points: 25,
-    negativePoints: 5,
-    explanation: "C++ requires manual memory destruction (or smart pointers), whereas Java's JVM garbage collector clears unreachable heap objects.",
-    isActive: true,
-  },
-  {
-    id: "hcq-4",
-    dayNumber: 2,
-    dateStr: "Day 2 - Triwizard Relay Concurrency",
-    category: "Data Structures",
-    question: "Three champions share one keyboard sequentially. Which synchronization primitive ensures only one thread accesses the critical resource at a time?",
-    options: [
-      "Mutex (Mutual Exclusion Lock)",
-      "Cyclic Barrier with 0 threads",
-      "Volatile register only",
-      "Round-robin scheduler"
-    ],
-    correctIndex: 0,
-    points: 25,
-    negativePoints: 5,
-    explanation: "A Mutex guarantees exclusive lock access, preventing race conditions among threads.",
-    isActive: true,
-  },
-  {
-    id: "hcq-5",
-    dayNumber: 3,
-    dateStr: "Day 3 - Pensieve LIFO Extraction",
-    category: "Data Structures",
-    question: "Albus Dumbledore extracts strands of memory and reviews the most recent memory first. Which abstract data type represents this?",
-    options: [
-      "Queue",
-      "Stack (LIFO)",
-      "Binary Heap",
-      "Hash Map"
-    ],
-    correctIndex: 1,
-    points: 30,
-    negativePoints: 10,
-    explanation: "Stack enforces Last-In, First-Out (LIFO), exactly like reviewing the latest memory thread first.",
-    isActive: true,
-  }
-];
+export const INITIAL_HOUSE_CUP_QUESTIONS: import('../types').HouseCupDailyQuestion[] = [];
 
 export const INITIAL_HOUSE_CUP_CONFIG: import('../types').HouseCupConfig = {
   startDate: '2027-01-02T00:00:00Z',
-  endDate: '2027-01-09T23:59:59Z', // 1 day before Codathon (Jan 10, 2027)
-  isActive: true,
-  announcement: 'Prelude House Cup is LIVE! Solve daily puzzles as a House team to unlock crucial advantages in the Codathon rounds!'
+  endDate: '2027-01-09T23:59:59Z',
+  isActive: false,
+  announcement: ''
 };
 
-export const DEFAULT_ADVANTAGES: import('../types').RoundAdvantage[] = [
-  {
-    house: 'Gryffindor',
-    rank: 1,
-    advantageTitle: 'Triwizard Grand Aegis (Advantage in ALL 3 Rounds)',
-    eligibleRounds: [1, 2, 3],
-    description: '1 Free Hint / 50-50 lifeline in Round 1, 10 minutes extra time OR 1 code test suite bypass in Round 2, and 1 bonus judge review retry in Round 3!'
-  },
-  {
-    house: 'Ravenclaw',
-    rank: 2,
-    advantageTitle: 'Diadem of Wit (Advantage in FIRST 2 Rounds)',
-    eligibleRounds: [1, 2],
-    description: '1 Free Hint in Round 1 Golden Snitch Chase, and 5 minutes extra baton pass time in Round 2 Triwizard Relay!'
-  },
-  {
-    house: 'Hufflepuff',
-    rank: 3,
-    advantageTitle: 'Cup of Loyalty (Advantage in ROUND 1)',
-    eligibleRounds: [1],
-    description: '1 Free Hint / skip penalty in Round 1 Golden Snitch Chase!'
-  },
-  {
-    house: 'Slytherin',
-    rank: 4,
-    advantageTitle: 'Basilisk Tenacity',
-    eligibleRounds: [],
-    description: 'No round advantages unlocked, but full house honor and determination to conquer the trials!'
-  }
-];
+export const DEFAULT_ADVANTAGES: import('../types').RoundAdvantage[] = [];
 

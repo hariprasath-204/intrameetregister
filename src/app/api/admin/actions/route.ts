@@ -69,23 +69,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, message: 'Team registration removed from database' });
     }
 
-    if (action === 'SORT_ALL_HOUSES') {
-      // Balanced automatic house sorting algorithm
-      const houses = ['Gryffindor', 'Ravenclaw', 'Hufflepuff', 'Slytherin'] as const;
-      const snap = await getDocs(collection(db, 'registrations'));
-      let counter = 0;
-      for (const d of snap.docs) {
-        const assignedHouse = houses[counter % 4];
-        await updateDoc(d.ref, { house: assignedHouse });
-        counter++;
-      }
-      await setDoc(doc(db, 'admin_audit_logs', logId), {
-        ...auditRecord,
-        details: { totalTeamsSorted: counter },
-      });
-      return NextResponse.json({ success: true, count: counter, message: `Successfully sorted ${counter} teams into houses!` });
-    }
-
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
   } catch (err: any) {
     console.error('Admin API error:', err);

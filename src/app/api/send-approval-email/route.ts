@@ -26,35 +26,22 @@ export async function POST(req: Request) {
           <div style="background: linear-gradient(135deg, #1f2438, #0b0e1b); padding: 24px; text-align: center; border-bottom: 3px double #d4af37;">
             <div style="font-size: 36px; margin-bottom: 6px;">⚡🦉</div>
             <h1 style="margin: 0; color: #ffd700; font-family: 'Times New Roman', serif; font-size: 24px; letter-spacing: 2px; text-transform: uppercase;">
-              Hogwarts Triwizard Codathon 2K27
+              Codathon 2K27 — ANJAC
             </h1>
             <p style="margin: 6px 0 0; color: #cbd5e1; font-size: 13px; font-style: italic;">
-              Ministry of Magic · Department of Computational Sorcery · ANJAC
+              Dept. of Computer Application (UG & PG) · Ayya Nadar Janaki Ammal College · ANJAC
             </p>
           </div>
 
           <!-- Body Parchment -->
           <div style="padding: 30px 28px; line-height: 1.7; font-size: 15px;">
             <p style="font-size: 17px; font-weight: bold; color: #8b0000; margin-top: 0;">
-              Greetings Wizard of Team <span style="text-decoration: underline;">${teamName}</span>,
+              Dear Team Leader of <span style="text-decoration: underline;">${teamName}</span>,
             </p>
 
             <p>
               We are delighted to inform you that your registration and payment for <strong>Codathon 2K27</strong> have been officially verified and sealed by the Grand Council of Adjudicators!
             </p>
-
-            <!-- House Crest Announcement -->
-            <div style="margin: 24px 0; text-align: center; padding: 16px; background: rgba(140, 109, 59, 0.12); border: 2px dashed #8c6d3b; border-radius: 8px;">
-              <span style="font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: #8c6d3b; font-weight: bold;">
-                THE SORTING HAT HAS SPOKEN
-              </span>
-              <h2 style="margin: 6px 0; font-size: 26px; color: #8b0000; letter-spacing: 1px;">
-                HOUSE ${house.toUpperCase()}
-              </h2>
-              <p style="margin: 0; font-size: 13px; color: #5c4826; font-style: italic;">
-                Wear your house colors with pride and lead your squad to the House Cup!
-              </p>
-            </div>
 
             <!-- Credentials Box -->
             <div style="background: #111528; border: 2px solid #ffd700; border-radius: 10px; padding: 20px; color: #ffffff; margin: 24px 0; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
@@ -71,12 +58,12 @@ export async function POST(req: Request) {
                   <td style="padding: 6px 0; color: #60a5fa; font-family: monospace; font-size: 16px; font-weight: bold;">${loginId}</td>
                 </tr>
                 <tr>
-                  <td style="padding: 6px 0; color: #94a3b8;">Secret Spell / Pass:</td>
+                  <td style="padding: 6px 0; color: #94a3b8;">Password:</td>
                   <td style="padding: 6px 0; color: #ffd700; font-family: monospace; font-size: 16px; font-weight: bold;">${loginPassword}</td>
                 </tr>
               </table>
               <div style="margin-top: 14px; font-size: 12px; color: #cbd5e1; border-top: 1px dashed rgba(255,255,255,0.15); paddingTop: 10px;">
-                Use these credentials to log in at the <strong>Hogwarts Team Portal</strong> and compete in the daily Prelude House Cup questions!
+                Use these credentials to log in at the <strong>Team Portal</strong> to view your team room and live event updates!
               </div>
             </div>
 
@@ -85,8 +72,8 @@ export async function POST(req: Request) {
             </p>
 
             <p style="font-style: italic; color: #5c4826; margin-top: 24px;">
-              "Words are, in my not-so-humble opinion, our most inexhaustible source of magic."<br>
-              — Headmaster Albus Dumbledore
+              "Great things are achieved not by magic, but by hard work, dedication, and teamwork."<br>
+              — Codathon 2K27 Committee
             </p>
           </div>
 
@@ -111,7 +98,7 @@ export async function POST(req: Request) {
         body: JSON.stringify({
           from: 'Codathon 2K27 <admissions@anjac.ac.in>',
           to: emails,
-          subject: `⚡ Hogwarts Enrolment Approved! Credentials for Team ${teamName}`,
+          subject: `✅ Codathon 2K27 — Registration Approved! Credentials for Team ${teamName}`,
           html: emailHtml,
         })
       });
