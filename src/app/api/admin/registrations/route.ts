@@ -1,15 +1,10 @@
 import { NextResponse } from 'next/server';
-import { getAdminDb } from '../../../../lib/firebase-admin';
+import { restGetCollection } from '../../../../lib/firestore-rest';
 
-// No auth required – Firestore rules already enforce security.
-// Admin panel client-side auth guards the UI.
+// No auth required for GET – public read is permitted in firestore.rules
 export async function GET() {
   try {
-    const adminDb = getAdminDb();
-    const snap = await adminDb.collection('registrations').get();
-    const list: any[] = [];
-    snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-
+    const list = await restGetCollection('registrations');
     return NextResponse.json({ registrations: list });
   } catch (err: any) {
     console.error('Fetch registrations API error:', err);

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAdminDb } from '../../../lib/firebase-admin';
+import { restGetCollection, restSetDoc } from '../../../lib/firestore-rest';
 
 // In-memory rate limiting map for basic abuse prevention
 const rateLimitMap = new Map<string, { count: number; firstRequest: number }>();
@@ -146,10 +146,8 @@ export async function POST(req: Request) {
     let duplicateError: string | null = null;
 
     try {
-      const adminDb = getAdminDb();
-      const regsRef = adminDb.collection('registrations');
-      const querySnap = await regsRef.get();
-      currentCount = querySnap.size;
+      const existing = await restGetCollection('registrations');
+      currentCount = existing.length;
 
       // Check if 200 capacity reached
       const MAX_TEAMS = 200;
@@ -166,21 +164,18 @@ export async function POST(req: Request) {
 
       // Check duplicate team name, emails, phones across existing teams
       const cleanLowerTeamName = cleanTeamName.toLowerCase();
-      querySnap.forEach(docSnap => {
-        const d = docSnap.data();
-        if (d.teamName && d.teamName.trim().toLowerCase() === cleanLowerTeamName) {
+      for (const d of existing) {
+        if ((d.teamName as string)?.trim().toLowerCase() === cleanLowerTeamName) {
           duplicateError = `A team named "${cleanTeamName}" is already registered. Please choose a different team name.`;
         }
-        // Check leader email/phone
-        if (seenEmails.has(d.leaderEmail?.toLowerCase())) {
+        if (seenEmails.has((d.leaderEmail as string)?.toLowerCase())) {
           duplicateError = `The email ${d.leaderEmail} is already registered with another team.`;
         }
-        if (seenPhones.has(d.leaderPhone)) {
+        if (seenPhones.has(d.leaderPhone as string)) {
           duplicateError = `The phone number ${d.leaderPhone} is already registered with another team.`;
         }
-        // Check companion members
         if (Array.isArray(d.members)) {
-          d.members.forEach((comp: any) => {
+          (d.members as any[]).forEach((comp) => {
             if (seenEmails.has(comp?.email?.toLowerCase())) {
               duplicateError = `Member email ${comp.email} is already registered with another team.`;
             }
@@ -189,7 +184,7 @@ export async function POST(req: Request) {
             }
           });
         }
-      });
+      }
     } catch (dbErr) {
       console.warn('Firestore capacity/duplicate lookup failed, proceeding:', dbErr);
     }
@@ -225,19 +220,17 @@ export async function POST(req: Request) {
       notes: `Leader Roll: ${leader.rollNo} | Preferred Password: ${preferredPassword ? sanitize(preferredPassword) : 'auto'}`,
     };
 
-    // Save to Firestore using Admin SDK (reliable server-side writes)
+    // Save to Firestore using REST API (zero credentials required, uses public API key)
     try {
-      const adminDb = getAdminDb();
       const firestoreData = Object.fromEntries(
         Object.entries(newRegistrationData).filter(([_, v]) => v !== undefined)
       );
-      await adminDb.collection('registrations').doc(teamId).set(firestoreData);
-      console.log('Firestore registration saved successfully:', teamId);
+      await restSetDoc('registrations', teamId, firestoreData);
+      console.log('Firestore registration saved successfully via REST:', teamId);
     } catch (err: any) {
       console.error('Firestore registration save error:', err);
-      // Return error so user knows registration failed instead of silent failure
       return NextResponse.json(
-        { error: 'Registration data could not be saved. Please try again.' },
+        { error: 'Registration data could not be saved to Firestore. Please try again.' },
         { status: 500 }
       );
     }
