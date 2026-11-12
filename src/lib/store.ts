@@ -54,7 +54,7 @@ const STORAGE_KEYS = {
 };
 
 // Bump this string whenever initial data changes so stale localStorage is cleared
-const CURRENT_DATA_VERSION = 'v2K27-prelude-house-cup-clean-v3';
+const CURRENT_DATA_VERSION = 'v2K27-clean-zero-sample-prod-v1';
 
 const isBrowser = typeof window !== 'undefined';
 
@@ -71,6 +71,8 @@ function ensureFreshData() {
           localStorage.removeItem(k);
         }
       });
+      localStorage.removeItem('codathon_saved_reg_id');
+      localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify([]));
       localStorage.setItem(STORAGE_KEYS.DATA_VERSION, CURRENT_DATA_VERSION);
       if (adminAuth) localStorage.setItem(STORAGE_KEYS.ADMIN_AUTH, adminAuth);
     }
@@ -111,15 +113,29 @@ const notifyListeners = () => {
   }
 };
 
+// Strip undefined values because Firestore throws an exception on undefined
+function sanitizeForFirestore(obj: any): any {
+  if (obj === null || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) return obj.map(sanitizeForFirestore);
+  const clean: any = {};
+  for (const [key, value] of Object.entries(obj)) {
+    if (value !== undefined) {
+      clean[key] = sanitizeForFirestore(value);
+    }
+  }
+  return clean;
+}
+
 // Async background Firestore synchronizer
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function saveToFirestore(col: string, docId: string, data: any) {
   try {
     if (db) {
-      await setDoc(doc(db, col, docId), data, { merge: true });
+      const sanitized = sanitizeForFirestore(data);
+      await setDoc(doc(db, col, docId), sanitized, { merge: true });
     }
-  } catch {
-    // Firestore offline or rules not configured — localStorage is primary store
+  } catch (err) {
+    console.warn(`Firestore save to ${col}/${docId} error:`, err);
   }
 }
 
@@ -135,13 +151,29 @@ export async function syncFromFirestore() {
       localStorage.setItem(STORAGE_KEYS.EVENT_CONFIG, JSON.stringify(remoteConfig));
     }
 
-    // 2. Fetch registrations
-    const regSnaps = await getDocs(collection(db, 'registrations'));
-    if (!regSnaps.empty) {
-      const remoteRegs: Registration[] = [];
-      regSnaps.forEach(d => remoteRegs.push(d.data() as Registration));
-      localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify(remoteRegs));
-      memoryStore.registrations = remoteRegs;
+    // 2. Fetch registrations (Only allowed if authenticated as admin or user's own ticket)
+    try {
+      const regSnaps = await getDocs(collection(db, 'registrations'));
+      if (!regSnaps.empty) {
+        const remoteRegs: Registration[] = [];
+        regSnaps.forEach(d => remoteRegs.push(d.data() as Registration));
+        localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify(remoteRegs));
+        memoryStore.registrations = remoteRegs;
+      }
+    } catch {
+      // Expected: Non-admin visitors cannot list all private participant records
+      // If a specific team is logged in, fetch their specific team document:
+      const savedRegId = localStorage.getItem('codathon_saved_reg_id');
+      if (savedRegId) {
+        try {
+          const myDoc = await getDoc(doc(db, 'registrations', savedRegId));
+          if (myDoc.exists()) {
+            const myTeam = myDoc.data() as Registration;
+            const current = memoryStore.registrations.filter(r => r.id !== savedRegId);
+            memoryStore.registrations = [myTeam, ...current];
+          }
+        } catch { /* ignore */ }
+      }
     }
 
     // 3. Fetch announcements
@@ -186,12 +218,16 @@ export async function syncFromFirestore() {
     }
 
     // 8. Fetch House Cup submissions
-    const hcSubSnaps = await getDocs(collection(db, 'house_cup_submissions'));
-    if (!hcSubSnaps.empty) {
-      const remoteHcSubs: TeamQuizSubmission[] = [];
-      hcSubSnaps.forEach(d => remoteHcSubs.push(d.data() as TeamQuizSubmission));
-      localStorage.setItem(STORAGE_KEYS.HOUSE_CUP_SUBMISSIONS, JSON.stringify(remoteHcSubs));
-      memoryStore.houseCupSubmissions = remoteHcSubs;
+    try {
+      const hcSubSnaps = await getDocs(collection(db, 'house_cup_submissions'));
+      if (!hcSubSnaps.empty) {
+        const remoteHcSubs: TeamQuizSubmission[] = [];
+        hcSubSnaps.forEach(d => remoteHcSubs.push(d.data() as TeamQuizSubmission));
+        localStorage.setItem(STORAGE_KEYS.HOUSE_CUP_SUBMISSIONS, JSON.stringify(remoteHcSubs));
+        memoryStore.houseCupSubmissions = remoteHcSubs;
+      }
+    } catch {
+      // Non-admin visitors use local/cached quiz submissions
     }
 
     // 9. Fetch rounds (rules, status, taglines etc. — edited by admin)
@@ -347,15 +383,47 @@ export const updateHouseScore = (house: House, deltaPoints: number): void => {
 // REGISTRATIONS
 // ==========================================
 export const getRegistrations = (): Registration[] => {
-  if (!isBrowser) return memoryStore.registrations;
+  if (!isBrowser) return memoryStore.registrations.filter(r => r && r.id && r.teamName);
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.REGISTRATIONS);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed: Registration[] = JSON.parse(raw);
+      // Ensure only real registrations with an id and teamName are returned
+      return parsed.filter(r => r && r.id && r.teamName && r.teamName.trim().length > 0);
+    }
     localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify(INITIAL_REGISTRATIONS));
     return INITIAL_REGISTRATIONS;
   } catch {
-    return memoryStore.registrations;
+    return memoryStore.registrations.filter(r => r && r.id && r.teamName);
   }
+};
+
+export const clearAllSampleData = (): void => {
+  if (!isBrowser) return;
+  localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify([]));
+  localStorage.removeItem('codathon_saved_reg_id');
+  localStorage.removeItem(STORAGE_KEYS.TEAM_SESSION);
+  localStorage.removeItem(STORAGE_KEYS.HOUSE_CUP_SUBMISSIONS);
+  localStorage.removeItem(STORAGE_KEYS.SUBMISSIONS);
+  memoryStore.registrations = [];
+  memoryStore.submissions = [];
+  memoryStore.houseCupSubmissions = [];
+  notifyListeners();
+};
+
+export const deleteRegistration = (id: string): void => {
+  const current = getRegistrations().filter(r => r.id !== id);
+  memoryStore.registrations = current;
+  if (isBrowser) {
+    localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify(current));
+    notifyListeners();
+  }
+  // Remove from Firestore
+  try {
+    if (db) {
+      deleteDoc(doc(db, 'registrations', id)).catch(() => {});
+    }
+  } catch { /* ignore */ }
 };
 
 export const saveRegistrations = (list: Registration[]): void => {
@@ -382,7 +450,7 @@ export const createRegistration = (data: Omit<Registration, 'id' | 'registeredAt
   for (let i = 0; i < 4; i++) {
     rand += chars.charAt(Math.floor(Math.random() * chars.length));
   }
-  const id = `HOG-2026-${rand}`;
+  const id = `HOG-2027-${rand}`;
 
   const newReg: Registration = {
     ...data,

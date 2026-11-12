@@ -380,7 +380,7 @@ export const Footer: React.FC = () => {
           }}
         >
           <div>
-            © 2026 Codathon 2K27. Try It Studio
+            &copy; 2027 Codathon 2K27. Try It Studio
           </div>
           <div className="font-cinzel" style={{ color: '#d1c4a0', fontSize: '11px', letterSpacing: '0.8px' }}>
             DEPARTMENT OF COMPUTER APPLICATION (UG &amp; PG) • AYYA NADAR JANAKI AMMAL COLLEGE

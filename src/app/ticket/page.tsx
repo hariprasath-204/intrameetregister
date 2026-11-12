@@ -47,7 +47,7 @@ function TicketContent() {
           Hogwarts Express Pass Retrieval
         </h1>
         <p style={{ color: '#9ca3af', fontSize: '14px', marginTop: '6px' }}>
-          Enter your Registration ID (e.g. HOG-2026-7A1B) or Leader Email to view and print your official pass
+          Enter your Registration ID (e.g. HOG-2027-7A1B) or Leader Email to view and print your official pass
         </p>
       </div>
 
@@ -88,7 +88,7 @@ function TicketContent() {
                   HOGWARTS EXPRESS PASS
                 </h2>
                 <div style={{ fontSize: '13px', color: '#5c4826' }}>
-                  Platform 9¾ • Triwizard Codathon 2026
+                  Platform 9¾ • Triwizard Codathon 2K27
                 </div>
               </div>
 

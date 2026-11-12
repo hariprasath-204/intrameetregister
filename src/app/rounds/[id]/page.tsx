@@ -73,7 +73,7 @@ export default function RoundDetailPage() {
   const handleQuizSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!teamId.trim()) {
-      alert('Please enter your Hogwarts Registration ID (e.g. HOG-2026-XXXX)');
+      alert('Please enter your Hogwarts Registration ID (e.g. HOG-2027-XXXX)');
       return;
     }
 
@@ -216,7 +216,7 @@ export default function RoundDetailPage() {
           <input
             type="text"
             required
-            placeholder="e.g. HOG-2026-7A1B"
+            placeholder="e.g. HOG-2027-7A1B"
             value={teamId}
             onChange={(e) => setTeamId(e.target.value)}
             style={{

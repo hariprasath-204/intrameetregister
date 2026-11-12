@@ -6,9 +6,32 @@ import { OwlPostBanner } from "../components/OwlPostBanner";
 import { MagicParticles } from "../components/MagicParticles";
 
 export const metadata: Metadata = {
-  title: "Triwizard Codathon 2026 | Hogwarts School of Code Sorcery",
-  description: "The grandest 3-round Harry Potter themed Hackathon & Coding Championship. Register your wizarding team, master algorithmic charms, and compete for 100,000+ Galleons in prizes!",
-  keywords: ["Triwizard Codathon", "Harry Potter Coding Event", "Hogwarts Hackathon", "Programming Contest", "Code Sorcery"],
+  metadataBase: new URL('https://codathon2k27.vercel.app'),
+  title: "Triwizard Codathon 2K27 | Hogwarts School of Code Sorcery",
+  description: "National Level Codathon 2K27, Dept. of Computer Application (UG & PG), Ayya Nadar Janaki Ammal College (Autonomous). Teams of 3, C++ & Java, 3 rounds, real cash prizes on Jan 10, 2027!",
+  keywords: ["Triwizard Codathon", "Codathon 2K27", "Harry Potter Coding Event", "Hogwarts Hackathon", "ANJAC Computer Application", "Programming Contest"],
+  openGraph: {
+    title: "Triwizard Codathon 2K27 | Hogwarts School of Code Sorcery",
+    description: "National Level Codathon 2K27 on January 10, 2027 at PG Lab, ANJAC. Teams of 3 competing for the Grand Code Cup in C++ and Java!",
+    url: "https://codathon2k27.vercel.app/",
+    siteName: "Triwizard Codathon 2K27",
+    images: [
+      {
+        url: "/hp-assets/hero-bg.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Triwizard Codathon 2K27 - Hogwarts Coding Championship",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Triwizard Codathon 2K27 | Hogwarts School of Code Sorcery",
+    description: "National Level Codathon 2K27 on January 10, 2027 at PG Lab, ANJAC. Teams of 3 competing in C++ and Java!",
+    images: ["/hp-assets/hero-bg.jpg"],
+  },
 };
 
 export default function RootLayout({

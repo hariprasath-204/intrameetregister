@@ -16,9 +16,42 @@ export const INITIAL_EVENT_CONFIG: EventConfig = {
   upiPayeeName: "MAGESHWARAN B",
   qrCodeUrl: "/hp-assets/navi-upi-qr.jpg",
   contactEmail: "codathon2k27@anjac.ac.in",
-  contactPhone: "+91 98765 43210",
+  contactPhone: "+91 94420 00000",
   whatsappGroupUrl: "https://chat.whatsapp.com/anjac-codathon-2k27",
   discordUrl: "https://discord.gg/anjac-codathon",
+  mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3936.565158671846!2d77.77884247576595!3d9.459957382103444!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b06cf1ff8f24b07%3A0xcda6b73a5a4c5ce7!2sAyya%20Nadar%20Janaki%20Ammal%20College!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin",
+  faqs: [
+    {
+      id: "faq-1",
+      question: "Who is eligible to participate?",
+      answer: "B.Sc (CS/IT/BCA), B.Tech, BE, MCA, and M.Sc students from recognized colleges and universities across the nation are eligible. Valid college ID card is mandatory on the event day.",
+    },
+    {
+      id: "faq-2",
+      question: "What is the team size requirement?",
+      answer: "Teams must consist of STRICTLY 3 members. Individual registrations or teams with 2 or 4 members are not permitted under the Tournament Code of Conduct.",
+    },
+    {
+      id: "faq-3",
+      question: "Which programming languages are permitted?",
+      answer: "Only C++ and Java are permitted across all three rounds. Python, JavaScript, and other languages are strictly barred by the Grand Adjudicators.",
+    },
+    {
+      id: "faq-4",
+      question: "What are the 3 rounds?",
+      answer: "Round 1 is 'The Golden Snitch Chase' (individual problem solving). Round 2 is 'The Triwizard Relay' (silent sequential relay coding without verbal handover). Round 3 is 'The Battle of Hogwarts' (3-member full collaborative problem solving).",
+    },
+    {
+      id: "faq-5",
+      question: "What is the team registration capacity?",
+      answer: "Registration is strictly capped at 200 teams (600 participants total). Once 200 approved teams are registered, registrations will automatically lock.",
+    },
+    {
+      id: "faq-6",
+      question: "What should participants bring on event day?",
+      answer: "Your college ID card, your downloaded Hogwarts Express Pass, and your registration reference. Systems will be provided at the PG Lab. Laptops are not required.",
+    },
+  ],
   prizePool: {
     first: "₹40,000 + Elder Wand Trophy & Certificate of Archmage",
     second: "₹25,000 + Silver Cauldron Trophy & Certificate",

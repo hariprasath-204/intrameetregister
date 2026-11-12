@@ -18,12 +18,12 @@ export const Navbar: React.FC = () => {
     const load = () => {
       setEventConfig(getEventConfig());
       setActiveTeam(getActiveTeamSession());
-      setIsAdmin(checkAdminAuth());
+      setIsAdmin(checkAdminAuth() || (typeof window !== 'undefined' && localStorage.getItem('hogwarts_admin_auth') === 'granted'));
     };
     load();
     const unsub = subscribeToStore(load);
     return () => unsub();
-  }, []);
+  }, [pathname]);
 
   const handleLogout = () => {
     setActiveTeam(null);
@@ -159,31 +159,35 @@ export const Navbar: React.FC = () => {
 
           {/* User Profile & Logout section when logged in (Team or Admin) */}
           {(activeTeam || isAdmin) && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginLeft: '6px', borderLeft: '1px solid rgba(212,175,55,0.3)', paddingLeft: '16px' }}>
-              <div
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginLeft: '10px', borderLeft: '1.5px solid rgba(212,175,55,0.35)', paddingLeft: '18px' }}>
+              <Link
+                href={isAdmin ? '/admin' : '/team'}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '8px',
-                  background: 'rgba(212, 175, 55, 0.1)',
-                  border: '1px solid rgba(212, 175, 55, 0.4)',
-                  borderRadius: '24px',
-                  padding: '4px 10px 4px 4px',
+                  gap: '10px',
+                  background: 'linear-gradient(135deg, rgba(20, 26, 44, 0.95) 0%, rgba(10, 14, 26, 0.98) 100%)',
+                  border: '1.5px solid #ffd700',
+                  borderRadius: '28px',
+                  padding: '5px 14px 5px 6px',
+                  textDecoration: 'none',
+                  boxShadow: '0 4px 18px rgba(0,0,0,0.5), 0 0 15px rgba(255, 215, 0, 0.25)',
+                  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
                 }}
               >
                 {/* Profile Avatar / Badge */}
                 <div
                   style={{
-                    width: '32px',
-                    height: '32px',
+                    width: '34px',
+                    height: '34px',
                     borderRadius: '50%',
-                    background: isAdmin ? 'linear-gradient(135deg, #ffd700, #b8860b)' : 'linear-gradient(135deg, #1e293b, #0f172a)',
-                    border: '1.5px solid #ffd700',
+                    background: isAdmin ? 'linear-gradient(135deg, #ffd700 0%, #b8860b 100%)' : 'linear-gradient(135deg, #1e293b, #0f172a)',
+                    border: '1.5px solid #fff',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '16px',
-                    overflow: 'hidden',
+                    fontSize: '17px',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.6)',
                   }}
                   title={isAdmin ? 'Headmaster Admin' : `Leader: ${activeTeam?.leaderName}`}
                 >
@@ -195,34 +199,39 @@ export const Navbar: React.FC = () => {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
-                  <span style={{ fontSize: '11px', fontWeight: 800, color: '#ffd700', fontFamily: 'Cinzel, serif', lineHeight: 1.2 }}>
-                    {isAdmin ? 'Admin' : (activeTeam?.teamName?.substring(0, 14) || 'Leader')}
-                  </span>
-                  <span style={{ fontSize: '9px', color: '#94a3b8' }}>
-                    {isAdmin ? 'Sanctum' : activeTeam?.house}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 800, color: '#ffd700', fontFamily: 'Cinzel, serif', lineHeight: 1.2 }}>
+                      {isAdmin ? 'Headmaster' : (activeTeam?.teamName?.substring(0, 14) || 'Leader')}
+                    </span>
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
+                  </div>
+                  <span style={{ fontSize: '10px', color: '#cbd5e1', letterSpacing: '0.5px' }}>
+                    {isAdmin ? 'Admin Sanctum' : `House ${activeTeam?.house}`}
                   </span>
                 </div>
-              </div>
+              </Link>
 
               {/* Logout Button */}
               <button
                 onClick={handleLogout}
                 style={{
-                  background: 'rgba(239, 68, 68, 0.15)',
-                  border: '1px solid rgba(239, 68, 68, 0.5)',
+                  background: 'rgba(239, 68, 68, 0.12)',
+                  border: '1px solid rgba(239, 68, 68, 0.4)',
                   color: '#fca5a5',
-                  padding: '5px 12px',
-                  borderRadius: '6px',
-                  fontSize: '11px',
+                  padding: '7px 14px',
+                  borderRadius: '8px',
+                  fontSize: '11.5px',
                   fontFamily: 'Cinzel, serif',
                   fontWeight: 700,
                   cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
                   transition: 'all 0.2s',
-                  letterSpacing: '0.5px',
                 }}
-                title="Logout from session"
               >
-                Logout
+                <span>🚪</span>
+                <span>Exit</span>
               </button>
             </div>
           )}

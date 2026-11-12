@@ -32,6 +32,8 @@ import {
   updateHouseScore,
   getRegistrations,
   updateRegistrationStatus,
+  deleteRegistration,
+  clearAllSampleData,
   getSchedule,
   updateScheduleItem,
   addScheduleItem,
@@ -133,15 +135,28 @@ export default function AdminPage() {
     return () => unsub();
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput.trim() === 'Password123hi!') {
-      setAdminAuth(true);
-      setIsAuthenticated(true);
-      setAuthError('');
-      triggerToast('Alohomora! Access granted to Headmaster Sanctum.');
-    } else {
-      setAuthError('Incorrect Admin Password!');
+    try {
+      const res = await fetch('/api/admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'softtech.admin.st@gmail.com', password: passwordInput.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('hogwarts_admin_token', data.token);
+        }
+        setAdminAuth(true);
+        setIsAuthenticated(true);
+        setAuthError('');
+        triggerToast('Alohomora! Access granted to Headmaster Sanctum.');
+      } else {
+        setAuthError(data.error || 'Incorrect Admin Password!');
+      }
+    } catch {
+      setAuthError('Authentication verification failed.');
     }
   };
 
@@ -239,7 +254,7 @@ export default function AdminPage() {
 
   // Export Roster to CSV
   const handleExportCSV = () => {
-    const headers = ['Registration ID', 'Team Name', 'House', 'Leader Name', 'Leader Email', 'Leader Phone', 'College', 'Team Size', 'Payment Status', 'Fee Paid', 'UTR Reference', 'Registered At'];
+    const headers = ['Registration ID', 'Team Name', 'House', 'Leader Name', 'Leader Email', 'Leader Phone', 'College', 'Team Size', 'Payment Status', 'Fee Paid', 'UTR Reference', 'Desk Check-In', 'Registered At'];
     const rows = registrations.map(r => [
       r.id,
       `"${r.teamName.replace(/"/g, '""')}"`,
@@ -252,6 +267,7 @@ export default function AdminPage() {
       r.paymentStatus,
       r.paymentAmount,
       r.transactionId,
+      (r as any).isCheckedIn ? 'ARRIVED' : 'NOT_CHECKED_IN',
       r.registeredAt,
     ]);
 
@@ -420,40 +436,99 @@ export default function AdminPage() {
           </div>
           <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>In Hogwarts Vault</div>
         </div>
+
+        <div className="magic-card" style={{ padding: '18px 20px', borderLeft: '4px solid #60a5fa' }}>
+          <div style={{ fontSize: '11px', color: '#60a5fa', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>SEATS REMAINING</div>
+          <div className="font-cinzel" style={{ fontSize: '28px', fontWeight: 900, color: '#93c5fd', marginTop: '4px' }}>
+            {Math.max(0, 200 - registrations.length)} / 200
+          </div>
+          <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Hard Cap at 200 Teams</div>
+        </div>
+
+        <div className="magic-card" style={{ padding: '18px 20px', borderLeft: '4px solid #a855f7' }}>
+          <div style={{ fontSize: '11px', color: '#a855f7', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>DESK CHECK-IN</div>
+          <div className="font-cinzel" style={{ fontSize: '28px', fontWeight: 900, color: '#d8b4fe', marginTop: '4px' }}>
+            {registrations.filter(r => (r as any).isCheckedIn).length}
+          </div>
+          <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Teams Arrived at PG Lab</div>
+        </div>
       </div>
 
-      {/* Navigation Tabs */}
-      <div className="admin-nav-tabs" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', borderBottom: '1px solid rgba(212, 175, 55, 0.3)', paddingBottom: '12px', marginBottom: '28px' }}>
+      {/* Professional Segmented Navigation Command Bar */}
+      <div
+        className="admin-nav-tabs"
+        style={{
+          background: 'linear-gradient(180deg, rgba(17, 22, 38, 0.85) 0%, rgba(8, 10, 20, 0.95) 100%)',
+          border: '1.5px solid rgba(212, 175, 55, 0.35)',
+          borderRadius: '16px',
+          padding: '8px 12px',
+          marginBottom: '28px',
+          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '8px',
+          alignItems: 'center',
+        }}
+      >
         {[
-          { id: 'overview', label: '📊 Dashboard Overview' },
-          { id: 'registrations', label: `🎟 Registrations & Credentials (${pendingCount} Pending)` },
-          { id: 'housecup', label: '🏆 Prelude House Cup MCQs' },
-          { id: 'event', label: '📅 Date, Time & Venue' },
-          { id: 'schedule', label: '⏳ Schedule & Timeline Manager' },
-          { id: 'prizes', label: '🏅 Winning Prizes Manager' },
-          { id: 'rounds', label: '⚡ 3 Trials Controller' },
-          { id: 'announcements', label: '🦉 Owl Announcements' },
-          { id: 'houses', label: '🏰 House Points' },
-        ].map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setActiveTab(t.id as any)}
-            style={{
-              background: activeTab === t.id ? '#ffd700' : 'rgba(255, 255, 255, 0.05)',
-              color: activeTab === t.id ? '#111827' : '#e5e7eb',
-              border: '1px solid rgba(212, 175, 55, 0.35)',
-              borderRadius: '8px',
-              padding: '8px 16px',
-              fontSize: '13px',
-              fontFamily: 'Cinzel, serif',
-              fontWeight: 700,
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-            }}
-          >
-            {t.label}
-          </button>
-        ))}
+          { id: 'overview', icon: '📊', label: 'Overview' },
+          { id: 'registrations', icon: '🎟️', label: 'Registrations & Desk', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
+          { id: 'rounds', icon: '⚡', label: '3 Trials Controller' },
+          { id: 'housecup', icon: '🏆', label: 'House Cup MCQs' },
+          { id: 'houses', icon: '🏰', label: 'House Points' },
+          { id: 'event', icon: '📅', label: 'Venue & FAQ' },
+          { id: 'schedule', icon: '⏳', label: 'Timeline' },
+          { id: 'prizes', icon: '🏅', label: 'Prizes' },
+          { id: 'announcements', icon: '🦉', label: 'Owl Posts' },
+        ].map((t) => {
+          const isActive = activeTab === t.id;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setActiveTab(t.id as any)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                background: isActive
+                  ? 'linear-gradient(135deg, #d4af37 0%, #ffd700 100%)'
+                  : 'transparent',
+                color: isActive ? '#0a0d18' : '#cbd5e1',
+                border: isActive
+                  ? '1px solid #ffd700'
+                  : '1px solid transparent',
+                borderRadius: '10px',
+                padding: '8px 14px',
+                fontSize: '12.5px',
+                fontFamily: 'Cinzel, serif',
+                fontWeight: isActive ? 800 : 600,
+                cursor: 'pointer',
+                transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                boxShadow: isActive
+                  ? '0 4px 15px rgba(255, 215, 0, 0.35)'
+                  : 'none',
+              }}
+            >
+              <span style={{ fontSize: '14px' }}>{t.icon}</span>
+              <span>{t.label}</span>
+              {t.badge && (
+                <span
+                  style={{
+                    background: isActive ? '#78350f' : t.badgeColor || '#ffd700',
+                    color: isActive ? '#fef3c7' : '#000',
+                    fontSize: '10px',
+                    fontWeight: 800,
+                    borderRadius: '9999px',
+                    padding: '2px 7px',
+                    letterSpacing: '0.3px',
+                  }}
+                >
+                  {t.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* ========================================================
@@ -580,8 +655,92 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Filter Pills */}
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {/* Filter Pills & Sorting Action */}
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <button
+                onClick={() => {
+                  if (confirm('🎩 Run Sorting Hat Ceremony? This will automatically and evenly distribute all teams across Gryffindor, Ravenclaw, Hufflepuff, and Slytherin.')) {
+                    const houses: House[] = ['Gryffindor', 'Ravenclaw', 'Hufflepuff', 'Slytherin'];
+                    const updated = registrations.map((r, i) => ({
+                      ...r,
+                      house: houses[i % 4],
+                    }));
+                    saveRegistrations(updated);
+                    triggerToast(`🎩 Sorting Hat ceremony complete! ${updated.length} teams sorted evenly across 4 Houses.`);
+                  }
+                }}
+                style={{
+                  background: 'linear-gradient(135deg, rgba(212,175,55,0.25), rgba(255,215,0,0.1))',
+                  color: '#ffd700',
+                  border: '1.5px solid #ffd700',
+                  borderRadius: '9999px',
+                  padding: '4px 14px',
+                  fontSize: '11px',
+                  fontFamily: 'Cinzel, serif',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <span>🎩</span> Auto-Sort All Houses
+              </button>
+
+              {/* Clean Corrupted / Empty Teams Button */}
+              <button
+                onClick={() => {
+                  const cleaned = registrations.filter(r => r && r.id && r.teamName && r.teamName.trim().length > 0);
+                  const removedCount = registrations.length - cleaned.length;
+                  saveRegistrations(cleaned);
+                  setRegistrations(cleaned);
+                  triggerToast(removedCount > 0 ? `🧹 Removed ${removedCount} empty/corrupted default team(s)!` : 'All registrations are valid!');
+                }}
+                style={{
+                  background: 'rgba(239, 68, 68, 0.15)',
+                  color: '#f87171',
+                  border: '1px solid #ef4444',
+                  borderRadius: '9999px',
+                  padding: '4px 12px',
+                  fontSize: '11px',
+                  fontFamily: 'Cinzel, serif',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                <span>🧹</span> Clean Invalid Teams
+              </button>
+
+              {/* Wipe All Sample Data Button */}
+              <button
+                onClick={() => {
+                  if (confirm('⚠️ Wipe all sample registrations and reset database to zero? This will start with an empty team roster for real participant registrations.')) {
+                    clearAllSampleData();
+                    setRegistrations([]);
+                    triggerToast('All sample data and dummy teams wiped! Starting fresh with 0 registrations.');
+                  }
+                }}
+                style={{
+                  background: 'rgba(185, 28, 28, 0.25)',
+                  color: '#fca5a5',
+                  border: '1px solid #dc2626',
+                  borderRadius: '9999px',
+                  padding: '4px 12px',
+                  fontSize: '11px',
+                  fontFamily: 'Cinzel, serif',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                }}
+              >
+                <span>🗑️</span> Wipe All Sample Data
+              </button>
+
               {(['all', 'pending', 'verified', 'rejected', 'blocked'] as const).map(status => (
                 <button
                   key={status}
@@ -635,12 +794,13 @@ export default function AdminPage() {
                   <th style={{ padding: '10px 8px' }}>COLLEGE / SIZE</th>
                   <th style={{ padding: '10px 8px' }}>PAYMENT / UTR</th>
                   <th style={{ padding: '10px 8px' }}>STATUS</th>
+                  <th style={{ padding: '10px 8px' }}>DESK CHECK-IN</th>
                   <th style={{ padding: '10px 8px', textAlign: 'right' }}>ACTIONS</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredRegs.map(reg => (
-                  <tr key={reg.id} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                {filteredRegs.map((reg, regIdx) => (
+                  <tr key={reg.id || `reg-${regIdx}`} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
                     <td style={{ padding: '12px 8px' }}>
                       <div style={{ fontWeight: 700, color: '#f3f4f6' }}>{reg.teamName}</div>
                       <div style={{ fontFamily: 'monospace', color: '#9ca3af' }}>{reg.id}</div>
@@ -648,7 +808,7 @@ export default function AdminPage() {
 
                     <td style={{ padding: '12px 8px' }}>
                       <select
-                        value={reg.house}
+                        value={reg.house || 'Gryffindor'}
                         onChange={(e) => {
                           const newHouse = e.target.value as House;
                           const updated = registrations.map(r => r.id === reg.id ? { ...r, house: newHouse } : r);
@@ -685,7 +845,8 @@ export default function AdminPage() {
                         </span>
                         <button
                           onClick={() => {
-                            const newId = prompt('Assign Login ID for Leader:', reg.loginId || `LEADER-${reg.house.substring(0,3).toUpperCase()}-${Math.floor(100 + Math.random()*900)}`);
+                            const houseCode = (reg.house || 'GRY').substring(0, 3).toUpperCase();
+                            const newId = prompt('Assign Login ID for Leader:', reg.loginId || `LEADER-${houseCode}-${Math.floor(100 + Math.random()*900)}`);
                             if (newId) {
                               const newPw = prompt('Assign Password for Leader:', reg.loginPassword || 'magic2027');
                               if (newPw) {
@@ -757,6 +918,29 @@ export default function AdminPage() {
                           REJECTED
                         </span>
                       )}
+                    </td>
+
+                    <td style={{ padding: '12px 8px' }}>
+                      <button
+                        onClick={() => {
+                          const currentChecked = Boolean((reg as any).isCheckedIn);
+                          const updated = registrations.map(r => r.id === reg.id ? { ...r, isCheckedIn: !currentChecked } : r);
+                          saveRegistrations(updated);
+                          triggerToast(!currentChecked ? `✅ Marked ${reg.teamName} as Checked In at PG Lab Desk!` : `Marked ${reg.teamName} as Absent`);
+                        }}
+                        style={{
+                          background: (reg as any).isCheckedIn ? 'rgba(34, 197, 94, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                          border: (reg as any).isCheckedIn ? '1.5px solid #22c55e' : '1px solid rgba(255, 255, 255, 0.2)',
+                          color: (reg as any).isCheckedIn ? '#4ade80' : '#9ca3af',
+                          borderRadius: '6px',
+                          padding: '4px 10px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {(reg as any).isCheckedIn ? '✓ Arrived' : '⏳ Check In'}
+                      </button>
                     </td>
 
                     <td style={{ padding: '12px 8px', textAlign: 'right' }}>
@@ -842,6 +1026,31 @@ export default function AdminPage() {
                             ⛔ Block
                           </button>
                         )}
+
+                        {/* Delete Team Button */}
+                        <button
+                          onClick={() => {
+                            const name = reg.teamName || reg.id || 'this team';
+                            if (confirm(`⚠️ Permanently DELETE "${name}"? This will remove all their data from the database and cannot be undone.`)) {
+                              deleteRegistration(reg.id);
+                              setRegistrations(prev => prev.filter(r => r.id !== reg.id));
+                              triggerToast(`Team "${name}" deleted permanently.`);
+                            }
+                          }}
+                          title="Permanently Delete Team"
+                          style={{
+                            background: 'rgba(127, 29, 29, 0.5)',
+                            border: '1px solid #ef4444',
+                            color: '#fca5a5',
+                            borderRadius: '4px',
+                            padding: '4px 8px',
+                            fontSize: '11px',
+                            cursor: 'pointer',
+                            fontWeight: 700,
+                          }}
+                        >
+                          🗑 Delete
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -1286,6 +1495,136 @@ export default function AdminPage() {
               <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
                 The UPI ID shown to participants in the enrolment payment step.
               </span>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
+                Google Maps Embed URL (Iframe Src) *
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. https://www.google.com/maps/embed?pb=..."
+                value={config.mapEmbedUrl || ''}
+                onChange={(e) => setConfig({ ...config, mapEmbedUrl: e.target.value })}
+                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '13px', fontFamily: 'monospace' }}
+              />
+              <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
+                Embed iframe link of Ayya Nadar Janaki Ammal College (ANJAC). Powers the live interactive map on the homepage.
+              </span>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
+                Convenor Contact Phone *
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. +91 94420 00000"
+                value={config.contactPhone}
+                onChange={(e) => setConfig({ ...config, contactPhone: e.target.value })}
+                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
+              />
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
+                Admissions Contact Email *
+              </label>
+              <input
+                type="email"
+                placeholder="e.g. admissions@anjac.ac.in"
+                value={config.contactEmail}
+                onChange={(e) => setConfig({ ...config, contactEmail: e.target.value })}
+                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
+              />
+            </div>
+          </div>
+
+          {/* FAQ Customizer in Admin Panel */}
+          <div style={{ marginTop: '28px', borderTop: '1px solid rgba(212, 175, 55, 0.3)', paddingTop: '22px', marginBottom: '24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+              <div>
+                <h3 className="font-cinzel gold-gradient-text" style={{ fontSize: '16px', fontWeight: 800, margin: 0 }}>
+                  📜 Tournament Directives &amp; FAQs Manager
+                </h3>
+                <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '2px' }}>
+                  Manage the questions and answers shown in the landing page Marauder&apos;s Directives section
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const currentFaqs = config.faqs || [];
+                  const newFaq = {
+                    id: `faq-${Date.now()}`,
+                    question: 'New Tournament Question?',
+                    answer: 'Provide the directive or answer here.',
+                  };
+                  setConfig({ ...config, faqs: [...currentFaqs, newFaq] });
+                }}
+                style={{
+                  background: 'rgba(212,175,55,0.15)',
+                  border: '1px solid #ffd700',
+                  color: '#ffd700',
+                  borderRadius: '6px',
+                  padding: '6px 14px',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  fontFamily: 'Cinzel, serif',
+                }}
+              >
+                + Add FAQ Item
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {(config.faqs || []).map((faq, fIdx) => (
+                <div
+                  key={faq.id || fIdx}
+                  style={{
+                    background: 'rgba(0,0,0,0.3)',
+                    border: '1px solid rgba(212,175,55,0.25)',
+                    borderRadius: '10px',
+                    padding: '14px',
+                  }}
+                >
+                  <div style={{ display: 'flex', gap: '10px', marginBottom: '8px' }}>
+                    <input
+                      type="text"
+                      value={faq.question}
+                      onChange={(e) => {
+                        const updated = [...(config.faqs || [])];
+                        updated[fIdx] = { ...updated[fIdx], question: e.target.value };
+                        setConfig({ ...config, faqs: updated });
+                      }}
+                      placeholder="Question"
+                      style={{ flex: 1, background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#ffd700', fontSize: '13px', fontWeight: 700 }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const updated = (config.faqs || []).filter((_, i) => i !== fIdx);
+                        setConfig({ ...config, faqs: updated });
+                      }}
+                      style={{ background: 'rgba(239,68,68,0.2)', border: '1px solid #ef4444', color: '#f87171', borderRadius: '6px', padding: '6px 10px', fontSize: '11px', cursor: 'pointer' }}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={faq.answer}
+                    onChange={(e) => {
+                      const updated = [...(config.faqs || [])];
+                      updated[fIdx] = { ...updated[fIdx], answer: e.target.value };
+                      setConfig({ ...config, faqs: updated });
+                    }}
+                    placeholder="Answer"
+                    style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#cbd5e1', fontSize: '12.5px' }}
+                  />
+                </div>
+              ))}
             </div>
           </div>
 

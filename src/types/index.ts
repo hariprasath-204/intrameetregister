@@ -10,7 +10,7 @@ export interface TeamMember {
 }
 
 export interface Registration {
-  id: string; // e.g., HOGWARTS-2026-X7K9
+  id: string; // e.g., HOGWARTS-2027-X7K9
   teamName: string;
   house: House;
   leaderName: string;
@@ -50,6 +50,12 @@ export interface RoundConfig {
   maxScore: number;
 }
 
+export interface FAQItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface EventConfig {
   title: string;
   subtitle: string;
@@ -69,6 +75,8 @@ export interface EventConfig {
   contactPhone: string;
   whatsappGroupUrl?: string;
   discordUrl?: string;
+  mapEmbedUrl?: string;
+  faqs?: FAQItem[];
   prizePool: {
     first: string;
     second: string;

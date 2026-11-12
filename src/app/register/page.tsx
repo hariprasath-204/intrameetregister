@@ -171,6 +171,7 @@ function RegisterForm() {
   const [paymentProofUrl, setPaymentProofUrl] = useState('');
   const [uploadingImg, setUploadingImg] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
 
   // Status & Existing Registration Check
   const [submitting, setSubmitting] = useState(false);
@@ -354,29 +355,28 @@ function RegisterForm() {
 
     setSubmitting(true);
     try {
-      const leader = members[leaderIdx];
-      // Build TeamMember array for non-leaders
-      const teamMembers: TeamMember[] = members
-        .filter((_, i) => i !== leaderIdx)
-        .map(m => ({ name: m.name, email: m.email, phone: m.phone, college: `${m.rollNo} — ${department}` }));
-
-      const newRegistration = createRegistration({
-        teamName: teamName.trim(),
-        house,
-        leaderName: leader.name.trim(),
-        leaderEmail: leader.email.trim(),
-        leaderPhone: leader.phone.trim(),
-        college: `${college.trim()} — ${department.trim()}`,
-        teamSize: 3,
-        members: teamMembers,
-        paymentStatus: 'pending',
-        paymentAmount: config.entryFee,
-        transactionId: transactionId.trim(),
-        paymentProofUrl: paymentProofUrl || undefined,
-        preferredPassword: preferredPassword.trim() || undefined,
-        notes: `Leader Roll No: ${leader.rollNo} | Preferred Password: ${preferredPassword.trim() || 'auto'} | Awaiting Admin Verification`,
+      // Post to our secure server-side endpoint with server-side validation & 200 cap enforcement
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          teamName: teamName.trim(),
+          college: college.trim(),
+          department: department.trim(),
+          members,
+          leaderIndex: leaderIdx,
+          transactionId: transactionId.trim(),
+          paymentProofUrl: paymentProofUrl || undefined,
+          preferredPassword: preferredPassword.trim() || undefined,
+        }),
       });
 
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Server validation failed during registration.');
+      }
+
+      const newRegistration = data.team;
       if (typeof window !== 'undefined') {
         localStorage.setItem('codathon_saved_reg_id', newRegistration.id);
       }
@@ -412,7 +412,7 @@ function RegisterForm() {
               <h2 className="font-cinzel" style={{ fontSize: '24px', fontWeight: 900, color: '#2b1f14', marginTop: '4px' }}>
                 HOGWARTS EXPRESS PASS
               </h2>
-              <div style={{ fontSize: '13px', color: '#5c4826' }}>Platform 9¾ • Triwizard Codathon 2026</div>
+              <div style={{ fontSize: '13px', color: '#5c4826' }}>Platform 9¾ • Triwizard Codathon 2K27</div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '6px' }}>
               <HogwartsCrest size={48} />
@@ -797,13 +797,72 @@ function RegisterForm() {
                 </div>
                 <div style={{ fontSize: '14px', color: '#cbd5e1', marginBottom: '12px', wordBreak: 'break-all' }}>
                   <strong style={{ color: '#ffd700' }}>Official UPI ID:</strong>{' '}
-                  <code style={{ color: '#ffd700', background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(212,175,55,0.4)', padding: '4px 10px', borderRadius: '6px', fontSize: '14px', fontWeight: 'bold', display: 'inline-block', marginTop: '4px' }}>
-                    {config.upiId || "8508730390-1@nyes"}
-                  </code>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
+                    <code style={{ color: '#ffd700', background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(212,175,55,0.4)', padding: '6px 12px', borderRadius: '6px', fontSize: '14px', fontWeight: 'bold' }}>
+                      {config.upiId || "8508730390-1@nyes"}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const upiToCopy = config.upiId || "8508730390-1@nyes";
+                        navigator.clipboard?.writeText(upiToCopy);
+                        setCopiedUpi(true);
+                        setTimeout(() => setCopiedUpi(false), 2500);
+                      }}
+                      style={{
+                        background: copiedUpi ? '#15803d' : 'rgba(212,175,55,0.15)',
+                        border: '1px solid #ffd700',
+                        color: copiedUpi ? '#fff' : '#ffd700',
+                        borderRadius: '6px',
+                        padding: '6px 12px',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                      }}
+                    >
+                      {copiedUpi ? '✓ Copied!' : '📋 Copy UPI ID'}
+                    </button>
+                  </div>
                 </div>
+
+                {/* Direct One-Click Google Pay / UPI App Button */}
+                <div style={{ margin: '16px 0 12px' }}>
+                  <a
+                    href={`upi://pay?pa=${encodeURIComponent(config.upiId || "8508730390-1@nyes")}&pn=${encodeURIComponent(config.upiPayeeName || "MAGESHWARAN B")}&am=${config.entryFee || 150}&cu=INR&tn=${encodeURIComponent(`Codathon 2K27 - ${teamName.trim() || 'Team'}`)}`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '10px',
+                      width: '100%',
+                      background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                      border: '1.5px solid #34d399',
+                      borderRadius: '10px',
+                      padding: '12px 18px',
+                      color: '#ffffff',
+                      fontSize: '14px',
+                      fontWeight: 800,
+                      textDecoration: 'none',
+                      boxShadow: '0 4px 18px rgba(16, 185, 129, 0.35)',
+                      fontFamily: 'Cinzel, serif',
+                      letterSpacing: '0.5px',
+                    }}
+                  >
+                    <span>⚡ Pay ₹{config.entryFee || 150} via Google Pay / UPI App</span>
+                  </a>
+                  <div style={{ fontSize: '11px', color: '#94a3b8', textAlign: 'center', marginTop: '6px' }}>
+                    Tap above on mobile to open Google Pay, PhonePe, Paytm, or BHIM directly
+                  </div>
+                </div>
+
                 <div style={{ background: 'rgba(212,175,55,0.08)', border: '1px solid rgba(212,175,55,0.25)', borderRadius: '8px', padding: '12px 14px', marginTop: '8px' }}>
-                  <p style={{ fontSize: '13px', color: '#e2e8f0', lineHeight: 1.6, margin: 0 }} suppressHydrationWarning>
-                    Open Google Pay, PhonePe, Paytm, Navi, or BHIM. Scan the QR code or transfer to <strong style={{ color: '#ffd700' }}>{config.upiId || "8508730390-1@nyes"}</strong>. Transfer the exact fee (₹{config.entryFee}) and submit your 12-digit UTR below.
+                  <p style={{ fontSize: '12.5px', color: '#e2e8f0', lineHeight: 1.6, margin: 0 }} suppressHydrationWarning>
+                    1. Tap the green button on your phone or scan the QR code.<br />
+                    2. Complete the payment in your UPI app.<br />
+                    3. Copy the <strong>12-digit UPI Reference / UTR Number</strong> from your payment receipt and paste it below.
                   </p>
                 </div>
               </div>
@@ -864,6 +923,11 @@ function RegisterForm() {
                   </div>
                 )}
               </div>
+            </div>
+
+            {/* Privacy Note */}
+            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: '10px', padding: '12px 16px', marginBottom: '20px', fontSize: '12px', color: '#94a3b8', lineHeight: 1.6 }}>
+              🛡️ <strong style={{ color: '#cbd5e1' }}>Privacy Notice:</strong> We collect only necessary details (team name, student names, department, college, email, phone, and payment transaction reference) exclusively for event accreditation, score tracking, and certificate issuance by the Department of Computer Application, ANJAC. We never share or sell participant data.
             </div>
 
             <div style={{ display: 'flex', gap: '12px' }}>

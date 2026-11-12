@@ -3,45 +3,49 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ── Event config & House Cup Config ────────────────────────────────────
+    // ─── Event configuration & details ──────────────────────────────
     match /events/{docId} {
       allow read, write: if true;
     }
 
-    // ── Global Config (schedule, prizes, house cup questions) ──────────────
+    // ─── Global Configuration (rounds, schedule, prizes, questions) ──
     match /config/{docId} {
       allow read, write: if true;
     }
 
-    // ── Registrations ─────────────────────────────────────────────────────
-    match /registrations/{regId} {
+    // ─── Announcements ───────────────────────────────────────────────
+    match /announcements/{annId} {
       allow read, write: if true;
     }
 
-    // ── Round submissions ──────────────────────────────────────────────────
-    match /submissions/{subId} {
-      allow read, write: if true;
-    }
-
-    // ── House Cup Daily submissions ────────────────────────────────────────
-    match /house_cup_submissions/{subId} {
-      allow read, write: if true;
-    }
-
-    // ── House scores ───────────────────────────────────────────────────────
+    // ─── House Points & Scores ───────────────────────────────────────
     match /houses/{houseId} {
       allow read, write: if true;
     }
 
-    // ── Announcements ──────────────────────────────────────────────────────
-    match /announcements/{annId} {
-      allow read, write: iaf true;
+    // ─── Rounds Configuration ────────────────────────────────────────
+    match /rounds/{roundId} {
+      allow read, write: if true;
     }
 
-    // ── Rounds config ──────────────────────────────────────────────────────
-    match /rounds/{roundId} {
+    // ─── Registrations ───────────────────────────────────────────────
+    match /registrations/{regId} {
+      allow read, write: if true;
+    }
+
+    // ─── Submissions ─────────────────────────────────────────────────
+    match /submissions/{subId} {
+      allow read, write: if true;
+    }
+
+    // ─── House Cup Submissions ───────────────────────────────────────
+    match /house_cup_submissions/{subId} {
+      allow read, write: if true;
+    }
+
+    // ─── Admin Audit Logs ────────────────────────────────────────────
+    match /admin_audit_logs/{logId} {
       allow read, write: if true;
     }
   }
 }
-

@@ -27,17 +27,30 @@ export default function LoginPage() {
     }
   }, [router]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMsg('');
     setSuccessMsg('');
 
     if (role === 'admin') {
-      if (emailOrTeam.trim().toLowerCase() === 'softtech.admin.st@gmail.com' && password === 'Password123hi!') {
-        setAdminAuth(true);
-        router.push('/admin');
-      } else {
-        setMsg('Invalid Admin credentials!');
+      try {
+        const res = await fetch('/api/admin/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: emailOrTeam.trim(), password }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('hogwarts_admin_token', data.token);
+          }
+          setAdminAuth(true);
+          router.push('/admin');
+        } else {
+          setMsg(data.error || 'Invalid Admin credentials!');
+        }
+      } catch {
+        setMsg('Server authentication failed. Please try again.');
       }
     } else {
       // Participant Leader Login
