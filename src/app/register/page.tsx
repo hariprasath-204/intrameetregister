@@ -348,7 +348,7 @@ function RegisterForm() {
       return;
     }
     if (!agreeTerms) {
-      setErrorMsg('You must swear by the Hogwarts Code of Honor.');
+      setErrorMsg('Please accept the Codathon Code of Conduct before completing enrolment.');
       return;
     }
 
@@ -859,9 +859,27 @@ function RegisterForm() {
             </div>
 
             {/* Privacy Note */}
-            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: '10px', padding: '12px 16px', marginBottom: '20px', fontSize: '12px', color: '#94a3b8', lineHeight: 1.6 }}>
-              🛡️ <strong style={{ color: '#cbd5e1' }}>Privacy Notice:</strong> We collect only necessary details (team name, student names, department, college, email, phone, and payment transaction reference) exclusively for event accreditation, score tracking, and certificate issuance by the Department of Computer Application, ANJAC. We never share or sell participant data.
+            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: '10px', padding: '12px 16px', marginBottom: '16px', fontSize: '12px', color: '#94a3b8', lineHeight: 1.6 }}>
+              🛡️ <strong style={{ color: '#cbd5e1' }}>Privacy Notice:</strong> We collect only necessary details (student names, department, college, email, phone, and payment transaction reference) exclusively for event accreditation, score tracking, and certificate issuance by the Department of Computer Application, ANJAC. We never share or sell participant data.
             </div>
+
+            {/* Terms / Code of Conduct Checkbox */}
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', cursor: 'pointer', marginBottom: '22px', userSelect: 'none' }}>
+              <input
+                type="checkbox"
+                checked={agreeTerms}
+                onChange={e => {
+                  setAgreeTerms(e.target.checked);
+                  if (e.target.checked && errorMsg.includes('Code of Conduct')) {
+                    setErrorMsg('');
+                  }
+                }}
+                style={{ marginTop: '3px', width: '16px', height: '16px', accentColor: '#ffd700', cursor: 'pointer' }}
+              />
+              <span style={{ fontSize: '13px', color: '#cbd5e1', lineHeight: 1.5 }}>
+                I agree to the Codathon 2K26 Code of Conduct and confirm that all details provided are accurate and the UPI transaction reference is genuine.
+              </span>
+            </label>
 
             <div style={{ display: 'flex', gap: '12px' }}>
               <button type="button" onClick={() => { setStep(2); setErrorMsg(''); }}

@@ -1082,6 +1082,22 @@ export default function AdminPage() {
 
             <div>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
+                UPI Payee Name (Account Holder Name) *
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. MAGESHWARAN B"
+                value={config.upiPayeeName || ''}
+                onChange={(e) => setConfig({ ...config, upiPayeeName: e.target.value })}
+                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
+              />
+              <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
+                The beneficiary / payee name shown next to the UPI QR code on the payment page.
+              </span>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
                 Google Maps Embed URL (Iframe Src) *
               </label>
               <input

@@ -54,7 +54,7 @@ const STORAGE_KEYS = {
 };
 
 // Bump this string whenever initial data changes so stale localStorage is cleared
-const CURRENT_DATA_VERSION = 'v2K26-clean-v6';
+const CURRENT_DATA_VERSION = 'v2K26-clean-v7';
 
 const isBrowser = typeof window !== 'undefined';
 
