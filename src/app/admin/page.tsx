@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   LockIcon,
   KeyIcon,
@@ -58,6 +59,7 @@ import { EventConfig, RoundConfig, Announcement, HouseScore, Registration, House
 import { INITIAL_EVENT_CONFIG, INITIAL_ROUNDS, INITIAL_HOUSES, INITIAL_ANNOUNCEMENTS, INITIAL_REGISTRATIONS, INITIAL_SCHEDULE, INITIAL_PRIZES, INITIAL_HOUSE_CUP_QUESTIONS, INITIAL_HOUSE_CUP_CONFIG } from '../../lib/initialData';
 
 export default function AdminPage() {
+  const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
