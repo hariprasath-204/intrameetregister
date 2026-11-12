@@ -236,7 +236,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Col 3: Contact */}
-          <div>
+          <div suppressHydrationWarning>
             <h4
               className="font-cinzel"
               style={{
@@ -251,6 +251,7 @@ export const Footer: React.FC = () => {
               Contact
             </h4>
             <div
+              suppressHydrationWarning
               style={{
                 fontSize: '12.5px',
                 color: '#9ca3af',
@@ -261,7 +262,7 @@ export const Footer: React.FC = () => {
                 gap: '6px',
               }}
             >
-              <div>
+              <div suppressHydrationWarning>
                 <span style={{ color: '#cbd5e1' }}>Phone: </span>
                 <a
                   href="tel:7358810478"
@@ -275,7 +276,7 @@ export const Footer: React.FC = () => {
                   📞 7358810478
                 </a>
               </div>
-              <div>
+              <div suppressHydrationWarning>
                 <span style={{ color: '#cbd5e1' }}>Email: </span>
                 <a
                   href="mailto:softtech.admin.st@gmail.com"
