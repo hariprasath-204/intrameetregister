@@ -33,7 +33,8 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
   {
     id: 1,
     title: "Round 1",
-    magicalName: "The Algorithm Sprint",
+    magicalName: "The Golden Snitch Quiz",
+    realName: "The Algorithm Sprint",
     tagline: "Individual Coding Round",
     description: "Each team member competes individually — solve algorithmic challenges faster than your rivals to prove your technical prowess. Code in C++ and Java.",
     rules: [
@@ -53,7 +54,8 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
   {
     id: 2,
     title: "Round 2",
-    magicalName: "The Silent Relay",
+    magicalName: "The Triwizard Relay Code",
+    realName: "The Silent Relay",
     tagline: "Team Relay Coding Round",
     description: "Survive the silent relay! Team members take turns coding sequentially without verbal communication, passing the baton to conquer complex algorithms.",
     rules: [
@@ -73,7 +75,8 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
   {
     id: 3,
     title: "Round 3",
-    magicalName: "The Code Siege",
+    magicalName: "The Battle of Hogwarts",
+    realName: "The Code Siege",
     tagline: "Team Collaboration Round",
     description: "Win together! Full team collaboration to build, optimize, and defend solutions against grand algorithmic challenges and live test trials.",
     rules: [

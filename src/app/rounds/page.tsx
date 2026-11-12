@@ -333,22 +333,37 @@ export default function RoundsPage() {
                 />
               </div>
 
-              {/* Event Name */}
-              <h2
-                className="font-cinzel gold-gradient-text"
-                style={{
-                  fontSize: '21px',
-                  fontWeight: 900,
-                  lineHeight: 1.35,
-                  minHeight: '56px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginBottom: '8px',
-                }}
-              >
-                {round.magicalName}
-              </h2>
+              {/* Event Name: Harry Potter Theme Name & Real Name */}
+              <div style={{ minHeight: '64px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', marginBottom: '8px', width: '100%' }}>
+                <h2
+                  className="font-cinzel gold-gradient-text"
+                  style={{
+                    fontSize: '20px',
+                    fontWeight: 900,
+                    lineHeight: 1.3,
+                    margin: 0,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.5px',
+                  }}
+                >
+                  {round.magicalName}
+                </h2>
+                {round.realName && round.realName !== round.magicalName && (
+                  <div
+                    className="font-cinzel"
+                    style={{
+                      fontSize: '13px',
+                      fontWeight: 700,
+                      color: '#fef08a',
+                      marginTop: '4px',
+                      letterSpacing: '1px',
+                      opacity: 0.9,
+                    }}
+                  >
+                    ({round.realName})
+                  </div>
+                )}
+              </div>
 
               {/* Tagline */}
               <p

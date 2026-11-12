@@ -36,7 +36,8 @@ export interface Registration {
 export interface RoundConfig {
   id: number; // 1, 2, 3
   title: string;
-  magicalName: string; // e.g. "Chamber of Code", "Triwizard Algorithm Maze", "Grand Sorcery Hackathon"
+  magicalName: string; // e.g. Harry Potter theme name: "The Golden Snitch Quiz"
+  realName?: string; // e.g. Technical/Real world name: "The Algorithm Sprint"
   tagline: string;
   description: string;
   rules: string[];

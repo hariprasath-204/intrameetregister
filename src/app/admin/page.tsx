@@ -1610,13 +1610,42 @@ export default function AdminPage() {
 
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px', marginBottom: '14px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '14px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Round Name</label>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>
+                    ⚡ Harry Potter Theme Name
+                  </label>
                   <input
                     type="text"
+                    placeholder="e.g. The Golden Snitch Quiz"
                     value={round.magicalName}
                     onChange={(e) => handleUpdateRound(round.id, { magicalName: e.target.value })}
+                    style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.4)', borderRadius: '6px', padding: '6px 10px', color: '#fff', fontSize: '13px' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>
+                    💻 Real / Technical Name
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. The Algorithm Sprint"
+                    value={round.realName || ''}
+                    onChange={(e) => handleUpdateRound(round.id, { realName: e.target.value })}
+                    style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.4)', borderRadius: '6px', padding: '6px 10px', color: '#fff', fontSize: '13px' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>
+                    Sub-tagline (e.g. Individual Coding Round)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Individual Coding Round"
+                    value={round.tagline || ''}
+                    onChange={(e) => handleUpdateRound(round.id, { tagline: e.target.value })}
                     style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.4)', borderRadius: '6px', padding: '6px 10px', color: '#fff', fontSize: '13px' }}
                   />
                 </div>
