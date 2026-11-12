@@ -1,16 +1,12 @@
 import { NextResponse } from 'next/server';
-import { db } from '../../../../lib/firebase';
-import { getDocs, collection } from 'firebase/firestore';
+import { getAdminDb } from '../../../../lib/firebase-admin';
 
 // No auth required – Firestore rules already enforce security.
 // Admin panel client-side auth guards the UI.
 export async function GET() {
   try {
-    if (!db) {
-      return NextResponse.json({ registrations: [] });
-    }
-
-    const snap = await getDocs(collection(db, 'registrations'));
+    const adminDb = getAdminDb();
+    const snap = await adminDb.collection('registrations').get();
     const list: any[] = [];
     snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
 

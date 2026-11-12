@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { db } from '../../../lib/firebase';
-import { collection, getDocs, doc, setDoc, query, where } from 'firebase/firestore';
+import { getAdminDb } from '../../../lib/firebase-admin';
 
 // In-memory rate limiting map for basic abuse prevention
 const rateLimitMap = new Map<string, { count: number; firstRequest: number }>();
@@ -146,54 +145,53 @@ export async function POST(req: Request) {
     let currentCount = 0;
     let duplicateError: string | null = null;
 
-    if (db) {
-      try {
-        const regsRef = collection(db, 'registrations');
-        const querySnap = await getDocs(regsRef);
-        currentCount = querySnap.size;
+    try {
+      const adminDb = getAdminDb();
+      const regsRef = adminDb.collection('registrations');
+      const querySnap = await regsRef.get();
+      currentCount = querySnap.size;
 
-        // Check if 200 capacity reached
-        const MAX_TEAMS = 200;
-        if (currentCount >= MAX_TEAMS) {
-          return NextResponse.json(
-            {
-              error: 'REGISTRATIONS_FULL',
-              message: 'Registrations are now full (maximum 200 teams reached). You may submit details to join the waitlist.',
-              isWaitlistEligible: true,
-            },
-            { status: 423 }
-          );
-        }
-
-        // Check duplicate team name, emails, phones across existing teams
-        const cleanLowerTeamName = cleanTeamName.toLowerCase();
-        querySnap.forEach(docSnap => {
-          const d = docSnap.data();
-          if (d.teamName && d.teamName.trim().toLowerCase() === cleanLowerTeamName) {
-            duplicateError = `A team named "${cleanTeamName}" is already registered. Please choose a different team name.`;
-          }
-          // Check leader email/phone
-          if (seenEmails.has(d.leaderEmail?.toLowerCase())) {
-            duplicateError = `The email ${d.leaderEmail} is already registered with another team.`;
-          }
-          if (seenPhones.has(d.leaderPhone)) {
-            duplicateError = `The phone number ${d.leaderPhone} is already registered with another team.`;
-          }
-          // Check companion members
-          if (Array.isArray(d.members)) {
-            d.members.forEach((comp: any) => {
-              if (seenEmails.has(comp?.email?.toLowerCase())) {
-                duplicateError = `Member email ${comp.email} is already registered with another team.`;
-              }
-              if (seenPhones.has(comp?.phone)) {
-                duplicateError = `Member phone ${comp.phone} is already registered with another team.`;
-              }
-            });
-          }
-        });
-      } catch (dbErr) {
-        console.warn('Direct Firestore capacity/duplicate lookup failed, proceeding:', dbErr);
+      // Check if 200 capacity reached
+      const MAX_TEAMS = 200;
+      if (currentCount >= MAX_TEAMS) {
+        return NextResponse.json(
+          {
+            error: 'REGISTRATIONS_FULL',
+            message: 'Registrations are now full (maximum 200 teams reached). You may submit details to join the waitlist.',
+            isWaitlistEligible: true,
+          },
+          { status: 423 }
+        );
       }
+
+      // Check duplicate team name, emails, phones across existing teams
+      const cleanLowerTeamName = cleanTeamName.toLowerCase();
+      querySnap.forEach(docSnap => {
+        const d = docSnap.data();
+        if (d.teamName && d.teamName.trim().toLowerCase() === cleanLowerTeamName) {
+          duplicateError = `A team named "${cleanTeamName}" is already registered. Please choose a different team name.`;
+        }
+        // Check leader email/phone
+        if (seenEmails.has(d.leaderEmail?.toLowerCase())) {
+          duplicateError = `The email ${d.leaderEmail} is already registered with another team.`;
+        }
+        if (seenPhones.has(d.leaderPhone)) {
+          duplicateError = `The phone number ${d.leaderPhone} is already registered with another team.`;
+        }
+        // Check companion members
+        if (Array.isArray(d.members)) {
+          d.members.forEach((comp: any) => {
+            if (seenEmails.has(comp?.email?.toLowerCase())) {
+              duplicateError = `Member email ${comp.email} is already registered with another team.`;
+            }
+            if (seenPhones.has(comp?.phone)) {
+              duplicateError = `Member phone ${comp.phone} is already registered with another team.`;
+            }
+          });
+        }
+      });
+    } catch (dbErr) {
+      console.warn('Firestore capacity/duplicate lookup failed, proceeding:', dbErr);
     }
 
     if (duplicateError) {
@@ -227,16 +225,21 @@ export async function POST(req: Request) {
       notes: `Leader Roll: ${leader.rollNo} | Preferred Password: ${preferredPassword ? sanitize(preferredPassword) : 'auto'}`,
     };
 
-    // Save to Firestore (strip any empty or undefined keys)
-    if (db) {
-      try {
-        const firestoreData = Object.fromEntries(
-          Object.entries(newRegistrationData).filter(([_, v]) => v !== undefined)
-        );
-        await setDoc(doc(db, 'registrations', teamId), firestoreData);
-      } catch (err: any) {
-        console.error('Firestore registration setDoc error:', err);
-      }
+    // Save to Firestore using Admin SDK (reliable server-side writes)
+    try {
+      const adminDb = getAdminDb();
+      const firestoreData = Object.fromEntries(
+        Object.entries(newRegistrationData).filter(([_, v]) => v !== undefined)
+      );
+      await adminDb.collection('registrations').doc(teamId).set(firestoreData);
+      console.log('Firestore registration saved successfully:', teamId);
+    } catch (err: any) {
+      console.error('Firestore registration save error:', err);
+      // Return error so user knows registration failed instead of silent failure
+      return NextResponse.json(
+        { error: 'Registration data could not be saved. Please try again.' },
+        { status: 500 }
+      );
     }
 
     // Trigger Harry Potter acceptance email to all 3 registered members asynchronously
