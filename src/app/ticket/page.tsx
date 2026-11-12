@@ -14,6 +14,8 @@ import {
 import { HogwartsCrest, HouseCrestBadge } from '../../components/HPCrests';
 import { getRegistrationById, getRegistrations, subscribeToStore } from '../../lib/store';
 import { Registration } from '../../types';
+import { db } from '../../lib/firebase';
+import { doc, getDoc, collection, getDocs, query, where } from 'firebase/firestore';
 
 function TicketContent() {
   const searchParams = useSearchParams();
@@ -22,21 +24,61 @@ function TicketContent() {
   const [lookupInput, setLookupInput] = useState(initialId);
   const [ticket, setTicket] = useState<Registration | null>(null);
   const [searched, setSearched] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const fetchTicket = async (queryTerm: string) => {
+    const term = queryTerm.trim();
+    if (!term) return;
+    setLoading(true);
+    setSearched(true);
+
+    // 1. Try local cache first
+    const localFound = getRegistrationById(term);
+    if (localFound) {
+      setTicket(localFound);
+      setLoading(false);
+      return;
+    }
+
+    // 2. Fetch directly from Firestore
+    try {
+      if (db) {
+        // Try by Doc ID directly
+        const cleanId = term.toUpperCase();
+        const docSnap = await getDoc(doc(db, 'registrations', cleanId));
+        if (docSnap.exists()) {
+          setTicket(docSnap.data() as Registration);
+          setLoading(false);
+          return;
+        }
+
+        // Try by email lookup
+        const qEmail = query(collection(db, 'registrations'), where('leaderEmail', '==', term.toLowerCase()));
+        const emailSnap = await getDocs(qEmail);
+        if (!emailSnap.empty) {
+          setTicket(emailSnap.docs[0].data() as Registration);
+          setLoading(false);
+          return;
+        }
+      }
+    } catch (err) {
+      console.warn('Firestore ticket lookup note:', err);
+    }
+
+    setTicket(null);
+    setLoading(false);
+  };
 
   useEffect(() => {
     if (initialId) {
-      const found = getRegistrationById(initialId);
-      if (found) setTicket(found);
-      setSearched(true);
+      fetchTicket(initialId);
     }
   }, [initialId]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (!lookupInput.trim()) return;
-    const found = getRegistrationById(lookupInput.trim());
-    setTicket(found || null);
-    setSearched(true);
+    fetchTicket(lookupInput);
   };
 
   return (

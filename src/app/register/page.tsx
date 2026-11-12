@@ -379,6 +379,13 @@ function RegisterForm() {
       const newRegistration = data.team;
       if (typeof window !== 'undefined') {
         localStorage.setItem('codathon_saved_reg_id', newRegistration.id);
+        // Also update local store immediately so admin and status pages have it instantly
+        try {
+          const currentLocal = JSON.parse(localStorage.getItem('hogwarts_registrations') || '[]');
+          const updated = [newRegistration, ...currentLocal.filter((r: any) => r.id !== newRegistration.id)];
+          localStorage.setItem('hogwarts_registrations', JSON.stringify(updated));
+          window.dispatchEvent(new Event('hogwarts-store-change'));
+        } catch { /* ignore */ }
       }
 
       setRegisteredTeam(newRegistration);
