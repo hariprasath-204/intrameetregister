@@ -225,6 +225,7 @@ export default function AdminPage() {
             loginPassword: assignedPassword,
             emails: recipientEmails,
             leaderName: targetReg.leaderName,
+            registrationId: targetReg.id,
           })
         }).catch(() => {});
       } catch {}

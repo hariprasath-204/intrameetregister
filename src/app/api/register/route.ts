@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { restGetCollection, restSetDoc } from '../../../lib/firestore-rest';
+import { sendRegistrationReceivedEmail } from '../../../lib/email';
 
 // In-memory rate limiting map for basic abuse prevention
 const rateLimitMap = new Map<string, { count: number; firstRequest: number }>();
@@ -235,24 +236,18 @@ export async function POST(req: Request) {
       );
     }
 
-    // Trigger Harry Potter acceptance email to all 3 registered members asynchronously
+    // Send registration email directly via nodemailer
     try {
-      const emailEndpoint = new URL('/api/send-registration-email', req.url).toString();
-      fetch(emailEndpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          registrationId: teamId,
-          college: cleanCollege,
-          department: cleanDepartment,
-          members: sanitizedMembers,
-          transactionId: cleanTransactionId,
-          amount: 600,
-          paymentStatus: 'pending',
-        }),
-      }).catch((emailErr) => console.warn('Background email trigger note:', emailErr));
-    } catch {
-      // Best-effort non-blocking email trigger
+      await sendRegistrationReceivedEmail({
+        registrationId: teamId,
+        college: cleanCollege,
+        department: cleanDepartment,
+        members: sanitizedMembers,
+        transactionId: cleanTransactionId,
+        amount: 600,
+      });
+    } catch (emailErr) {
+      console.warn('Direct email dispatch note:', emailErr);
     }
 
     return NextResponse.json({
