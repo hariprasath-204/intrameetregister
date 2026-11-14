@@ -345,28 +345,100 @@ export default function AdminPage() {
       )}
 
       {/* Main Admin Two-Column Layout: Left Vertical Sidebar + Right Content */}
-      <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start', position: 'relative' }}>
+      <div style={{ display: 'flex', gap: '28px', alignItems: 'flex-start', position: 'relative' }}>
         
-        {/* Left Vertical Navigation Menu Sidebar */}
+        {/* Left Vertical Navigation Menu Sidebar (Harry Potter Style) */}
         <aside
           style={{
-            width: '260px',
-            minWidth: '240px',
+            width: '270px',
+            minWidth: '250px',
             flexShrink: 0,
-            background: 'linear-gradient(180deg, rgba(17, 22, 38, 0.95) 0%, rgba(8, 10, 20, 0.98) 100%)',
+            background: 'linear-gradient(180deg, #0e1220 0%, #080a14 100%)',
             border: '1.5px solid rgba(212, 175, 55, 0.35)',
             borderRadius: '16px',
-            padding: '16px 12px',
-            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+            padding: '20px 14px',
+            boxShadow: '0 12px 36px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
             position: 'sticky',
             top: '90px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '6px',
+            gap: '8px',
           }}
         >
-          <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 800, letterSpacing: '1.5px', padding: '6px 12px', fontFamily: 'Cinzel, serif', textTransform: 'uppercase' }}>
-            Admin Menu
+          {/* User Profile Info Pill at Top */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '10px 12px',
+              marginBottom: '10px',
+              borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+              paddingBottom: '14px',
+            }}
+          >
+            <div
+              style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, #d4af37, #996515)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '22px',
+                boxShadow: '0 0 12px rgba(212, 175, 55, 0.4)',
+                border: '1.5px solid #ffd700',
+                flexShrink: 0,
+              }}
+            >
+              🧙‍♂️
+            </div>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div
+                className="font-cinzel"
+                style={{
+                  fontSize: '14px',
+                  fontWeight: 800,
+                  color: '#ffd700',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  letterSpacing: '0.5px',
+                }}
+              >
+                Mageshwaran B
+              </div>
+              <div
+                style={{
+                  fontSize: '10px',
+                  fontWeight: 700,
+                  color: '#94a3b8',
+                  letterSpacing: '1px',
+                  textTransform: 'uppercase',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', display: 'inline-block' }}></span>
+                Grand Adjudicator
+              </div>
+            </div>
+          </div>
+
+          <div
+            style={{
+              fontSize: '10px',
+              color: '#8c6d3b',
+              fontWeight: 800,
+              letterSpacing: '1.8px',
+              padding: '4px 10px',
+              fontFamily: 'Cinzel, serif',
+              textTransform: 'uppercase',
+            }}
+          >
+            Sanctum Commands
           </div>
 
           {adminTabs.map((t) => {
@@ -379,15 +451,15 @@ export default function AdminPage() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  gap: '10px',
+                  gap: '12px',
                   width: '100%',
                   background: isActive
-                    ? 'linear-gradient(135deg, #d4af37 0%, #ffd700 100%)'
+                    ? 'linear-gradient(135deg, #d4af37 0%, #b8860b 100%)'
                     : 'transparent',
                   color: isActive ? '#0a0d18' : '#cbd5e1',
                   border: isActive
-                    ? '1px solid #ffd700'
-                    : '1px solid transparent',
+                    ? '1.5px solid #ffd700'
+                    : '1.5px solid transparent',
                   borderRadius: '10px',
                   padding: '11px 14px',
                   fontSize: '13px',
@@ -397,18 +469,32 @@ export default function AdminPage() {
                   textAlign: 'left',
                   transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                   boxShadow: isActive
-                    ? '0 4px 15px rgba(255, 215, 0, 0.35)'
+                    ? '0 4px 18px rgba(255, 215, 0, 0.4)'
                     : 'none',
+                }}
+                onMouseEnter={(e) => {
+                  if (!isActive) {
+                    e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
+                    e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.3)';
+                    e.currentTarget.style.color = '#ffd700';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isActive) {
+                    e.currentTarget.style.background = 'transparent';
+                    e.currentTarget.style.borderColor = 'transparent';
+                    e.currentTarget.style.color = '#cbd5e1';
+                  }
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ fontSize: '15px' }}>{t.icon}</span>
+                  <span style={{ fontSize: '16px' }}>{t.icon}</span>
                   <span>{t.label}</span>
                 </div>
                 {t.badge && (
                   <span
                     style={{
-                      background: isActive ? '#78350f' : t.badgeColor || '#ffd700',
+                      background: isActive ? '#581c87' : t.badgeColor || '#ffd700',
                       color: isActive ? '#fef3c7' : '#000',
                       fontSize: '10px',
                       fontWeight: 800,
@@ -424,6 +510,82 @@ export default function AdminPage() {
               </button>
             );
           })}
+
+          {/* Bottom Actions: Profile & Logout */}
+          <div
+            style={{
+              marginTop: '16px',
+              paddingTop: '14px',
+              borderTop: '1px solid rgba(212, 175, 55, 0.2)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '6px',
+            }}
+          >
+            <button
+              onClick={() => setActiveTab('contacts')}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                width: '100%',
+                background: 'transparent',
+                color: '#94a3b8',
+                border: '1px solid transparent',
+                borderRadius: '8px',
+                padding: '9px 12px',
+                fontSize: '12px',
+                fontFamily: 'Cinzel, serif',
+                fontWeight: 600,
+                cursor: 'pointer',
+                textAlign: 'left',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = '#ffd700';
+                e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = '#94a3b8';
+                e.currentTarget.style.background = 'transparent';
+              }}
+            >
+              <span>👤</span>
+              <span>Sanctum Profile</span>
+            </button>
+
+            <button
+              onClick={handleLogout}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                width: '100%',
+                background: 'rgba(239, 68, 68, 0.08)',
+                color: '#f87171',
+                border: '1px solid rgba(239, 68, 68, 0.3)',
+                borderRadius: '8px',
+                padding: '9px 12px',
+                fontSize: '12px',
+                fontFamily: 'Cinzel, serif',
+                fontWeight: 700,
+                cursor: 'pointer',
+                textAlign: 'left',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(239, 68, 68, 0.2)';
+                e.currentTarget.style.borderColor = '#ef4444';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(239, 68, 68, 0.08)';
+                e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+              }}
+            >
+              <span>🚪</span>
+              <span>Lock Sanctum (Logout)</span>
+            </button>
+          </div>
         </aside>
 
         {/* Right Content Area */}
@@ -434,14 +596,43 @@ export default function AdminPage() {
           ======================================================== */}
       {activeTab === 'overview' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          {/* Header Action Bar inside Dashboard */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-            <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '24px', fontWeight: 900, margin: 0 }}>
-              Event Overview &amp; Live Stats
-            </h2>
+          {/* Welcome Banner matching user style */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '16px',
+              background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(14, 18, 34, 0.9) 100%)',
+              border: '1px solid rgba(212, 175, 55, 0.3)',
+              borderRadius: '14px',
+              padding: '22px 24px',
+              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
+            }}
+          >
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span style={{ fontSize: '24px' }}>⚡</span>
+                <h1
+                  className="font-cinzel gold-gradient-text"
+                  style={{ fontSize: '26px', fontWeight: 900, margin: 0, letterSpacing: '0.5px' }}
+                >
+                  Welcome back, Mageshwaran B
+                </h1>
+              </div>
+              <p style={{ margin: '6px 0 0', color: '#94a3b8', fontSize: '13px' }}>
+                Here is what is happening across the Codathon 2K26 Great Hall &amp; 3 Trials today.
+              </p>
+            </div>
+
             <div style={{ display: 'flex', gap: '10px' }}>
-              <button onClick={handleExportCSV} className="btn-hogwarts-secondary" style={{ fontSize: '12px', padding: '8px 16px' }}>
-                <DownloadIcon size={14} /> Export CSV Roster
+              <button
+                onClick={handleExportCSV}
+                className="btn-hogwarts-secondary"
+                style={{ fontSize: '12px', padding: '10px 18px', display: 'flex', alignItems: 'center', gap: '8px' }}
+              >
+                <DownloadIcon size={15} /> Export CSV Roster
               </button>
             </div>
           </div>
