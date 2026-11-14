@@ -415,16 +415,6 @@ function RegisterForm() {
   if (registeredTeam) {
     return (
       <div style={{ maxWidth: '820px', margin: '40px auto', padding: '0 20px' }}>
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <div style={{ fontSize: '48px', marginBottom: '8px' }}>🦉</div>
-          <h1 className="font-cinzel gold-gradient-text" style={{ fontSize: '32px', fontWeight: 900 }}>
-            Hogwarts Enrolment Sealed!
-          </h1>
-          <p style={{ color: '#9ca3af', fontSize: '14px', marginTop: '6px' }}>
-            Your team has been entered into the Goblet of Code. Keep this pass safe for entry to the Great Hall.
-          </p>
-        </div>
-
         {/* Notice to download PDF */}
         <div
           style={{
