@@ -369,7 +369,7 @@ function RegisterForm() {
     setErrorMsg('');
 
     if (!config.registrationOpen) {
-      setErrorMsg('Registrations have been sealed by the Headmaster.');
+      setErrorMsg('Registrations are currently closed by the event administrators.');
       return;
     }
     if (!transactionId.trim()) {
@@ -637,14 +637,14 @@ function RegisterForm() {
         <div className="magic-card" style={{ padding: '48px 32px', border: '1.5px solid rgba(239, 68, 68, 0.4)' }}>
           <div style={{ fontSize: '56px', marginBottom: '16px' }}>🔒</div>
           <h1 className="font-cinzel" style={{ fontSize: '28px', fontWeight: 900, color: '#f87171', marginBottom: '12px' }}>
-            Registrations Closed
+            Registrations Are Closed
           </h1>
           <p style={{ color: '#cbd5e1', fontSize: '15px', lineHeight: 1.7, marginBottom: '28px' }}>
-            The Goblet of Code has been sealed by the Headmaster and department coordinators. New enrolments are currently not being accepted.
+            Online registrations for Codathon 2K26 are currently closed. For inquiries or further assistance, please contact the event coordinators.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
             <Link href="/ticket" className="btn-hogwarts-primary" style={{ padding: '12px 24px', fontSize: '13px' }}>
-              Check Existing Registration Status
+              Check Registration Status
             </Link>
             <Link href="/" className="btn-hogwarts-secondary" style={{ padding: '12px 24px', fontSize: '13px' }}>
               Return to Home

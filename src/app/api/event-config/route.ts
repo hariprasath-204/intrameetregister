@@ -28,3 +28,4 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: err.message || 'Failed to update event config' }, { status: 500 });
   }
 }
+
