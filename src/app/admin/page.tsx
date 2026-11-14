@@ -1073,153 +1073,279 @@ export default function AdminPage() {
           TAB: EVENT & PAYMENT CONFIGURATION
           ======================================================== */}
       {activeTab === 'event' && (
-        <form onSubmit={handleSaveConfig} className="magic-card" style={{ padding: '28px' }}>
+        <div className="magic-card" style={{ padding: '28px' }}>
           <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '20px', fontWeight: 800, marginBottom: '6px' }}>
             Landing Page Event Details & Controls
           </h2>
           <p style={{ color: '#9ca3af', fontSize: '13px', marginBottom: '22px' }}>
-            Admin controls for the Landing Page: Date, Time (Countdown Target), and Venue location.
+            Admin controls for the Landing Page: Date, Time (Countdown Target), and Venue location. Update each field individually or all at once.
           </p>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '24px' }}>
-            <div>
+            {/* Event Dates */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
                 Event Dates (Display Text) *
               </label>
-              <input
-                type="text"
-                placeholder="e.g. JANUARY 10, 2026"
-                value={config.dates}
-                onChange={(e) => setConfig({ ...config, dates: e.target.value })}
-                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
-              />
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="text"
+                  placeholder="e.g. JANUARY 10, 2026"
+                  value={config.dates}
+                  onChange={(e) => setConfig({ ...config, dates: e.target.value })}
+                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveEventConfig(config);
+                    triggerToast('✅ Event Dates updated successfully!');
+                  }}
+                  className="btn-hogwarts-primary"
+                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
+                >
+                  Update
+                </button>
+              </div>
               <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
                 Shown on the landing page info strip under the calendar icon.
               </span>
             </div>
 
-            <div>
+            {/* Target Date ISO */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
                 Target Date & Time (Countdown ISO) *
               </label>
-              <input
-                type="text"
-                placeholder="e.g. 2026-01-10T09:00:00Z"
-                value={config.eventStartDate}
-                onChange={(e) => setConfig({ ...config, eventStartDate: e.target.value })}
-                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px', fontFamily: 'monospace' }}
-              />
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="text"
+                  placeholder="e.g. 2026-01-10T09:00:00Z"
+                  value={config.eventStartDate}
+                  onChange={(e) => setConfig({ ...config, eventStartDate: e.target.value })}
+                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px', fontFamily: 'monospace' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveEventConfig(config);
+                    triggerToast('✅ Target Date & Time updated successfully!');
+                  }}
+                  className="btn-hogwarts-primary"
+                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
+                >
+                  Update
+                </button>
+              </div>
               <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
                 Powers the live DAYS, HOURS, MINUTES, SECONDS countdown.
               </span>
             </div>
 
-            <div>
+            {/* Venue Location */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
                 Venue Location *
               </label>
-              <input
-                type="text"
-                placeholder="e.g. PG LAB, AYYA NADAR JANAKI AMMAL COLLEGE"
-                value={config.venue}
-                onChange={(e) => setConfig({ ...config, venue: e.target.value })}
-                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
-              />
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="text"
+                  placeholder="e.g. PG LAB, AYYA NADAR JANAKI AMMAL COLLEGE"
+                  value={config.venue}
+                  onChange={(e) => setConfig({ ...config, venue: e.target.value })}
+                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveEventConfig(config);
+                    triggerToast('✅ Venue Location updated successfully!');
+                  }}
+                  className="btn-hogwarts-primary"
+                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
+                >
+                  Update
+                </button>
+              </div>
               <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
                 Shown on the landing page info strip under the map pin icon.
               </span>
             </div>
 
-            <div>
+            {/* Entry Fee */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
                 Registration Entry Fee (₹ per Team) *
               </label>
-              <input
-                type="number"
-                min="0"
-                step="10"
-                placeholder="e.g. 600"
-                value={config.entryFee}
-                onChange={(e) => setConfig({ ...config, entryFee: Number(e.target.value) || 0 })}
-                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#ffd700', fontSize: '16px', fontWeight: 700 }}
-              />
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="number"
+                  min="0"
+                  step="10"
+                  placeholder="e.g. 600"
+                  value={config.entryFee}
+                  onChange={(e) => setConfig({ ...config, entryFee: Number(e.target.value) || 0 })}
+                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#ffd700', fontSize: '16px', fontWeight: 700 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveEventConfig(config);
+                    triggerToast('✅ Registration Entry Fee updated successfully!');
+                  }}
+                  className="btn-hogwarts-primary"
+                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
+                >
+                  Update
+                </button>
+              </div>
               <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
                 Updates registration fee and UPI payment QR code amount automatically.
               </span>
             </div>
 
-            <div>
+            {/* UPI ID */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
                 UPI ID (for payments) *
               </label>
-              <input
-                type="text"
-                placeholder="e.g. merchant@upi"
-                value={config.upiId}
-                onChange={(e) => setConfig({ ...config, upiId: e.target.value })}
-                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
-              />
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="text"
+                  placeholder="e.g. merchant@upi"
+                  value={config.upiId}
+                  onChange={(e) => setConfig({ ...config, upiId: e.target.value })}
+                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveEventConfig(config);
+                    triggerToast('✅ UPI ID updated successfully!');
+                  }}
+                  className="btn-hogwarts-primary"
+                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
+                >
+                  Update
+                </button>
+              </div>
               <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
                 The UPI ID shown to participants in the enrolment payment step.
               </span>
             </div>
 
-            <div>
+            {/* UPI Payee Name */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
                 UPI Payee Name (Account Holder Name) *
               </label>
-              <input
-                type="text"
-                placeholder="e.g. MAGESHWARAN B"
-                value={config.upiPayeeName || ''}
-                onChange={(e) => setConfig({ ...config, upiPayeeName: e.target.value })}
-                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
-              />
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="text"
+                  placeholder="e.g. MAGESHWARAN B"
+                  value={config.upiPayeeName || ''}
+                  onChange={(e) => setConfig({ ...config, upiPayeeName: e.target.value })}
+                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveEventConfig(config);
+                    triggerToast('✅ UPI Payee Name updated successfully!');
+                  }}
+                  className="btn-hogwarts-primary"
+                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
+                >
+                  Update
+                </button>
+              </div>
               <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
                 The beneficiary / payee name shown next to the UPI QR code on the payment page.
               </span>
             </div>
 
-            <div>
+            {/* Google Maps Embed URL */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
                 Google Maps Embed URL (Iframe Src) *
               </label>
-              <input
-                type="text"
-                placeholder="e.g. https://www.google.com/maps/embed?pb=..."
-                value={config.mapEmbedUrl || ''}
-                onChange={(e) => setConfig({ ...config, mapEmbedUrl: e.target.value })}
-                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '13px', fontFamily: 'monospace' }}
-              />
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="text"
+                  placeholder="e.g. https://www.google.com/maps/embed?pb=..."
+                  value={config.mapEmbedUrl || ''}
+                  onChange={(e) => setConfig({ ...config, mapEmbedUrl: e.target.value })}
+                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '13px', fontFamily: 'monospace' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveEventConfig(config);
+                    triggerToast('✅ Google Maps Embed URL updated successfully!');
+                  }}
+                  className="btn-hogwarts-primary"
+                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
+                >
+                  Update
+                </button>
+              </div>
               <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
                 Embed iframe link of Ayya Nadar Janaki Ammal College (ANJAC). Powers the live interactive map on the homepage.
               </span>
             </div>
 
-            <div>
+            {/* Convenor Contact Phone */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
                 Convenor Contact Phone *
               </label>
-              <input
-                type="text"
-                placeholder="e.g. +91 94420 00000"
-                value={config.contactPhone}
-                onChange={(e) => setConfig({ ...config, contactPhone: e.target.value })}
-                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
-              />
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="text"
+                  placeholder="e.g. +91 94420 00000"
+                  value={config.contactPhone}
+                  onChange={(e) => setConfig({ ...config, contactPhone: e.target.value })}
+                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveEventConfig(config);
+                    triggerToast('✅ Convenor Contact Phone updated successfully!');
+                  }}
+                  className="btn-hogwarts-primary"
+                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
+                >
+                  Update
+                </button>
+              </div>
             </div>
 
-            <div>
+            {/* Admissions Contact Email */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
                 Admissions Contact Email *
               </label>
-              <input
-                type="email"
-                placeholder="e.g. admissions@anjac.ac.in"
-                value={config.contactEmail}
-                onChange={(e) => setConfig({ ...config, contactEmail: e.target.value })}
-                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
-              />
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="email"
+                  placeholder="e.g. admissions@anjac.ac.in"
+                  value={config.contactEmail}
+                  onChange={(e) => setConfig({ ...config, contactEmail: e.target.value })}
+                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveEventConfig(config);
+                    triggerToast('✅ Admissions Contact Email updated successfully!');
+                  }}
+                  className="btn-hogwarts-primary"
+                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
+                >
+                  Update
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1311,10 +1437,18 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <button type="submit" className="btn-hogwarts-primary" style={{ padding: '12px 28px', fontSize: '14px' }}>
-            <SparklesIcon size={16} /> Save Event Config &amp; Entry Fee
+          <button
+            type="button"
+            onClick={() => {
+              saveEventConfig(config);
+              triggerToast('Event details updated across the entire website!');
+            }}
+            className="btn-hogwarts-primary"
+            style={{ padding: '12px 28px', fontSize: '14px', cursor: 'pointer' }}
+          >
+            <SparklesIcon size={16} /> Save All Event Details
           </button>
-        </form>
+        </div>
       )}
 
       {/* ========================================================
