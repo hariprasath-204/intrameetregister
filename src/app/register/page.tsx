@@ -217,6 +217,20 @@ function RegisterForm() {
       });
     };
     load();
+
+    // Fetch latest live event config from API
+    fetch('/api/event-config')
+      .then(res => res.json())
+      .then(data => {
+        if (data.config) {
+          setConfig(data.config);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('hogwarts_event_config', JSON.stringify(data.config));
+          }
+        }
+      })
+      .catch(() => {});
+
     const unsub = subscribeToStore(load);
     return () => unsub();
   }, []);
@@ -611,6 +625,31 @@ function RegisterForm() {
           >
             New Registration
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Closed Registration Screen ──────────────────────────────────────────────
+  if (!config.registrationOpen) {
+    return (
+      <div style={{ maxWidth: '640px', margin: '60px auto', padding: '0 20px', textAlign: 'center' }}>
+        <div className="magic-card" style={{ padding: '48px 32px', border: '1.5px solid rgba(239, 68, 68, 0.4)' }}>
+          <div style={{ fontSize: '56px', marginBottom: '16px' }}>🔒</div>
+          <h1 className="font-cinzel" style={{ fontSize: '28px', fontWeight: 900, color: '#f87171', marginBottom: '12px' }}>
+            Registrations Closed
+          </h1>
+          <p style={{ color: '#cbd5e1', fontSize: '15px', lineHeight: 1.7, marginBottom: '28px' }}>
+            The Goblet of Code has been sealed by the Headmaster and department coordinators. New enrolments are currently not being accepted.
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
+            <Link href="/ticket" className="btn-hogwarts-primary" style={{ padding: '12px 24px', fontSize: '13px' }}>
+              Check Existing Registration Status
+            </Link>
+            <Link href="/" className="btn-hogwarts-secondary" style={{ padding: '12px 24px', fontSize: '13px' }}>
+              Return to Home
+            </Link>
+          </div>
         </div>
       </div>
     );

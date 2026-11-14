@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { restGetCollection, restSetDoc } from '../../../lib/firestore-rest';
+import { restGetCollection, restSetDoc, restGetDoc } from '../../../lib/firestore-rest';
 import { sendRegistrationReceivedEmail } from '../../../lib/email';
+import { INITIAL_EVENT_CONFIG } from '../../../lib/initialData';
 
 // In-memory rate limiting map for basic abuse prevention
 const rateLimitMap = new Map<string, { count: number; firstRequest: number }>();
@@ -36,6 +37,20 @@ export async function POST(req: Request) {
         { error: 'Too many registration requests. Please wait a moment before trying again.' },
         { status: 429 }
       );
+    }
+
+    // ─── 0. Verify if Registrations are Open ──────────────────────────
+    try {
+      const configDoc = await restGetDoc('events', 'config');
+      const isRegistrationOpen = configDoc ? (configDoc.registrationOpen ?? true) : INITIAL_EVENT_CONFIG.registrationOpen;
+      if (!isRegistrationOpen) {
+        return NextResponse.json(
+          { error: 'Registrations are currently CLOSED by the admin. New enrolments cannot be submitted.' },
+          { status: 403 }
+        );
+      }
+    } catch (cfgErr) {
+      console.warn('Note checking remote registrationOpen:', cfgErr);
     }
 
     const body = await req.json();

@@ -83,6 +83,23 @@ export async function restGetCollection(
   }));
 }
 
+/** Fetch a single document by collection and ID. */
+export async function restGetDoc(
+  col: string,
+  docId: string
+): Promise<Record<string, unknown> | null> {
+  const url = `${BASE}/${col}/${docId}?key=${API_KEY}`;
+  const res = await fetch(url, { cache: 'no-store' });
+  if (res.status === 404) return null;
+  if (!res.ok) return null;
+  const data = await res.json();
+  if (!data.fields) return null;
+  return {
+    id: (data.name as string).split('/').pop(),
+    ...fromDoc(data.fields || {}),
+  };
+}
+
 /** Write (create or overwrite) a document by ID. */
 export async function restSetDoc(
   col: string,
