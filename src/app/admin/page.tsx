@@ -816,60 +816,6 @@ export default function AdminPage() {
 
             {/* Filter Pills & Actions */}
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-              {/* Clean Corrupted / Empty Teams Button */}
-              <button
-                onClick={() => {
-                  const cleaned = registrations.filter(r => r && r.id && r.teamName && r.teamName.trim().length > 0);
-                  const removedCount = registrations.length - cleaned.length;
-                  saveRegistrations(cleaned);
-                  setRegistrations(cleaned);
-                  triggerToast(removedCount > 0 ? `🧹 Removed ${removedCount} empty/corrupted default team(s)!` : 'All registrations are valid!');
-                }}
-                style={{
-                  background: 'rgba(239, 68, 68, 0.15)',
-                  color: '#f87171',
-                  border: '1px solid #ef4444',
-                  borderRadius: '9999px',
-                  padding: '4px 12px',
-                  fontSize: '11px',
-                  fontFamily: 'Cinzel, serif',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                }}
-              >
-                <span>🧹</span> Clean Invalid Teams
-              </button>
-
-              {/* Wipe All Sample Data Button */}
-              <button
-                onClick={() => {
-                  if (confirm('⚠️ Wipe all sample registrations and reset database to zero? This will start with an empty team roster for real participant registrations.')) {
-                    clearAllSampleData();
-                    setRegistrations([]);
-                    triggerToast('All sample data and dummy teams wiped! Starting fresh with 0 registrations.');
-                  }
-                }}
-                style={{
-                  background: 'rgba(185, 28, 28, 0.25)',
-                  color: '#fca5a5',
-                  border: '1px solid #dc2626',
-                  borderRadius: '9999px',
-                  padding: '4px 12px',
-                  fontSize: '11px',
-                  fontFamily: 'Cinzel, serif',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                }}
-              >
-                <span>🗑️</span> Wipe All Sample Data
-              </button>
-
               {(['all', 'pending', 'verified', 'rejected', 'blocked'] as const).map(status => (
                 <button
                   key={status}
