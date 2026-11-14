@@ -213,16 +213,13 @@ export default function AdminPage() {
         ...(targetReg.members || []).map(m => m.email)
       ].filter(Boolean);
 
-      // Dispatch Harry Potter themed approval email
+      // Dispatch approval email to all members
       try {
         fetch('/api/send-approval-email', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             teamName: targetReg.teamName,
-            house: targetReg.house,
-            loginId: assignedLoginId,
-            loginPassword: assignedPassword,
             emails: recipientEmails,
             leaderName: targetReg.leaderName,
             registrationId: targetReg.id,
@@ -230,7 +227,7 @@ export default function AdminPage() {
         }).catch(() => {});
       } catch {}
 
-      triggerToast(`⚡ Approved! Credentials generated & Owl dispatched to all 3 member emails.`);
+      triggerToast(`⚡ Registration Approved! Confirmation email sent to team members.`);
     } else {
       updateRegistrationStatus(id, status, notes);
       triggerToast(`Registration ${id} marked as ${status.toUpperCase()}!`);

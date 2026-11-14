@@ -202,7 +202,7 @@ export async function sendApprovalEmail(params: {
         </p>
 
         <p>
-          Your payment and registration details for <strong>Codathon 2K26</strong> have been <strong>VERIFIED AND APPROVED</strong> by the Headmaster Grand Council!
+          Your payment and registration details for <strong>Codathon 2K26</strong> have been <strong>OFFICIALLY VERIFIED AND APPROVED</strong>!
         </p>
 
         <!-- Approved Golden Pass Box -->
@@ -212,7 +212,7 @@ export async function sendApprovalEmail(params: {
             ${registrationId}
           </div>
           <div style="font-size: 13px; color: #34d399; margin-top: 8px; font-weight: bold;">
-            ✅ STATUS: VERIFIED &amp; CONFIRMED
+            STATUS: APPROVED
           </div>
         </div>
 
