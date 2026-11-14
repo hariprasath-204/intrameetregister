@@ -344,28 +344,14 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Admin Header */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', marginBottom: '24px' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '24px' }}>🧙‍♂️</span>
-            <h1 className="font-cinzel gold-gradient-text" style={{ fontSize: '28px', fontWeight: 900 }}>
-              Headmaster Admin Command
-            </h1>
-          </div>
-          <p style={{ color: '#9ca3af', fontSize: '13px', marginTop: '2px' }}>
-            Full control over event details, 3 trials, dynamic fees, payment approvals, & announcements
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button onClick={handleExportCSV} className="btn-hogwarts-secondary" style={{ fontSize: '12px', padding: '8px 16px' }}>
-            <DownloadIcon size={14} /> Export CSV Roster
-          </button>
-          <button onClick={handleLogout} className="btn-hogwarts-secondary" style={{ fontSize: '12px', padding: '8px 16px', borderColor: '#ef4444', color: '#f87171' }}>
-            Lock Sanctum (Logout)
-          </button>
-        </div>
+      {/* Admin Action Bar */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginBottom: '20px' }}>
+        <button onClick={handleExportCSV} className="btn-hogwarts-secondary" style={{ fontSize: '12px', padding: '8px 16px' }}>
+          <DownloadIcon size={14} /> Export CSV Roster
+        </button>
+        <button onClick={handleLogout} className="btn-hogwarts-secondary" style={{ fontSize: '12px', padding: '8px 16px', borderColor: '#ef4444', color: '#f87171' }}>
+          Lock Sanctum (Logout)
+        </button>
       </div>
 
       {/* Metrics Row */}
