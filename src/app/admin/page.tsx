@@ -317,7 +317,7 @@ export default function AdminPage() {
   ];
 
   return (
-    <div style={{ maxWidth: '1440px', margin: '20px auto', padding: '0 20px' }}>
+    <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '16px 20px' }}>
       {/* Toast Notification */}
       {toast && (
         <div
@@ -345,26 +345,26 @@ export default function AdminPage() {
       )}
 
       {/* Main Admin Two-Column Layout: Left Vertical Sidebar + Right Content */}
-      <div style={{ display: 'flex', gap: '28px', alignItems: 'flex-start', position: 'relative' }}>
+      <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start', position: 'relative' }}>
         
         {/* Left Vertical Navigation Menu Sidebar (Harry Potter Style) */}
         <aside
           style={{
-            width: '270px',
-            minWidth: '250px',
+            width: '260px',
+            minWidth: '240px',
             flexShrink: 0,
             background: 'linear-gradient(180deg, #0e1220 0%, #080a14 100%)',
             border: '1.5px solid rgba(212, 175, 55, 0.35)',
             borderRadius: '16px',
-            padding: '20px 14px',
+            padding: '16px 12px',
             boxShadow: '0 12px 36px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
             position: 'sticky',
-            top: '20px',
-            maxHeight: 'calc(100vh - 40px)',
+            top: '84px',
+            maxHeight: 'calc(100vh - 100px)',
             overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
-            gap: '8px',
+            gap: '4px',
             zIndex: 40,
           }}
         >
@@ -373,23 +373,22 @@ export default function AdminPage() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '12px',
-              padding: '10px 12px',
-              marginBottom: '10px',
+              gap: '10px',
+              padding: '6px 8px 12px 8px',
+              marginBottom: '4px',
               borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
-              paddingBottom: '14px',
             }}
           >
             <div
               style={{
-                width: '42px',
-                height: '42px',
+                width: '38px',
+                height: '38px',
                 borderRadius: '50%',
                 background: 'linear-gradient(135deg, #d4af37, #996515)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: '22px',
+                fontSize: '18px',
                 boxShadow: '0 0 12px rgba(212, 175, 55, 0.4)',
                 border: '1.5px solid #ffd700',
                 flexShrink: 0,
@@ -401,7 +400,7 @@ export default function AdminPage() {
               <div
                 className="font-cinzel"
                 style={{
-                  fontSize: '14px',
+                  fontSize: '13px',
                   fontWeight: 800,
                   color: '#ffd700',
                   whiteSpace: 'nowrap',
@@ -417,11 +416,11 @@ export default function AdminPage() {
                   fontSize: '10px',
                   fontWeight: 700,
                   color: '#94a3b8',
-                  letterSpacing: '1px',
+                  letterSpacing: '0.8px',
                   textTransform: 'uppercase',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  gap: '5px',
                 }}
               >
                 <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', display: 'inline-block' }}></span>
@@ -435,8 +434,8 @@ export default function AdminPage() {
               fontSize: '10px',
               color: '#8c6d3b',
               fontWeight: 800,
-              letterSpacing: '1.8px',
-              padding: '4px 10px',
+              letterSpacing: '1.5px',
+              padding: '4px 8px',
               fontFamily: 'Cinzel, serif',
               textTransform: 'uppercase',
             }}
@@ -444,85 +443,87 @@ export default function AdminPage() {
             Sanctum Commands
           </div>
 
-          {adminTabs.map((t) => {
-            const isActive = activeTab === t.id;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setActiveTab(t.id as any)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '12px',
-                  width: '100%',
-                  background: isActive
-                    ? 'linear-gradient(135deg, #d4af37 0%, #b8860b 100%)'
-                    : 'transparent',
-                  color: isActive ? '#0a0d18' : '#cbd5e1',
-                  border: isActive
-                    ? '1.5px solid #ffd700'
-                    : '1.5px solid transparent',
-                  borderRadius: '10px',
-                  padding: '11px 14px',
-                  fontSize: '13px',
-                  fontFamily: 'Cinzel, serif',
-                  fontWeight: isActive ? 800 : 600,
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                  boxShadow: isActive
-                    ? '0 4px 18px rgba(255, 215, 0, 0.4)'
-                    : 'none',
-                }}
-                onMouseEnter={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
-                    e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.3)';
-                    e.currentTarget.style.color = '#ffd700';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive) {
-                    e.currentTarget.style.background = 'transparent';
-                    e.currentTarget.style.borderColor = 'transparent';
-                    e.currentTarget.style.color = '#cbd5e1';
-                  }
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ fontSize: '16px' }}>{t.icon}</span>
-                  <span>{t.label}</span>
-                </div>
-                {t.badge && (
-                  <span
-                    style={{
-                      background: isActive ? '#581c87' : t.badgeColor || '#ffd700',
-                      color: isActive ? '#fef3c7' : '#000',
-                      fontSize: '10px',
-                      fontWeight: 800,
-                      borderRadius: '9999px',
-                      padding: '2px 7px',
-                      letterSpacing: '0.3px',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {t.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', flex: 1 }}>
+            {adminTabs.map((t) => {
+              const isActive = activeTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => setActiveTab(t.id as any)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                    width: '100%',
+                    background: isActive
+                      ? 'linear-gradient(135deg, #d4af37 0%, #b8860b 100%)'
+                      : 'transparent',
+                    color: isActive ? '#0a0d18' : '#cbd5e1',
+                    border: isActive
+                      ? '1px solid #ffd700'
+                      : '1px solid transparent',
+                    borderRadius: '8px',
+                    padding: '8px 12px',
+                    fontSize: '12.5px',
+                    fontFamily: 'Cinzel, serif',
+                    fontWeight: isActive ? 800 : 600,
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    transition: 'all 0.15s ease',
+                    boxShadow: isActive
+                      ? '0 3px 14px rgba(255, 215, 0, 0.35)'
+                      : 'none',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
+                      e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.3)';
+                      e.currentTarget.style.color = '#ffd700';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive) {
+                      e.currentTarget.style.background = 'transparent';
+                      e.currentTarget.style.borderColor = 'transparent';
+                      e.currentTarget.style.color = '#cbd5e1';
+                    }
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
+                    <span style={{ fontSize: '14px' }}>{t.icon}</span>
+                    <span>{t.label}</span>
+                  </div>
+                  {t.badge && (
+                    <span
+                      style={{
+                        background: isActive ? '#581c87' : t.badgeColor || '#ffd700',
+                        color: isActive ? '#fef3c7' : '#000',
+                        fontSize: '9.5px',
+                        fontWeight: 800,
+                        borderRadius: '9999px',
+                        padding: '1px 6px',
+                        letterSpacing: '0.3px',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {t.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
           {/* Bottom Actions: Profile & Logout */}
           <div
             style={{
-              marginTop: '16px',
-              paddingTop: '14px',
+              marginTop: '8px',
+              paddingTop: '8px',
               borderTop: '1px solid rgba(212, 175, 55, 0.2)',
               display: 'flex',
               flexDirection: 'column',
-              gap: '6px',
+              gap: '4px',
             }}
           >
             <button
@@ -530,19 +531,19 @@ export default function AdminPage() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '10px',
+                gap: '8px',
                 width: '100%',
                 background: 'transparent',
                 color: '#94a3b8',
                 border: '1px solid transparent',
-                borderRadius: '8px',
-                padding: '9px 12px',
-                fontSize: '12px',
+                borderRadius: '6px',
+                padding: '7px 10px',
+                fontSize: '11.5px',
                 fontFamily: 'Cinzel, serif',
                 fontWeight: 600,
                 cursor: 'pointer',
                 textAlign: 'left',
-                transition: 'all 0.2s',
+                transition: 'all 0.15s',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.color = '#ffd700';
@@ -562,19 +563,19 @@ export default function AdminPage() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '10px',
+                gap: '8px',
                 width: '100%',
                 background: 'rgba(239, 68, 68, 0.08)',
                 color: '#f87171',
                 border: '1px solid rgba(239, 68, 68, 0.3)',
-                borderRadius: '8px',
-                padding: '9px 12px',
-                fontSize: '12px',
+                borderRadius: '6px',
+                padding: '7px 10px',
+                fontSize: '11.5px',
                 fontFamily: 'Cinzel, serif',
                 fontWeight: 700,
                 cursor: 'pointer',
                 textAlign: 'left',
-                transition: 'all 0.2s',
+                transition: 'all 0.15s',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.background = 'rgba(239, 68, 68, 0.2)';
