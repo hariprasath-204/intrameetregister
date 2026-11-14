@@ -151,76 +151,31 @@ export const Navbar: React.FC = () => {
             );
           })}
 
-          {/* Admin Sanctum Quick Link if logged in */}
+          {/* Admin Logout Button if logged in */}
           {isAdmin && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginLeft: '10px', borderLeft: '1.5px solid rgba(212,175,55,0.35)', paddingLeft: '18px' }}>
-              <Link
-                href="/admin"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  background: 'linear-gradient(135deg, rgba(20, 26, 44, 0.95) 0%, rgba(10, 14, 26, 0.98) 100%)',
-                  border: '1.5px solid #ffd700',
-                  borderRadius: '28px',
-                  padding: '5px 14px 5px 6px',
-                  textDecoration: 'none',
-                  boxShadow: '0 4px 18px rgba(0,0,0,0.5), 0 0 15px rgba(255, 215, 0, 0.25)',
-                  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
-                }}
-              >
-                <div
-                  style={{
-                    width: '34px',
-                    height: '34px',
-                    borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #ffd700 0%, #b8860b 100%)',
-                    border: '1.5px solid #fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '17px',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.6)',
-                  }}
-                  title="Headmaster Admin"
-                >
-                  🧙‍♂️
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 800, color: '#ffd700', fontFamily: 'Cinzel, serif', lineHeight: 1.2 }}>
-                      Admin
-                    </span>
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
-                  </div>
-                  <span style={{ fontSize: '10px', color: '#cbd5e1', letterSpacing: '0.5px' }}>
-                    Sanctum
-                  </span>
-                </div>
-              </Link>
-
-              {/* Logout Button */}
+            <div style={{ display: 'flex', alignItems: 'center', marginLeft: '10px' }}>
               <button
                 onClick={handleLogout}
                 style={{
-                  background: 'rgba(239, 68, 68, 0.12)',
-                  border: '1px solid rgba(239, 68, 68, 0.4)',
+                  background: 'rgba(239, 68, 68, 0.16)',
+                  border: '1px solid rgba(239, 68, 68, 0.5)',
                   color: '#fca5a5',
-                  padding: '7px 14px',
+                  padding: '8px 18px',
                   borderRadius: '8px',
-                  fontSize: '11.5px',
+                  fontSize: '12px',
                   fontFamily: 'Cinzel, serif',
-                  fontWeight: 700,
+                  fontWeight: 800,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
+                  letterSpacing: '1px',
                   transition: 'all 0.2s',
+                  boxShadow: '0 2px 10px rgba(239, 68, 68, 0.2)',
                 }}
               >
                 <span>🚪</span>
-                <span>Exit</span>
+                <span>Logout</span>
               </button>
             </div>
           )}
@@ -266,46 +221,6 @@ export const Navbar: React.FC = () => {
             overflowY: 'auto',
           }}
         >
-          {/* If user logged in, display profile header inside drawer */}
-          {isAdmin && (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                background: 'rgba(212, 175, 55, 0.12)',
-                border: '1px solid rgba(212, 175, 55, 0.4)',
-                borderRadius: '12px',
-                padding: '10px 14px',
-                marginBottom: '8px',
-              }}
-            >
-              <div
-                style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #ffd700, #b8860b)',
-                  border: '1.5px solid #ffd700',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '18px',
-                }}
-              >
-                🧙‍♂️
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: '13px', fontWeight: 800, color: '#ffd700', fontFamily: 'Cinzel, serif' }}>
-                  Headmaster Admin
-                </span>
-                <span style={{ fontSize: '11px', color: '#94a3b8' }}>
-                  Sanctum Controller
-                </span>
-              </div>
-            </div>
-          )}
-
           {!isAdmin && navLinks.map((link) => {
             const isActive = pathname === link.href || (link.href !== '/' && pathname?.startsWith(link.href));
             return (
@@ -348,7 +263,6 @@ export const Navbar: React.FC = () => {
                 fontSize: '13px',
                 fontFamily: 'Cinzel, serif',
                 fontWeight: 700,
-                marginTop: '10px',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
@@ -357,7 +271,7 @@ export const Navbar: React.FC = () => {
               }}
             >
               <span>🚪</span>
-              <span>Logout from Admin</span>
+              <span>Logout</span>
             </button>
           )}
         </div>
