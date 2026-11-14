@@ -1,21 +1,30 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Announcement } from '../types';
-import { getAnnouncements, subscribeToStore } from '../lib/store';
+import { getAnnouncements, checkAdminAuth, subscribeToStore } from '../lib/store';
 import { OwlIcon } from './Icons';
 
 export const OwlPostBanner: React.FC = () => {
+  const pathname = usePathname();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     const load = () => {
       setAnnouncements(getAnnouncements().filter(a => a.active));
+      setIsAdmin(checkAdminAuth() || (typeof window !== 'undefined' && localStorage.getItem('hogwarts_admin_auth') === 'granted'));
     };
     load();
     const unsub = subscribeToStore(load);
     return () => unsub();
-  }, []);
+  }, [pathname]);
+
+  // Hide Owl Post Banner when Admin is logged in or on /admin
+  if (isAdmin || pathname?.startsWith('/admin')) {
+    return null;
+  }
 
   if (!announcements.length) return null;
 

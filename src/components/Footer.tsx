@@ -1,9 +1,28 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { checkAdminAuth, subscribeToStore } from '../lib/store';
 
 export const Footer: React.FC = () => {
+  const pathname = usePathname();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const load = () => {
+      setIsAdmin(checkAdminAuth() || (typeof window !== 'undefined' && localStorage.getItem('hogwarts_admin_auth') === 'granted'));
+    };
+    load();
+    const unsub = subscribeToStore(load);
+    return () => unsub();
+  }, [pathname]);
+
+  // Hide the public landing footer when Admin is logged in or on /admin
+  if (isAdmin || pathname?.startsWith('/admin')) {
+    return null;
+  }
+
   return (
     <footer
       style={{
