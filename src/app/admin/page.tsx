@@ -814,22 +814,6 @@ export default function AdminPage() {
                 </div>
               </button>
 
-              <button
-                onClick={() => setActiveTab('rounds')}
-                style={{
-                  background: 'rgba(59, 130, 246, 0.1)',
-                  border: '1px solid #3b82f6',
-                  borderRadius: '10px',
-                  padding: '16px',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                }}
-              >
-                <div style={{ fontSize: '12px', color: '#9ca3af' }}>TRIAL ROUNDS STATUS</div>
-                <div style={{ fontSize: '16px', fontWeight: 800, color: '#60a5fa', marginTop: '4px' }}>
-                  Manage Live Rounds
-                </div>
-              </button>
             </div>
           </div>
         </div>
