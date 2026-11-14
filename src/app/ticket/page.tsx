@@ -9,11 +9,12 @@ import {
   ShieldIcon,
   CheckCircleIcon,
   XCircleIcon,
-  ClockIcon
+  ClockIcon,
+  CopyIcon
 } from '../../components/Icons';
-import { HogwartsCrest, HouseCrestBadge } from '../../components/HPCrests';
 import { getRegistrationById, getRegistrations, subscribeToStore } from '../../lib/store';
 import { Registration } from '../../types';
+import { downloadPassPdf } from '../../lib/pdf-download';
 import { db } from '../../lib/firebase';
 import { doc, getDoc, collection, getDocs, query, where } from 'firebase/firestore';
 
@@ -25,6 +26,25 @@ function TicketContent() {
   const [ticket, setTicket] = useState<Registration | null>(null);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [copiedPassId, setCopiedPassId] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  const handleCopyPassId = (text: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(text);
+      setCopiedPassId(true);
+      setTimeout(() => setCopiedPassId(false), 2000);
+    }
+  };
+
+  const handleDownloadPdf = async (regId: string) => {
+    setDownloadingPdf(true);
+    try {
+      await downloadPassPdf('ticket-pass-card', `Codathon-Pass-${regId}`);
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
 
   const fetchTicket = async (queryTerm: string) => {
     const term = queryTerm.trim();
@@ -119,9 +139,9 @@ function TicketContent() {
       {/* Ticket Result */}
       {ticket && (
         <div>
-          <div className="parchment-scroll" style={{ padding: '36px 32px', marginBottom: '24px' }}>
+          <div id="ticket-pass-card" className="parchment-scroll" style={{ padding: '36px 32px', marginBottom: '24px' }}>
             {/* Header */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #8c6d3b', paddingBottom: '20px', marginBottom: '24px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #8c6d3b', paddingBottom: '20px', marginBottom: '24px', gap: '14px' }}>
               <div>
                 <div className="font-cinzel" style={{ fontSize: '11px', fontWeight: 700, color: '#8c6d3b', letterSpacing: '2px' }}>
                   DEPT. OF COMPUTER APPLICATIONS • ANJAC
@@ -134,12 +154,34 @@ function TicketContent() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '10px' }}>
-                <HogwartsCrest size={48} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '6px' }}>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 600 }}>REGISTRATION ID</div>
-                  <div className="font-cinzel" style={{ fontSize: '18px', fontWeight: 900, color: '#8b0000' }}>
-                    {ticket.id}
+                  <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700, letterSpacing: '1px' }}>REGISTRATION ID</div>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
+                    <span className="font-cinzel" style={{ fontSize: '19px', fontWeight: 900, color: '#8b0000', letterSpacing: '1px' }}>
+                      {ticket.id}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyPassId(ticket.id)}
+                      title="Copy Registration ID"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        background: copiedPassId ? '#dcfce7' : 'rgba(140, 109, 59, 0.15)',
+                        border: `1px solid ${copiedPassId ? '#16a34a' : '#8c6d3b'}`,
+                        color: copiedPassId ? '#166534' : '#2b1f14',
+                        padding: '4px 8px',
+                        borderRadius: '6px',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <CopyIcon size={13} />
+                      <span>{copiedPassId ? 'Copied!' : 'Copy'}</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -256,13 +298,21 @@ function TicketContent() {
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '16px' }}>
+            <button
+              onClick={() => handleDownloadPdf(ticket.id)}
+              disabled={downloadingPdf}
+              className="btn-hogwarts-primary"
+              style={{ fontSize: '14px', padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', opacity: downloadingPdf ? 0.7 : 1 }}
+            >
+              <DownloadIcon size={16} /> {downloadingPdf ? 'Saving PDF...' : 'Download PDF Pass'}
+            </button>
             <button
               onClick={() => window.print()}
-              className="btn-hogwarts-primary"
-              style={{ fontSize: '14px', padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              className="btn-hogwarts-secondary"
+              style={{ fontSize: '14px', padding: '12px 20px', cursor: 'pointer' }}
             >
-              <DownloadIcon size={16} /> Download / Print PDF Pass
+              Print
             </button>
             <Link href="/rounds" className="btn-hogwarts-secondary" style={{ fontSize: '14px', padding: '12px 24px' }}>
               View Event Rounds

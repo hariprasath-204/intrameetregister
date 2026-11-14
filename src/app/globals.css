@@ -519,6 +519,16 @@ html, body {
   }
 }
 
+/* Base style for parchment pass on screen */
+.parchment-scroll, .ticket-container {
+  background: #fdfaf2 !important;
+  color: #1a1612 !important;
+  border: 3px double #8c6d3b !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7) !important;
+  border-radius: 12px !important;
+}
+
+
 /* ========================================================
    UNIVERSAL MOBILE RESPONSIVE ENHANCEMENTS
    ======================================================== */

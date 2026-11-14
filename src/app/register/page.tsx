@@ -9,10 +9,11 @@ import {
   DownloadIcon,
   ArrowRightIcon,
   UsersIcon,
+  CopyIcon,
 } from '../../components/Icons';
 import { getEventConfig, createRegistration, getRegistrations, subscribeToStore } from '../../lib/store';
 import { EventConfig, House, TeamMember, Registration } from '../../types';
-import { HouseCrestBadge, HogwartsCrest } from '../../components/HPCrests';
+import { downloadPassPdf } from '../../lib/pdf-download';
 
 // ─── Cloudinary upload helper ──────────────────────────────────────────────────
 async function uploadToCloudinary(file: File): Promise<string> {
@@ -167,6 +168,25 @@ function RegisterForm() {
   const [uploadingImg, setUploadingImg] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
+  const [copiedPassId, setCopiedPassId] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  const handleCopyPassId = (text: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(text);
+      setCopiedPassId(true);
+      setTimeout(() => setCopiedPassId(false), 2000);
+    }
+  };
+
+  const handleDownloadPdf = async (regId: string) => {
+    setDownloadingPdf(true);
+    try {
+      await downloadPassPdf('registration-pass-card', `Codathon-Pass-${regId}`);
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
 
   // Status & Existing Registration Check
   const [submitting, setSubmitting] = useState(false);
@@ -434,7 +454,8 @@ function RegisterForm() {
           </div>
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => handleDownloadPdf(registeredTeam.id)}
+            disabled={downloadingPdf}
             className="btn-ww-primary"
             style={{
               padding: '10px 22px',
@@ -445,14 +466,15 @@ function RegisterForm() {
               gap: '8px',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
+              opacity: downloadingPdf ? 0.7 : 1,
             }}
           >
             <DownloadIcon size={16} />
-            <span>Download PDF Pass</span>
+            <span>{downloadingPdf ? 'Generating PDF...' : 'Download PDF Pass'}</span>
           </button>
         </div>
 
-        <div className="parchment-scroll ticket-container" style={{ padding: '36px 32px', marginBottom: '30px' }}>
+        <div id="registration-pass-card" className="parchment-scroll ticket-container" style={{ padding: '36px 32px', marginBottom: '30px' }}>
           <div className="ticket-header-row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #8c6d3b', paddingBottom: '20px', marginBottom: '24px', gap: '14px' }}>
             <div>
               <div className="font-cinzel" style={{ fontSize: '12px', fontWeight: 700, color: '#8c6d3b', letterSpacing: '2px' }}>
@@ -463,11 +485,35 @@ function RegisterForm() {
               </h2>
               <div style={{ fontSize: '13px', color: '#5c4826' }}>Ayya Nadar Janaki Ammal College • Codathon 2K26</div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginTop: '6px' }}>
-              <HogwartsCrest size={48} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '6px' }}>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 600 }}>REGISTRATION ID</div>
-                <div className="font-cinzel" style={{ fontSize: '18px', fontWeight: 900, color: '#8b0000' }}>{registeredTeam.id}</div>
+                <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700, letterSpacing: '1px' }}>REGISTRATION ID</div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
+                  <span className="font-cinzel" style={{ fontSize: '19px', fontWeight: 900, color: '#8b0000', letterSpacing: '1px' }}>
+                    {registeredTeam.id}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyPassId(registeredTeam.id)}
+                    title="Copy Registration ID"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      background: copiedPassId ? '#dcfce7' : 'rgba(140, 109, 59, 0.15)',
+                      border: `1px solid ${copiedPassId ? '#16a34a' : '#8c6d3b'}`,
+                      color: copiedPassId ? '#166534' : '#2b1f14',
+                      padding: '4px 8px',
+                      borderRadius: '6px',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <CopyIcon size={13} />
+                    <span>{copiedPassId ? 'Copied!' : 'Copy'}</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -537,8 +583,20 @@ function RegisterForm() {
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '16px' }}>
-          <button onClick={() => window.print()} className="btn-hogwarts-primary" style={{ fontSize: '14px', padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <DownloadIcon size={16} /> Download / Print PDF Pass
+          <button
+            onClick={() => handleDownloadPdf(registeredTeam.id)}
+            disabled={downloadingPdf}
+            className="btn-hogwarts-primary"
+            style={{ fontSize: '14px', padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', opacity: downloadingPdf ? 0.7 : 1 }}
+          >
+            <DownloadIcon size={16} /> {downloadingPdf ? 'Saving PDF...' : 'Download PDF Pass'}
+          </button>
+          <button
+            onClick={() => window.print()}
+            className="btn-hogwarts-secondary"
+            style={{ fontSize: '14px', padding: '12px 20px', cursor: 'pointer' }}
+          >
+            Print
           </button>
           <Link href={`/ticket?id=${registeredTeam.id}`} className="btn-hogwarts-secondary" style={{ fontSize: '14px', padding: '12px 24px' }}>
             Check Registration Status
