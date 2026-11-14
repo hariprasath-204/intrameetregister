@@ -2130,17 +2130,17 @@ export default function AdminPage() {
                   Team Leader Details
                 </span>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', fontSize: '13px' }}>
-                <div>
-                  <span style={{ color: '#94a3b8', fontSize: '11px', display: 'block' }}>Name:</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'baseline' }}>
+                  <span style={{ color: '#94a3b8', fontSize: '11px', minWidth: '44px' }}>Name:</span>
                   <strong style={{ color: '#fff' }}>{selectedTeamModal.leaderName}</strong>
                 </div>
-                <div>
-                  <span style={{ color: '#94a3b8', fontSize: '11px', display: 'block' }}>Email:</span>
-                  <strong style={{ color: '#60a5fa' }}>{selectedTeamModal.leaderEmail}</strong>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'baseline' }}>
+                  <span style={{ color: '#94a3b8', fontSize: '11px', minWidth: '44px' }}>Email:</span>
+                  <strong style={{ color: '#60a5fa', wordBreak: 'break-all' }}>{selectedTeamModal.leaderEmail}</strong>
                 </div>
-                <div>
-                  <span style={{ color: '#94a3b8', fontSize: '11px', display: 'block' }}>Phone / WhatsApp:</span>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'baseline' }}>
+                  <span style={{ color: '#94a3b8', fontSize: '11px', minWidth: '44px' }}>Phone:</span>
                   <strong style={{ color: '#4ade80' }}>{selectedTeamModal.leaderPhone}</strong>
                 </div>
               </div>
