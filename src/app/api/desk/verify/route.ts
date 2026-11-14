@@ -25,7 +25,13 @@ export async function POST(req: Request) {
       }
     }
 
-    // 2. Fetch team
+    // Security rule: Only Admin is permitted to perform NOT_ARRIVED (undo)
+    if (action === 'NOT_ARRIVED' && cleanOfficerId !== 'ADMIN') {
+      return NextResponse.json(
+        { error: 'SECURITY RESTRICTION: Desk volunteers cannot mark a team as NOT ARRIVED. Please request the Headmaster / Admin to undo this arrival.' },
+        { status: 403 }
+      );
+    }
     const team: any = await restGetDoc('registrations', teamId.trim());
     if (!team) {
       return NextResponse.json({ error: `Team ${teamId} not found` }, { status: 404 });

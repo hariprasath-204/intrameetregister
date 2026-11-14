@@ -495,7 +495,8 @@ export const createRegistration = (data: Omit<Registration, 'id' | 'registeredAt
 export const updateRegistrationStatus = (
   id: string,
   status: 'pending' | 'verified' | 'rejected' | 'blocked',
-  notes?: string
+  notes?: string,
+  lotNumber?: string
 ): void => {
   const list = getRegistrations().map(r => {
     if (r.id === id) {
@@ -504,7 +505,8 @@ export const updateRegistrationStatus = (
         ...r,
         paymentStatus: status,
         isBlocked: isBlocked ? true : (status === 'verified' ? false : r.isBlocked),
-        notes: notes !== undefined ? notes : r.notes
+        notes: notes !== undefined ? notes : r.notes,
+        ...(lotNumber ? { lotNumber } : {}),
       };
     }
     return r;
@@ -515,7 +517,9 @@ export const updateRegistrationStatus = (
     notifyListeners();
   }
   // Real Firebase Firestore update!
-  saveToFirestore('registrations', id, { paymentStatus: status, isBlocked: status === 'blocked', notes });
+  const firestoreData: any = { paymentStatus: status, isBlocked: status === 'blocked', notes };
+  if (lotNumber) firestoreData.lotNumber = lotNumber;
+  saveToFirestore('registrations', id, firestoreData);
 };
 
 // ==========================================

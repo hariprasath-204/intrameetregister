@@ -161,6 +161,22 @@ function TicketContent() {
                     <span className="font-cinzel" style={{ fontSize: '19px', fontWeight: 900, color: '#8b0000', letterSpacing: '1px' }}>
                       {ticket.id}
                     </span>
+                    {ticket.lotNumber && (
+                      <span
+                        style={{
+                          background: 'rgba(139, 0, 0, 0.1)',
+                          border: '1.5px solid #8b0000',
+                          color: '#8b0000',
+                          padding: '2px 8px',
+                          borderRadius: '6px',
+                          fontFamily: 'monospace',
+                          fontWeight: 900,
+                          fontSize: '15px',
+                        }}
+                      >
+                        LOT #{ticket.lotNumber}
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleCopyPassId(ticket.id)}

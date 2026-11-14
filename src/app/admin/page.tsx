@@ -262,12 +262,37 @@ export default function AdminPage() {
     triggerToast(`Round ${id} settings updated!`);
   };
 
-  // Payment Status Change & Automated Dispatch
+  // Payment Status Change & Automated Dispatch (Requires 3-digit Lot Number for Approval)
   const handleSetRegStatus = async (id: string, status: 'verified' | 'rejected' | 'pending' | 'blocked', notes?: string) => {
     const targetReg = registrations.find(r => r.id === id);
+    if (!targetReg) return;
 
-    if (status === 'verified' && targetReg) {
-      updateRegistrationStatus(id, status, notes);
+    if (status === 'verified') {
+      const inputLot = prompt(
+        `Assign a 3-digit Lot Number for "${targetReg.teamName}" (e.g. 001 to 999):`,
+        targetReg.lotNumber || ''
+      );
+
+      if (inputLot === null) {
+        // User clicked cancel
+        return;
+      }
+
+      const cleanLot = inputLot.trim();
+      if (!cleanLot || !/^\d{3}$/.test(cleanLot)) {
+        alert('⚠️ Invalid Lot Number! You must enter exactly a 3-digit number (e.g. 001, 042, 105). Approval cancelled.');
+        return;
+      }
+
+      // Check for duplicate lot number
+      const duplicate = registrations.find(r => r.id !== id && r.lotNumber === cleanLot);
+      if (duplicate) {
+        const proceedAnyway = confirm(`⚠️ Warning: Lot #${cleanLot} is already assigned to "${duplicate.teamName}". Do you want to proceed anyway?`);
+        if (!proceedAnyway) return;
+      }
+
+      updateRegistrationStatus(id, status, notes, cleanLot);
+      setRegistrations(prev => prev.map(r => r.id === id ? { ...r, paymentStatus: status, lotNumber: cleanLot } : r));
 
       // Collect all team member emails
       const recipientEmails = [
@@ -289,9 +314,10 @@ export default function AdminPage() {
         }).catch(() => {});
       } catch {}
 
-      triggerToast(`✅ Registration Approved! Confirmation email sent to team members.`);
+      triggerToast(`✅ Team Approved with Lot #${cleanLot}! Confirmation email dispatched.`);
     } else {
       updateRegistrationStatus(id, status, notes);
+      setRegistrations(prev => prev.map(r => r.id === id ? { ...r, paymentStatus: status } : r));
       triggerToast(`Registration ${id} marked as ${status.toUpperCase()}!`);
     }
   };
@@ -947,7 +973,8 @@ export default function AdminPage() {
               <thead>
                 <tr style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.3)', color: '#ffd700', fontFamily: 'Cinzel, serif' }}>
                   <th style={{ padding: '10px 8px' }}>TEAM / ID</th>
-                  <th style={{ padding: '10px 8px' }}>LEADER & CREDENTIALS</th>
+                  <th style={{ padding: '10px 8px' }}>LOT #</th>
+                  <th style={{ padding: '10px 8px' }}>LEADER &amp; EMAIL</th>
                   <th style={{ padding: '10px 8px' }}>COLLEGE / SIZE</th>
                   <th style={{ padding: '10px 8px' }}>PAYMENT / UTR</th>
                   <th style={{ padding: '10px 8px' }}>STATUS</th>
@@ -964,9 +991,50 @@ export default function AdminPage() {
                     </td>
 
                     <td style={{ padding: '12px 8px' }}>
+                      {reg.lotNumber ? (
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                          <span
+                            style={{
+                              background: 'rgba(212, 175, 55, 0.15)',
+                              border: '1.5px solid #ffd700',
+                              color: '#ffd700',
+                              padding: '2px 8px',
+                              borderRadius: '6px',
+                              fontFamily: 'monospace',
+                              fontWeight: 800,
+                              fontSize: '13px',
+                            }}
+                          >
+                            #{reg.lotNumber}
+                          </span>
+                          <button
+                            type="button"
+                            title="Edit Lot Number"
+                            onClick={() => {
+                              const newLot = prompt(`Change 3-digit Lot Number for "${reg.teamName}":`, reg.lotNumber);
+                              if (newLot && /^\d{3}$/.test(newLot.trim())) {
+                                updateRegistrationStatus(reg.id, reg.paymentStatus, reg.notes, newLot.trim());
+                                setRegistrations(prev => prev.map(r => r.id === reg.id ? { ...r, lotNumber: newLot.trim() } : r));
+                                triggerToast(`Lot number updated to #${newLot.trim()}`);
+                              } else if (newLot !== null) {
+                                alert('Please enter exactly a 3-digit number (e.g. 042).');
+                              }
+                            }}
+                            style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '11px' }}
+                          >
+                            ✎
+                          </button>
+                        </div>
+                      ) : (
+                        <span style={{ color: '#64748b', fontSize: '11px', fontStyle: 'italic' }}>
+                          Not Assigned
+                        </span>
+                      )}
+                    </td>
+
+                    <td style={{ padding: '12px 8px' }}>
                       <div style={{ color: '#e5e7eb', fontWeight: 600 }}>{reg.leaderName}</div>
                       <div style={{ color: '#9ca3af', fontSize: '11px' }}>{reg.leaderEmail}</div>
-
                     </td>
 
                     <td style={{ padding: '12px 8px' }}>
@@ -2605,6 +2673,11 @@ export default function AdminPage() {
                 </h3>
                 <div style={{ fontFamily: 'monospace', color: '#60a5fa', fontSize: '12px' }}>
                   ID: {selectedTeamModal.id}
+                  {selectedTeamModal.lotNumber && (
+                    <span style={{ marginLeft: '10px', color: '#ffd700', fontWeight: 'bold' }}>
+                      • LOT #{selectedTeamModal.lotNumber}
+                    </span>
+                  )}
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>

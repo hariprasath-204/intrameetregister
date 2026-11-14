@@ -448,6 +448,23 @@ export default function DeskVerificationPage() {
 
                 <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '26px', fontWeight: 900, margin: '10px 0 4px' }}>
                   {selectedTeam.teamName}
+                  {selectedTeam.lotNumber && (
+                    <span
+                      style={{
+                        marginLeft: '12px',
+                        background: 'rgba(212, 175, 55, 0.2)',
+                        border: '1.5px solid #ffd700',
+                        color: '#ffd700',
+                        padding: '2px 10px',
+                        borderRadius: '6px',
+                        fontFamily: 'monospace',
+                        fontSize: '18px',
+                        fontWeight: 800,
+                      }}
+                    >
+                      LOT #{selectedTeam.lotNumber}
+                    </span>
+                  )}
                 </h2>
                 <div style={{ fontSize: '13px', color: '#94a3b8' }}>
                   Pass ID: <span style={{ fontFamily: 'monospace', color: '#ffd700', fontWeight: 700 }}>{selectedTeam.id}</span> •{' '}
@@ -455,7 +472,7 @@ export default function DeskVerificationPage() {
                 </div>
               </div>
 
-              {/* ACTION BUTTONS: ARRIVED vs NOT ARRIVED */}
+              {/* ACTION BUTTONS: ARRIVED ONLY (NO UNDO FOR VOLUNTEERS) */}
               <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                 {!(selectedTeam as any).isCheckedIn ? (
                   <button
@@ -476,22 +493,25 @@ export default function DeskVerificationPage() {
                     {actionLoading ? 'PROCESSING...' : '✓ MARK ARRIVED'}
                   </button>
                 ) : (
-                  <button
-                    onClick={() => handleToggleArrival('NOT_ARRIVED')}
-                    disabled={actionLoading}
+                  <div
                     style={{
-                      background: 'rgba(239, 68, 68, 0.2)',
-                      border: '1.5px solid #ef4444',
-                      color: '#f87171',
+                      background: 'rgba(34, 197, 94, 0.15)',
+                      border: '1.5px solid #22c55e',
+                      color: '#4ade80',
                       borderRadius: '8px',
-                      padding: '12px 24px',
+                      padding: '10px 18px',
                       fontSize: '13px',
                       fontWeight: 800,
-                      cursor: actionLoading ? 'not-allowed' : 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
                     }}
                   >
-                    {actionLoading ? 'PROCESSING...' : '↩ MARK NOT ARRIVED (UNDO)'}
-                  </button>
+                    <span>✓ ARRIVED &amp; VERIFIED</span>
+                    <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 500, marginTop: '2px' }}>
+                      (Only Admin can undo arrival)
+                    </span>
+                  </div>
                 )}
               </div>
             </div>
@@ -581,6 +601,7 @@ export default function DeskVerificationPage() {
               <thead>
                 <tr style={{ borderBottom: '1.5px solid rgba(212, 175, 55, 0.3)', color: '#ffd700', fontFamily: 'Cinzel, serif', fontSize: '11px', textTransform: 'uppercase' }}>
                   <th style={{ padding: '10px 8px' }}>PASS ID / TEAM</th>
+                  <th style={{ padding: '10px 8px' }}>LOT #</th>
                   <th style={{ padding: '10px 8px' }}>LEADER &amp; EMAIL</th>
                   <th style={{ padding: '10px 8px' }}>COLLEGE</th>
                   <th style={{ padding: '10px 8px' }}>PAYMENT STATUS</th>
@@ -604,6 +625,27 @@ export default function DeskVerificationPage() {
                       <td style={{ padding: '12px 8px' }}>
                         <div style={{ fontWeight: 700, color: '#f8fafc' }}>{t.teamName}</div>
                         <div style={{ fontFamily: 'monospace', color: '#ffd700', fontSize: '11px' }}>{t.id}</div>
+                      </td>
+
+                      <td style={{ padding: '12px 8px' }}>
+                        {t.lotNumber ? (
+                          <span
+                            style={{
+                              background: 'rgba(212, 175, 55, 0.15)',
+                              border: '1px solid #ffd700',
+                              color: '#ffd700',
+                              padding: '2px 8px',
+                              borderRadius: '4px',
+                              fontFamily: 'monospace',
+                              fontWeight: 800,
+                              fontSize: '12px',
+                            }}
+                          >
+                            #{t.lotNumber}
+                          </span>
+                        ) : (
+                          <span style={{ color: '#64748b', fontSize: '11px' }}>—</span>
+                        )}
                       </td>
 
                       <td style={{ padding: '12px 8px' }}>
