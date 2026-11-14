@@ -761,47 +761,6 @@ export default function AdminPage() {
           ======================================================== */}
       {activeTab === 'overview' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          {/* Welcome Banner matching user style */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '16px',
-              background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(14, 18, 34, 0.9) 100%)',
-              border: '1px solid rgba(212, 175, 55, 0.3)',
-              borderRadius: '14px',
-              padding: '22px 24px',
-              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
-            }}
-          >
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ fontSize: '24px' }}>⚡</span>
-                <h1
-                  className="font-cinzel gold-gradient-text"
-                  style={{ fontSize: '26px', fontWeight: 900, margin: 0, letterSpacing: '0.5px' }}
-                >
-                  Welcome back, Mageshwaran B
-                </h1>
-              </div>
-              <p style={{ margin: '6px 0 0', color: '#94a3b8', fontSize: '13px' }}>
-                Here is what is happening across the Codathon 2K26 Great Hall &amp; 3 Trials today.
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <button
-                onClick={handleExportCSV}
-                className="btn-hogwarts-secondary"
-                style={{ fontSize: '12px', padding: '10px 18px', display: 'flex', alignItems: 'center', gap: '8px' }}
-              >
-                <DownloadIcon size={15} /> Export CSV Roster
-              </button>
-            </div>
-          </div>
-
           {/* Metrics Row (Now inside Dashboard) */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' }}>
             <div className="magic-card" style={{ padding: '16px 18px' }}>
