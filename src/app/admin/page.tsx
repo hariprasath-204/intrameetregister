@@ -317,7 +317,7 @@ export default function AdminPage() {
   ];
 
   return (
-    <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '16px 20px' }}>
+    <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '20px' }}>
       {/* Toast Notification */}
       {toast && (
         <div
@@ -359,8 +359,8 @@ export default function AdminPage() {
             padding: '16px 12px',
             boxShadow: '0 12px 36px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
             position: 'sticky',
-            top: '84px',
-            maxHeight: 'calc(100vh - 100px)',
+            top: '20px',
+            maxHeight: 'calc(100vh - 40px)',
             overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
