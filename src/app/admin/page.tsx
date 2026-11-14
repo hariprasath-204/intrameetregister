@@ -317,7 +317,7 @@ export default function AdminPage() {
   ];
 
   return (
-    <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '20px' }}>
+    <div style={{ width: '100%', minHeight: '100vh', background: '#05070f', display: 'flex', position: 'relative' }}>
       {/* Toast Notification */}
       {toast && (
         <div
@@ -344,27 +344,37 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Main Admin Two-Column Layout: Left Vertical Sidebar + Right Content */}
-      <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start', position: 'relative' }}>
-        
-        {/* Left Vertical Navigation Menu Sidebar (Professional Dashboard Pattern in Harry Potter Theme) */}
-        <aside
+      {/* Main Admin Two-Column Full Layout: Left Vertical Fixed Sidebar + Right Full Content Box */}
+      {/* Left Static Menu Box - Compact card with no empty space */}
+      <aside
+        style={{
+          width: '260px',
+          minWidth: '260px',
+          flexShrink: 0,
+          background: 'linear-gradient(180deg, #0e1220 0%, #070913 100%)',
+          borderRight: '1px solid rgba(212, 175, 55, 0.3)',
+          padding: '20px 14px',
+          boxShadow: '4px 0 24px rgba(0, 0, 0, 0.6)',
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          zIndex: 40,
+          boxSizing: 'border-box',
+        }}
+      >
+        {/* Compact Card Inside Sidebar wrapping all menu items with zero unused space */}
+        <div
           style={{
-            width: '260px',
-            minWidth: '240px',
-            flexShrink: 0,
-            background: 'linear-gradient(180deg, #0e1220 0%, #070913 100%)',
+            background: 'rgba(10, 13, 25, 0.85)',
             border: '1.5px solid rgba(212, 175, 55, 0.35)',
             borderRadius: '16px',
-            padding: '16px 12px',
-            boxShadow: '0 12px 36px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
-            position: 'sticky',
-            top: '20px',
-            maxHeight: 'calc(100vh - 40px)',
-            overflowY: 'auto',
+            padding: '14px 12px',
             display: 'flex',
             flexDirection: 'column',
-            zIndex: 40,
+            gap: '8px',
+            boxShadow: '0 8px 30px rgba(0, 0, 0, 0.7)',
           }}
         >
           {/* User Profile Header */}
@@ -373,15 +383,14 @@ export default function AdminPage() {
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
-              padding: '6px 8px 14px 8px',
-              marginBottom: '10px',
+              padding: '4px 6px 12px 6px',
               borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
             }}
           >
             <div
               style={{
-                width: '38px',
-                height: '38px',
+                width: '36px',
+                height: '36px',
                 borderRadius: '50%',
                 background: 'linear-gradient(135deg, #d4af37, #996515)',
                 display: 'flex',
@@ -429,21 +438,21 @@ export default function AdminPage() {
           </div>
 
           {/* Group 1: CORE / OPERATIONS */}
-          <div style={{ marginBottom: '14px' }}>
+          <div>
             <div
               style={{
-                fontSize: '10px',
+                fontSize: '9.5px',
                 color: '#8c6d3b',
                 fontWeight: 800,
                 letterSpacing: '1.5px',
-                padding: '4px 10px',
+                padding: '3px 8px',
                 fontFamily: 'Cinzel, serif',
                 textTransform: 'uppercase',
               }}
             >
               Overview &amp; Control
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '4px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '3px' }}>
               {[
                 { id: 'overview', icon: '📊', label: 'Dashboard' },
                 { id: 'registrations', icon: '🎟️', label: 'Registrations & Desk', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
@@ -458,7 +467,7 @@ export default function AdminPage() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      gap: '10px',
+                      gap: '8px',
                       width: '100%',
                       background: isActive
                         ? 'linear-gradient(135deg, #d4af37 0%, #b8860b 100%)'
@@ -468,8 +477,8 @@ export default function AdminPage() {
                         ? '1px solid #ffd700'
                         : '1px solid transparent',
                       borderRadius: '8px',
-                      padding: '9px 12px',
-                      fontSize: '12.5px',
+                      padding: '8px 10px',
+                      fontSize: '12px',
                       fontFamily: 'Cinzel, serif',
                       fontWeight: isActive ? 800 : 600,
                       cursor: 'pointer',
@@ -494,8 +503,8 @@ export default function AdminPage() {
                       }
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-                      <span style={{ fontSize: '15px' }}>{t.icon}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontSize: '14px' }}>{t.icon}</span>
                       <span>{t.label}</span>
                     </div>
                     {t.badge && (
@@ -503,10 +512,10 @@ export default function AdminPage() {
                         style={{
                           background: isActive ? '#581c87' : t.badgeColor || '#ffd700',
                           color: isActive ? '#fef3c7' : '#000',
-                          fontSize: '9.5px',
+                          fontSize: '9px',
                           fontWeight: 800,
                           borderRadius: '9999px',
-                          padding: '1px 6px',
+                          padding: '1px 5px',
                           letterSpacing: '0.3px',
                           whiteSpace: 'nowrap',
                         }}
@@ -521,21 +530,21 @@ export default function AdminPage() {
           </div>
 
           {/* Group 2: EVENT CONTENT & SETUP */}
-          <div style={{ marginBottom: '14px' }}>
+          <div>
             <div
               style={{
-                fontSize: '10px',
+                fontSize: '9.5px',
                 color: '#8c6d3b',
                 fontWeight: 800,
                 letterSpacing: '1.5px',
-                padding: '4px 10px',
+                padding: '3px 8px',
                 fontFamily: 'Cinzel, serif',
                 textTransform: 'uppercase',
               }}
             >
               Event Setup
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '4px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '3px' }}>
               {[
                 { id: 'event', icon: '📅', label: 'Venue & FAQ' },
                 { id: 'schedule', icon: '⏳', label: 'Timeline' },
@@ -550,7 +559,7 @@ export default function AdminPage() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      gap: '10px',
+                      gap: '8px',
                       width: '100%',
                       background: isActive
                         ? 'linear-gradient(135deg, #d4af37 0%, #b8860b 100%)'
@@ -560,8 +569,8 @@ export default function AdminPage() {
                         ? '1px solid #ffd700'
                         : '1px solid transparent',
                       borderRadius: '8px',
-                      padding: '9px 12px',
-                      fontSize: '12.5px',
+                      padding: '8px 10px',
+                      fontSize: '12px',
                       fontFamily: 'Cinzel, serif',
                       fontWeight: isActive ? 800 : 600,
                       cursor: 'pointer',
@@ -586,8 +595,8 @@ export default function AdminPage() {
                       }
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-                      <span style={{ fontSize: '15px' }}>{t.icon}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontSize: '14px' }}>{t.icon}</span>
                       <span>{t.label}</span>
                     </div>
                   </button>
@@ -597,21 +606,21 @@ export default function AdminPage() {
           </div>
 
           {/* Group 3: COMMUNICATIONS */}
-          <div style={{ marginBottom: '14px' }}>
+          <div>
             <div
               style={{
-                fontSize: '10px',
+                fontSize: '9.5px',
                 color: '#8c6d3b',
                 fontWeight: 800,
                 letterSpacing: '1.5px',
-                padding: '4px 10px',
+                padding: '3px 8px',
                 fontFamily: 'Cinzel, serif',
                 textTransform: 'uppercase',
               }}
             >
               Communications
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '4px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '3px' }}>
               {[
                 { id: 'announcements', icon: '🦉', label: 'Owl Posts' },
                 { id: 'contacts', icon: '📞', label: 'Contacts' },
@@ -625,7 +634,7 @@ export default function AdminPage() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      gap: '10px',
+                      gap: '8px',
                       width: '100%',
                       background: isActive
                         ? 'linear-gradient(135deg, #d4af37 0%, #b8860b 100%)'
@@ -635,8 +644,8 @@ export default function AdminPage() {
                         ? '1px solid #ffd700'
                         : '1px solid transparent',
                       borderRadius: '8px',
-                      padding: '9px 12px',
-                      fontSize: '12.5px',
+                      padding: '8px 10px',
+                      fontSize: '12px',
                       fontFamily: 'Cinzel, serif',
                       fontWeight: isActive ? 800 : 600,
                       cursor: 'pointer',
@@ -661,8 +670,8 @@ export default function AdminPage() {
                       }
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-                      <span style={{ fontSize: '15px' }}>{t.icon}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontSize: '14px' }}>{t.icon}</span>
                       <span>{t.label}</span>
                     </div>
                   </button>
@@ -674,8 +683,7 @@ export default function AdminPage() {
           {/* Bottom Actions: Profile & Logout */}
           <div
             style={{
-              marginTop: 'auto',
-              paddingTop: '12px',
+              paddingTop: '8px',
               borderTop: '1px solid rgba(212, 175, 55, 0.2)',
               display: 'flex',
               flexDirection: 'column',
@@ -693,8 +701,8 @@ export default function AdminPage() {
                 color: '#94a3b8',
                 border: '1px solid transparent',
                 borderRadius: '6px',
-                padding: '7px 10px',
-                fontSize: '11.5px',
+                padding: '6px 8px',
+                fontSize: '11px',
                 fontFamily: 'Cinzel, serif',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -725,8 +733,8 @@ export default function AdminPage() {
                 color: '#f87171',
                 border: '1px solid rgba(239, 68, 68, 0.3)',
                 borderRadius: '6px',
-                padding: '7px 10px',
-                fontSize: '11.5px',
+                padding: '6px 8px',
+                fontSize: '11px',
                 fontFamily: 'Cinzel, serif',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -746,11 +754,20 @@ export default function AdminPage() {
               <span>Lock Sanctum (Logout)</span>
             </button>
           </div>
-        </aside>
+        </div>
+      </aside>
 
-        {/* Right Content Area */}
-        <main style={{ flex: 1, minWidth: 0 }}>
-
+      {/* Right Content Area: dedicated full-bleed viewport container for all tab pages */}
+      <main
+        style={{
+          flex: 1,
+          minWidth: 0,
+          padding: '24px 32px',
+          boxSizing: 'border-box',
+          overflowY: 'auto',
+          minHeight: '100vh',
+        }}
+      >
       {/* ========================================================
           TAB: OVERVIEW / DASHBOARD
           ======================================================== */}
@@ -2290,8 +2307,7 @@ export default function AdminPage() {
           </div>
         </div>
       )}
-        </main>
-      </div>
+      </main>
 
       {/* Full Team & Participants Details Modal */}
       {selectedTeamModal && (
