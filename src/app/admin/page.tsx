@@ -959,113 +959,100 @@ export default function AdminPage() {
                     </td>
 
                     <td style={{ padding: '12px 8px', textAlign: 'right' }}>
-                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '6px', alignItems: 'center', flexWrap: 'wrap' }}>
-                        {/* View Full Details Button */}
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '4px', alignItems: 'center' }}>
+
+                        {/* View Details */}
                         <button
                           onClick={() => setSelectedTeamModal(reg)}
-                          title="View Full Team & Participant Details"
+                          title="View Full Details"
                           style={{
-                            background: 'rgba(212, 175, 55, 0.15)',
-                            border: '1px solid #d4af37',
-                            color: '#ffd700',
-                            borderRadius: '4px',
-                            padding: '4px 8px',
-                            fontSize: '11px',
+                            background: 'rgba(212,175,55,0.15)',
+                            border: '1px solid rgba(212,175,55,0.5)',
+                            borderRadius: '6px',
+                            padding: '5px 7px',
                             cursor: 'pointer',
-                            fontWeight: 700,
+                            fontSize: '15px',
+                            lineHeight: 1,
                           }}
-                        >
-                          👁 Details
-                        </button>
+                        >👁</button>
 
-                        {/* Approve Button */}
+                        {/* Approve — only when not yet verified */}
                         {reg.paymentStatus !== 'verified' && (
                           <button
                             onClick={() => handleSetRegStatus(reg.id, 'verified')}
                             title="Approve Payment"
                             style={{
-                              background: '#16a34a',
-                              border: 'none',
-                              color: '#fff',
-                              borderRadius: '4px',
-                              padding: '4px 8px',
-                              fontSize: '11px',
+                              background: 'rgba(22,163,74,0.2)',
+                              border: '1px solid #16a34a',
+                              borderRadius: '6px',
+                              padding: '5px 7px',
                               cursor: 'pointer',
-                              fontWeight: 700,
+                              fontSize: '15px',
+                              lineHeight: 1,
                             }}
-                          >
-                            ✓ Approve
-                          </button>
+                          >✅</button>
                         )}
 
-                        {/* Block / Unblock Team (Stops Login) */}
-                        {reg.isBlocked || reg.paymentStatus === 'blocked' ? (
+                        {/* Disapprove — only when verified, reverts to pending */}
+                        {reg.paymentStatus === 'verified' && (
                           <button
-                            onClick={() => {
-                              handleSetRegStatus(reg.id, 'verified', 'Unblocked by admin');
-                              triggerToast(`Team ${reg.teamName} unblocked! Login access restored.`);
-                            }}
-                            title="Unblock team login"
+                            onClick={() => handleSetRegStatus(reg.id, 'pending', 'Disapproved by admin')}
+                            title="Disapprove (revert to Pending)"
                             style={{
-                              background: 'rgba(74, 222, 128, 0.2)',
-                              border: '1px solid #4ade80',
-                              color: '#4ade80',
-                              borderRadius: '4px',
-                              padding: '4px 8px',
-                              fontSize: '11px',
+                              background: 'rgba(234,179,8,0.2)',
+                              border: '1px solid #ca8a04',
+                              borderRadius: '6px',
+                              padding: '5px 7px',
                               cursor: 'pointer',
-                              fontWeight: 700,
+                              fontSize: '15px',
+                              lineHeight: 1,
                             }}
-                          >
-                            Unblock
-                          </button>
-                        ) : (
+                          >↩️</button>
+                        )}
+
+                        {/* Denied */}
+                        {reg.paymentStatus !== 'rejected' && (
                           <button
                             onClick={() => {
-                              if (confirm(`Block team "${reg.teamName}"? This will disable their login access immediately.`)) {
-                                handleSetRegStatus(reg.id, 'blocked', 'Blocked by admin');
+                              if (confirm(`Deny team "${reg.teamName}"? This will mark them as rejected.`)) {
+                                handleSetRegStatus(reg.id, 'rejected', 'Denied by admin');
                               }
                             }}
-                            title="Block team login"
+                            title="Deny Registration"
                             style={{
-                              background: 'rgba(239, 68, 68, 0.2)',
+                              background: 'rgba(239,68,68,0.15)',
                               border: '1px solid #ef4444',
-                              color: '#f87171',
-                              borderRadius: '4px',
-                              padding: '4px 8px',
-                              fontSize: '11px',
+                              borderRadius: '6px',
+                              padding: '5px 7px',
                               cursor: 'pointer',
-                              fontWeight: 700,
+                              fontSize: '15px',
+                              lineHeight: 1,
                             }}
-                          >
-                            ⛔ Block
-                          </button>
+                          >🚫</button>
                         )}
 
-                        {/* Delete Team Button */}
+                        {/* Delete */}
                         <button
                           onClick={() => {
                             const name = reg.teamName || reg.id || 'this team';
-                            if (confirm(`⚠️ Permanently DELETE "${name}"? This will remove all their data from the database and cannot be undone.`)) {
+                            if (confirm(`⚠️ Permanently DELETE "${name}"? This cannot be undone.`)) {
                               deleteRegistration(reg.id);
                               setRegistrations(prev => prev.filter(r => r.id !== reg.id));
                               triggerToast(`Team "${name}" deleted permanently.`);
                             }
                           }}
-                          title="Permanently Delete Team"
+                          title="Delete Team Permanently"
                           style={{
-                            background: 'rgba(127, 29, 29, 0.5)',
-                            border: '1px solid #ef4444',
-                            color: '#fca5a5',
-                            borderRadius: '4px',
-                            padding: '4px 8px',
-                            fontSize: '11px',
+                            background: 'rgba(127,29,29,0.4)',
+                            border: '1px solid #b91c1c',
+                            borderRadius: '6px',
+                            padding: '5px 7px',
                             cursor: 'pointer',
-                            fontWeight: 700,
+                            fontSize: '15px',
+                            lineHeight: 1,
                           }}
-                        >
-                          🗑 Delete
-                        </button>
+                        >🗑️</button>
+
                       </div>
                     </td>
                   </tr>
