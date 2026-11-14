@@ -306,7 +306,7 @@ export default function AdminPage() {
   const totalWizards = registrations.reduce((sum, r) => sum + (r.teamSize || 1), 0);
 
   const adminTabs = [
-    { id: 'overview', icon: '📊', label: 'Overview' },
+    { id: 'overview', icon: '📊', label: 'Dashboard' },
     { id: 'registrations', icon: '🎟️', label: 'Registrations & Desk', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
     { id: 'rounds', icon: '⚡', label: '3 Trials Controller' },
     { id: 'event', icon: '📅', label: 'Venue & FAQ' },
@@ -344,67 +344,6 @@ export default function AdminPage() {
         </div>
       )}
 
-      {/* Admin Action Bar */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginBottom: '20px' }}>
-        <button onClick={handleExportCSV} className="btn-hogwarts-secondary" style={{ fontSize: '12px', padding: '8px 16px' }}>
-          <DownloadIcon size={14} /> Export CSV Roster
-        </button>
-        <button onClick={handleLogout} className="btn-hogwarts-secondary" style={{ fontSize: '12px', padding: '8px 16px', borderColor: '#ef4444', color: '#f87171' }}>
-          Lock Sanctum (Logout)
-        </button>
-      </div>
-
-      {/* Metrics Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '28px' }}>
-        <div className="magic-card" style={{ padding: '16px 18px' }}>
-          <div style={{ fontSize: '11px', color: '#9ca3af', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>TOTAL TEAMS</div>
-          <div className="font-cinzel gold-gradient-text" style={{ fontSize: '26px', fontWeight: 900, marginTop: '4px' }}>
-            {registrations.length}
-          </div>
-          <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>{totalWizards} Total Wizards</div>
-        </div>
-
-        <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #f59e0b' }}>
-          <div style={{ fontSize: '11px', color: '#f59e0b', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>PENDING PAYMENTS</div>
-          <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#fbbf24', marginTop: '4px' }}>
-            {pendingCount}
-          </div>
-          <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Require Approval</div>
-        </div>
-
-        <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #10b981' }}>
-          <div style={{ fontSize: '11px', color: '#10b981', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>VERIFIED PASSES</div>
-          <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#34d399', marginTop: '4px' }}>
-            {verifiedCount}
-          </div>
-          <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Ready for Trials</div>
-        </div>
-
-        <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #ffd700' }}>
-          <div style={{ fontSize: '11px', color: '#ffd700', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>REVENUE COLLECTED</div>
-          <div className="font-cinzel gold-gradient-text" style={{ fontSize: '26px', fontWeight: 900, marginTop: '4px' }}>
-            ₹{totalRevenue.toLocaleString()}
-          </div>
-          <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>In Hogwarts Vault</div>
-        </div>
-
-        <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #60a5fa' }}>
-          <div style={{ fontSize: '11px', color: '#60a5fa', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>SEATS REMAINING</div>
-          <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#93c5fd', marginTop: '4px' }}>
-            {Math.max(0, 200 - registrations.length)} / 200
-          </div>
-          <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Hard Cap at 200 Teams</div>
-        </div>
-
-        <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #a855f7' }}>
-          <div style={{ fontSize: '11px', color: '#a855f7', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>DESK CHECK-IN</div>
-          <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#d8b4fe', marginTop: '4px' }}>
-            {registrations.filter(r => (r as any).isCheckedIn).length}
-          </div>
-          <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Teams Arrived at PG Lab</div>
-        </div>
-      </div>
-
       {/* Main Admin Two-Column Layout: Left Vertical Sidebar + Right Content */}
       <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start', position: 'relative' }}>
         
@@ -427,7 +366,7 @@ export default function AdminPage() {
           }}
         >
           <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 800, letterSpacing: '1.5px', padding: '6px 12px', fontFamily: 'Cinzel, serif', textTransform: 'uppercase' }}>
-            Admin Navigation
+            Admin Menu
           </div>
 
           {adminTabs.map((t) => {
@@ -491,10 +430,73 @@ export default function AdminPage() {
         <main style={{ flex: 1, minWidth: 0 }}>
 
       {/* ========================================================
-          TAB: OVERVIEW
+          TAB: OVERVIEW / DASHBOARD
           ======================================================== */}
       {activeTab === 'overview' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          {/* Header Action Bar inside Dashboard */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+            <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '24px', fontWeight: 900, margin: 0 }}>
+              Event Overview &amp; Live Stats
+            </h2>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button onClick={handleExportCSV} className="btn-hogwarts-secondary" style={{ fontSize: '12px', padding: '8px 16px' }}>
+                <DownloadIcon size={14} /> Export CSV Roster
+              </button>
+            </div>
+          </div>
+
+          {/* Metrics Row (Now inside Dashboard) */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' }}>
+            <div className="magic-card" style={{ padding: '16px 18px' }}>
+              <div style={{ fontSize: '11px', color: '#9ca3af', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>TOTAL TEAMS</div>
+              <div className="font-cinzel gold-gradient-text" style={{ fontSize: '26px', fontWeight: 900, marginTop: '4px' }}>
+                {registrations.length}
+              </div>
+              <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>{totalWizards} Total Wizards</div>
+            </div>
+
+            <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #f59e0b' }}>
+              <div style={{ fontSize: '11px', color: '#f59e0b', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>PENDING PAYMENTS</div>
+              <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#fbbf24', marginTop: '4px' }}>
+                {pendingCount}
+              </div>
+              <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Require Approval</div>
+            </div>
+
+            <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #10b981' }}>
+              <div style={{ fontSize: '11px', color: '#10b981', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>VERIFIED PASSES</div>
+              <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#34d399', marginTop: '4px' }}>
+                {verifiedCount}
+              </div>
+              <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Ready for Trials</div>
+            </div>
+
+            <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #ffd700' }}>
+              <div style={{ fontSize: '11px', color: '#ffd700', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>REVENUE COLLECTED</div>
+              <div className="font-cinzel gold-gradient-text" style={{ fontSize: '26px', fontWeight: 900, marginTop: '4px' }}>
+                ₹{totalRevenue.toLocaleString()}
+              </div>
+              <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>In Hogwarts Vault</div>
+            </div>
+
+            <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #60a5fa' }}>
+              <div style={{ fontSize: '11px', color: '#60a5fa', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>SEATS REMAINING</div>
+              <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#93c5fd', marginTop: '4px' }}>
+                {Math.max(0, 200 - registrations.length)} / 200
+              </div>
+              <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Hard Cap at 200 Teams</div>
+            </div>
+
+            <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #a855f7' }}>
+              <div style={{ fontSize: '11px', color: '#a855f7', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>DESK CHECK-IN</div>
+              <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#d8b4fe', marginTop: '4px' }}>
+                {registrations.filter(r => (r as any).isCheckedIn).length}
+              </div>
+              <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Teams Arrived at PG Lab</div>
+            </div>
+          </div>
+
           <div className="magic-card" style={{ padding: '24px' }}>
             <h3 className="font-cinzel gold-gradient-text" style={{ fontSize: '18px', fontWeight: 800, marginBottom: '14px' }}>
               Quick Control Actions
@@ -1937,6 +1939,8 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+        </main>
+      </div>
 
       {/* Full Team & Participants Details Modal */}
       {selectedTeamModal && (
@@ -2120,8 +2124,6 @@ export default function AdminPage() {
           </div>
         </div>
       )}
-        </main>
-      </div>
     </div>
   );
 }
