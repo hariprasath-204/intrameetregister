@@ -347,13 +347,13 @@ export default function AdminPage() {
       {/* Main Admin Two-Column Layout: Left Vertical Sidebar + Right Content */}
       <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start', position: 'relative' }}>
         
-        {/* Left Vertical Navigation Menu Sidebar (Harry Potter Style) */}
+        {/* Left Vertical Navigation Menu Sidebar (Professional Dashboard Pattern in Harry Potter Theme) */}
         <aside
           style={{
             width: '260px',
             minWidth: '240px',
             flexShrink: 0,
-            background: 'linear-gradient(180deg, #0e1220 0%, #080a14 100%)',
+            background: 'linear-gradient(180deg, #0e1220 0%, #070913 100%)',
             border: '1.5px solid rgba(212, 175, 55, 0.35)',
             borderRadius: '16px',
             padding: '16px 12px',
@@ -364,18 +364,17 @@ export default function AdminPage() {
             overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
-            gap: '4px',
             zIndex: 40,
           }}
         >
-          {/* User Profile Info Pill at Top */}
+          {/* User Profile Header */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '10px',
-              padding: '6px 8px 12px 8px',
-              marginBottom: '4px',
+              padding: '6px 8px 14px 8px',
+              marginBottom: '10px',
               borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
             }}
           >
@@ -429,97 +428,254 @@ export default function AdminPage() {
             </div>
           </div>
 
-          <div
-            style={{
-              fontSize: '10px',
-              color: '#8c6d3b',
-              fontWeight: 800,
-              letterSpacing: '1.5px',
-              padding: '4px 8px',
-              fontFamily: 'Cinzel, serif',
-              textTransform: 'uppercase',
-            }}
-          >
-            Sanctum Commands
+          {/* Group 1: CORE / OPERATIONS */}
+          <div style={{ marginBottom: '14px' }}>
+            <div
+              style={{
+                fontSize: '10px',
+                color: '#8c6d3b',
+                fontWeight: 800,
+                letterSpacing: '1.5px',
+                padding: '4px 10px',
+                fontFamily: 'Cinzel, serif',
+                textTransform: 'uppercase',
+              }}
+            >
+              Overview &amp; Control
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '4px' }}>
+              {[
+                { id: 'overview', icon: '📊', label: 'Dashboard' },
+                { id: 'registrations', icon: '🎟️', label: 'Registrations & Desk', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
+                { id: 'rounds', icon: '⚡', label: '3 Trials Controller' },
+              ].map((t) => {
+                const isActive = activeTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => setActiveTab(t.id as any)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '10px',
+                      width: '100%',
+                      background: isActive
+                        ? 'linear-gradient(135deg, #d4af37 0%, #b8860b 100%)'
+                        : 'transparent',
+                      color: isActive ? '#0a0d18' : '#cbd5e1',
+                      border: isActive
+                        ? '1px solid #ffd700'
+                        : '1px solid transparent',
+                      borderRadius: '8px',
+                      padding: '9px 12px',
+                      fontSize: '12.5px',
+                      fontFamily: 'Cinzel, serif',
+                      fontWeight: isActive ? 800 : 600,
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      transition: 'all 0.15s ease',
+                      boxShadow: isActive
+                        ? '0 3px 14px rgba(255, 215, 0, 0.35)'
+                        : 'none',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isActive) {
+                        e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
+                        e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.3)';
+                        e.currentTarget.style.color = '#ffd700';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isActive) {
+                        e.currentTarget.style.background = 'transparent';
+                        e.currentTarget.style.borderColor = 'transparent';
+                        e.currentTarget.style.color = '#cbd5e1';
+                      }
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
+                      <span style={{ fontSize: '15px' }}>{t.icon}</span>
+                      <span>{t.label}</span>
+                    </div>
+                    {t.badge && (
+                      <span
+                        style={{
+                          background: isActive ? '#581c87' : t.badgeColor || '#ffd700',
+                          color: isActive ? '#fef3c7' : '#000',
+                          fontSize: '9.5px',
+                          fontWeight: 800,
+                          borderRadius: '9999px',
+                          padding: '1px 6px',
+                          letterSpacing: '0.3px',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {t.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', flex: 1 }}>
-            {adminTabs.map((t) => {
-              const isActive = activeTab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setActiveTab(t.id as any)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '10px',
-                    width: '100%',
-                    background: isActive
-                      ? 'linear-gradient(135deg, #d4af37 0%, #b8860b 100%)'
-                      : 'transparent',
-                    color: isActive ? '#0a0d18' : '#cbd5e1',
-                    border: isActive
-                      ? '1px solid #ffd700'
-                      : '1px solid transparent',
-                    borderRadius: '8px',
-                    padding: '8px 12px',
-                    fontSize: '12.5px',
-                    fontFamily: 'Cinzel, serif',
-                    fontWeight: isActive ? 800 : 600,
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    transition: 'all 0.15s ease',
-                    boxShadow: isActive
-                      ? '0 3px 14px rgba(255, 215, 0, 0.35)'
-                      : 'none',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isActive) {
-                      e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
-                      e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.3)';
-                      e.currentTarget.style.color = '#ffd700';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isActive) {
-                      e.currentTarget.style.background = 'transparent';
-                      e.currentTarget.style.borderColor = 'transparent';
-                      e.currentTarget.style.color = '#cbd5e1';
-                    }
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
-                    <span style={{ fontSize: '14px' }}>{t.icon}</span>
-                    <span>{t.label}</span>
-                  </div>
-                  {t.badge && (
-                    <span
-                      style={{
-                        background: isActive ? '#581c87' : t.badgeColor || '#ffd700',
-                        color: isActive ? '#fef3c7' : '#000',
-                        fontSize: '9.5px',
-                        fontWeight: 800,
-                        borderRadius: '9999px',
-                        padding: '1px 6px',
-                        letterSpacing: '0.3px',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {t.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+          {/* Group 2: EVENT CONTENT & SETUP */}
+          <div style={{ marginBottom: '14px' }}>
+            <div
+              style={{
+                fontSize: '10px',
+                color: '#8c6d3b',
+                fontWeight: 800,
+                letterSpacing: '1.5px',
+                padding: '4px 10px',
+                fontFamily: 'Cinzel, serif',
+                textTransform: 'uppercase',
+              }}
+            >
+              Event Setup
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '4px' }}>
+              {[
+                { id: 'event', icon: '📅', label: 'Venue & FAQ' },
+                { id: 'schedule', icon: '⏳', label: 'Timeline' },
+                { id: 'prizes', icon: '🏅', label: 'Prizes' },
+              ].map((t) => {
+                const isActive = activeTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => setActiveTab(t.id as any)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '10px',
+                      width: '100%',
+                      background: isActive
+                        ? 'linear-gradient(135deg, #d4af37 0%, #b8860b 100%)'
+                        : 'transparent',
+                      color: isActive ? '#0a0d18' : '#cbd5e1',
+                      border: isActive
+                        ? '1px solid #ffd700'
+                        : '1px solid transparent',
+                      borderRadius: '8px',
+                      padding: '9px 12px',
+                      fontSize: '12.5px',
+                      fontFamily: 'Cinzel, serif',
+                      fontWeight: isActive ? 800 : 600,
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      transition: 'all 0.15s ease',
+                      boxShadow: isActive
+                        ? '0 3px 14px rgba(255, 215, 0, 0.35)'
+                        : 'none',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isActive) {
+                        e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
+                        e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.3)';
+                        e.currentTarget.style.color = '#ffd700';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isActive) {
+                        e.currentTarget.style.background = 'transparent';
+                        e.currentTarget.style.borderColor = 'transparent';
+                        e.currentTarget.style.color = '#cbd5e1';
+                      }
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
+                      <span style={{ fontSize: '15px' }}>{t.icon}</span>
+                      <span>{t.label}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Group 3: COMMUNICATIONS */}
+          <div style={{ marginBottom: '14px' }}>
+            <div
+              style={{
+                fontSize: '10px',
+                color: '#8c6d3b',
+                fontWeight: 800,
+                letterSpacing: '1.5px',
+                padding: '4px 10px',
+                fontFamily: 'Cinzel, serif',
+                textTransform: 'uppercase',
+              }}
+            >
+              Communications
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '4px' }}>
+              {[
+                { id: 'announcements', icon: '🦉', label: 'Owl Posts' },
+                { id: 'contacts', icon: '📞', label: 'Contacts' },
+              ].map((t) => {
+                const isActive = activeTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => setActiveTab(t.id as any)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '10px',
+                      width: '100%',
+                      background: isActive
+                        ? 'linear-gradient(135deg, #d4af37 0%, #b8860b 100%)'
+                        : 'transparent',
+                      color: isActive ? '#0a0d18' : '#cbd5e1',
+                      border: isActive
+                        ? '1px solid #ffd700'
+                        : '1px solid transparent',
+                      borderRadius: '8px',
+                      padding: '9px 12px',
+                      fontSize: '12.5px',
+                      fontFamily: 'Cinzel, serif',
+                      fontWeight: isActive ? 800 : 600,
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      transition: 'all 0.15s ease',
+                      boxShadow: isActive
+                        ? '0 3px 14px rgba(255, 215, 0, 0.35)'
+                        : 'none',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isActive) {
+                        e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
+                        e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.3)';
+                        e.currentTarget.style.color = '#ffd700';
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isActive) {
+                        e.currentTarget.style.background = 'transparent';
+                        e.currentTarget.style.borderColor = 'transparent';
+                        e.currentTarget.style.color = '#cbd5e1';
+                      }
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
+                      <span style={{ fontSize: '15px' }}>{t.icon}</span>
+                      <span>{t.label}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Bottom Actions: Profile & Logout */}
           <div
             style={{
-              marginTop: '8px',
-              paddingTop: '8px',
+              marginTop: 'auto',
+              paddingTop: '12px',
               borderTop: '1px solid rgba(212, 175, 55, 0.2)',
               display: 'flex',
               flexDirection: 'column',
