@@ -359,10 +359,13 @@ export default function AdminPage() {
             padding: '20px 14px',
             boxShadow: '0 12px 36px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
             position: 'sticky',
-            top: '90px',
+            top: '20px',
+            maxHeight: 'calc(100vh - 40px)',
+            overflowY: 'auto',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
+            zIndex: 40,
           }}
         >
           {/* User Profile Info Pill at Top */}
