@@ -141,6 +141,7 @@ function RegisterForm() {
   const searchParams = useSearchParams();
   const preselectedHouse = searchParams.get('house') as House | null;
 
+  const [mounted, setMounted] = useState(false);
   const [config, setConfig] = useState<EventConfig>(getEventConfig());
   const [step, setStep] = useState(1);
 
@@ -206,6 +207,7 @@ function RegisterForm() {
   }, []);
 
   useEffect(() => {
+    setMounted(true);
     const load = () => {
       setConfig(getEventConfig());
       // Keep registeredTeam status up-to-date in real-time if admin verifies it
@@ -424,6 +426,17 @@ function RegisterForm() {
       setSubmitting(false);
     }
   };
+
+  // Avoid hydration mismatch between server-side initial default and client-side store/localStorage
+  if (!mounted) {
+    return (
+      <div style={{ maxWidth: '820px', margin: '40px auto', padding: '0 20px', minHeight: '400px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center', color: '#ffd700', fontFamily: 'Cinzel, serif', fontSize: '15px' }}>
+          ✨ Preparing Enrolment Form...
+        </div>
+      </div>
+    );
+  }
 
   // ── Success Screen ──────────────────────────────────────────────────────────
   if (registeredTeam) {
