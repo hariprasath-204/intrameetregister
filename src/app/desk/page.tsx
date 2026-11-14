@@ -150,10 +150,11 @@ export default function DeskVerificationPage() {
 
       if (res.ok && data.success) {
         const isArrived = action === 'ARRIVED';
+        const lotInfo = data.lotNumber ? ` • Assigned LOT #${data.lotNumber}` : '';
         setMsg({
           type: 'success',
           text: isArrived
-            ? `✅ SQUAD CHECKED IN! ${selectedTeam.teamName} is marked ARRIVED.`
+            ? `✅ SQUAD CHECKED IN! ${selectedTeam.teamName} marked ARRIVED${lotInfo}. Give badge to team!`
             : `↩️ SQUAD RESET! ${selectedTeam.teamName} is marked NOT ARRIVED.`,
         });
 
@@ -164,6 +165,7 @@ export default function DeskVerificationPage() {
               ? {
                   ...t,
                   isCheckedIn: isArrived,
+                  lotNumber: data.team.lotNumber || data.lotNumber || t.lotNumber,
                   arrivedAt: data.team.arrivedAt,
                   arrivedByOfficerId: data.team.arrivedByOfficerId,
                   arrivedByOfficerName: data.team.arrivedByOfficerName,
@@ -172,7 +174,11 @@ export default function DeskVerificationPage() {
           )
         );
 
-        setSelectedTeam((prev) => (prev ? { ...prev, isCheckedIn: isArrived } : null));
+        setSelectedTeam((prev) => (prev ? {
+          ...prev,
+          isCheckedIn: isArrived,
+          lotNumber: data.team.lotNumber || data.lotNumber || prev.lotNumber,
+        } : null));
       } else {
         setMsg({ type: 'error', text: data.error || 'Check-in failed.' });
       }

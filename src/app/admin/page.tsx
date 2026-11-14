@@ -262,37 +262,14 @@ export default function AdminPage() {
     triggerToast(`Round ${id} settings updated!`);
   };
 
-  // Payment Status Change & Automated Dispatch (Requires 3-digit Lot Number for Approval)
+  // Payment Status Change & Automated Dispatch (Admin verifies payment without manual lot entry)
   const handleSetRegStatus = async (id: string, status: 'verified' | 'rejected' | 'pending' | 'blocked', notes?: string) => {
     const targetReg = registrations.find(r => r.id === id);
     if (!targetReg) return;
 
     if (status === 'verified') {
-      const inputLot = prompt(
-        `Assign a 3-digit Lot Number for "${targetReg.teamName}" (e.g. 001 to 999):`,
-        targetReg.lotNumber || ''
-      );
-
-      if (inputLot === null) {
-        // User clicked cancel
-        return;
-      }
-
-      const cleanLot = inputLot.trim();
-      if (!cleanLot || !/^\d{3}$/.test(cleanLot)) {
-        alert('⚠️ Invalid Lot Number! You must enter exactly a 3-digit number (e.g. 001, 042, 105). Approval cancelled.');
-        return;
-      }
-
-      // Check for duplicate lot number
-      const duplicate = registrations.find(r => r.id !== id && r.lotNumber === cleanLot);
-      if (duplicate) {
-        const proceedAnyway = confirm(`⚠️ Warning: Lot #${cleanLot} is already assigned to "${duplicate.teamName}". Do you want to proceed anyway?`);
-        if (!proceedAnyway) return;
-      }
-
-      updateRegistrationStatus(id, status, notes, cleanLot);
-      setRegistrations(prev => prev.map(r => r.id === id ? { ...r, paymentStatus: status, lotNumber: cleanLot } : r));
+      updateRegistrationStatus(id, status, notes);
+      setRegistrations(prev => prev.map(r => r.id === id ? { ...r, paymentStatus: status } : r));
 
       // Collect all team member emails
       const recipientEmails = [
@@ -314,7 +291,7 @@ export default function AdminPage() {
         }).catch(() => {});
       } catch {}
 
-      triggerToast(`✅ Team Approved with Lot #${cleanLot}! Confirmation email dispatched.`);
+      triggerToast(`✅ Team Approved! Confirmation email dispatched. Lot number will be drawn at Desk.`);
     } else {
       updateRegistrationStatus(id, status, notes);
       setRegistrations(prev => prev.map(r => r.id === id ? { ...r, paymentStatus: status } : r));
@@ -1106,8 +1083,13 @@ export default function AdminPage() {
                               });
                               const data = await res.json();
                               if (res.ok && data.success) {
-                                setRegistrations(prev => prev.map(r => r.id === reg.id ? { ...r, isCheckedIn: !currentChecked, arrivedByOfficerName: !currentChecked ? 'Admin' : undefined } : r));
-                                triggerToast(!currentChecked ? `✅ Marked ${reg.teamName} as Checked In!` : `Marked ${reg.teamName} as Not Arrived`);
+                                setRegistrations(prev => prev.map(r => r.id === reg.id ? {
+                                  ...r,
+                                  isCheckedIn: !currentChecked,
+                                  lotNumber: data.lotNumber || r.lotNumber,
+                                  arrivedByOfficerName: !currentChecked ? 'Admin' : undefined
+                                } : r));
+                                triggerToast(!currentChecked ? `✅ Marked ${reg.teamName} Checked In${data.lotNumber ? ` (Lot #${data.lotNumber})` : ''}!` : `Marked ${reg.teamName} as Not Arrived`);
                               } else {
                                 triggerToast(data.error || 'Check-in failed');
                               }
