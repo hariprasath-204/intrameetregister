@@ -305,8 +305,19 @@ export default function AdminPage() {
   const verifiedCount = registrations.filter(r => r.paymentStatus === 'verified').length;
   const totalWizards = registrations.reduce((sum, r) => sum + (r.teamSize || 1), 0);
 
+  const adminTabs = [
+    { id: 'overview', icon: '📊', label: 'Overview' },
+    { id: 'registrations', icon: '🎟️', label: 'Registrations & Desk', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
+    { id: 'rounds', icon: '⚡', label: '3 Trials Controller' },
+    { id: 'event', icon: '📅', label: 'Venue & FAQ' },
+    { id: 'schedule', icon: '⏳', label: 'Timeline' },
+    { id: 'prizes', icon: '🏅', label: 'Prizes' },
+    { id: 'announcements', icon: '🦉', label: 'Owl Posts' },
+    { id: 'contacts', icon: '📞', label: 'Contacts' },
+  ];
+
   return (
-    <div style={{ maxWidth: '1200px', margin: '30px auto', padding: '0 20px' }}>
+    <div style={{ maxWidth: '1440px', margin: '20px auto', padding: '0 20px' }}>
       {/* Toast Notification */}
       {toast && (
         <div
@@ -334,7 +345,7 @@ export default function AdminPage() {
       )}
 
       {/* Admin Header */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', marginBottom: '28px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '16px', marginBottom: '24px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '24px' }}>🧙‍♂️</span>
@@ -358,131 +369,140 @@ export default function AdminPage() {
       </div>
 
       {/* Metrics Row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px', marginBottom: '28px' }}>
-        <div className="magic-card" style={{ padding: '18px 20px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', marginBottom: '28px' }}>
+        <div className="magic-card" style={{ padding: '16px 18px' }}>
           <div style={{ fontSize: '11px', color: '#9ca3af', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>TOTAL TEAMS</div>
-          <div className="font-cinzel gold-gradient-text" style={{ fontSize: '28px', fontWeight: 900, marginTop: '4px' }}>
+          <div className="font-cinzel gold-gradient-text" style={{ fontSize: '26px', fontWeight: 900, marginTop: '4px' }}>
             {registrations.length}
           </div>
           <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>{totalWizards} Total Wizards</div>
         </div>
 
-        <div className="magic-card" style={{ padding: '18px 20px', borderLeft: '4px solid #f59e0b' }}>
+        <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #f59e0b' }}>
           <div style={{ fontSize: '11px', color: '#f59e0b', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>PENDING PAYMENTS</div>
-          <div className="font-cinzel" style={{ fontSize: '28px', fontWeight: 900, color: '#fbbf24', marginTop: '4px' }}>
+          <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#fbbf24', marginTop: '4px' }}>
             {pendingCount}
           </div>
           <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Require Approval</div>
         </div>
 
-        <div className="magic-card" style={{ padding: '18px 20px', borderLeft: '4px solid #10b981' }}>
+        <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #10b981' }}>
           <div style={{ fontSize: '11px', color: '#10b981', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>VERIFIED PASSES</div>
-          <div className="font-cinzel" style={{ fontSize: '28px', fontWeight: 900, color: '#34d399', marginTop: '4px' }}>
+          <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#34d399', marginTop: '4px' }}>
             {verifiedCount}
           </div>
           <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Ready for Trials</div>
         </div>
 
-        <div className="magic-card" style={{ padding: '18px 20px', borderLeft: '4px solid #ffd700' }}>
+        <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #ffd700' }}>
           <div style={{ fontSize: '11px', color: '#ffd700', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>REVENUE COLLECTED</div>
-          <div className="font-cinzel gold-gradient-text" style={{ fontSize: '28px', fontWeight: 900, marginTop: '4px' }}>
+          <div className="font-cinzel gold-gradient-text" style={{ fontSize: '26px', fontWeight: 900, marginTop: '4px' }}>
             ₹{totalRevenue.toLocaleString()}
           </div>
           <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>In Hogwarts Vault</div>
         </div>
 
-        <div className="magic-card" style={{ padding: '18px 20px', borderLeft: '4px solid #60a5fa' }}>
+        <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #60a5fa' }}>
           <div style={{ fontSize: '11px', color: '#60a5fa', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>SEATS REMAINING</div>
-          <div className="font-cinzel" style={{ fontSize: '28px', fontWeight: 900, color: '#93c5fd', marginTop: '4px' }}>
+          <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#93c5fd', marginTop: '4px' }}>
             {Math.max(0, 200 - registrations.length)} / 200
           </div>
           <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Hard Cap at 200 Teams</div>
         </div>
 
-        <div className="magic-card" style={{ padding: '18px 20px', borderLeft: '4px solid #a855f7' }}>
+        <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #a855f7' }}>
           <div style={{ fontSize: '11px', color: '#a855f7', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>DESK CHECK-IN</div>
-          <div className="font-cinzel" style={{ fontSize: '28px', fontWeight: 900, color: '#d8b4fe', marginTop: '4px' }}>
+          <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#d8b4fe', marginTop: '4px' }}>
             {registrations.filter(r => (r as any).isCheckedIn).length}
           </div>
           <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Teams Arrived at PG Lab</div>
         </div>
       </div>
 
-      {/* Professional Segmented Navigation Command Bar */}
-      <div
-        className="admin-nav-tabs"
-        style={{
-          background: 'linear-gradient(180deg, rgba(17, 22, 38, 0.85) 0%, rgba(8, 10, 20, 0.95) 100%)',
-          border: '1.5px solid rgba(212, 175, 55, 0.35)',
-          borderRadius: '16px',
-          padding: '8px 12px',
-          marginBottom: '28px',
-          boxShadow: '0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '8px',
-          alignItems: 'center',
-        }}
-      >
-        {[
-          { id: 'overview', icon: '📊', label: 'Overview' },
-          { id: 'registrations', icon: '🎟️', label: 'Registrations & Desk', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
-          { id: 'rounds', icon: '⚡', label: '3 Trials Controller' },
-          { id: 'event', icon: '📅', label: 'Venue & FAQ' },
-          { id: 'schedule', icon: '⏳', label: 'Timeline' },
-          { id: 'prizes', icon: '🏅', label: 'Prizes' },
-          { id: 'announcements', icon: '🦉', label: 'Owl Posts' },
-          { id: 'contacts', icon: '📞', label: 'Contacts' },
-        ].map((t) => {
-          const isActive = activeTab === t.id;
-          return (
-            <button
-              key={t.id}
-              onClick={() => setActiveTab(t.id as any)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: isActive
-                  ? 'linear-gradient(135deg, #d4af37 0%, #ffd700 100%)'
-                  : 'transparent',
-                color: isActive ? '#0a0d18' : '#cbd5e1',
-                border: isActive
-                  ? '1px solid #ffd700'
-                  : '1px solid transparent',
-                borderRadius: '10px',
-                padding: '8px 14px',
-                fontSize: '12.5px',
-                fontFamily: 'Cinzel, serif',
-                fontWeight: isActive ? 800 : 600,
-                cursor: 'pointer',
-                transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-                boxShadow: isActive
-                  ? '0 4px 15px rgba(255, 215, 0, 0.35)'
-                  : 'none',
-              }}
-            >
-              <span style={{ fontSize: '14px' }}>{t.icon}</span>
-              <span>{t.label}</span>
-              {t.badge && (
-                <span
-                  style={{
-                    background: isActive ? '#78350f' : t.badgeColor || '#ffd700',
-                    color: isActive ? '#fef3c7' : '#000',
-                    fontSize: '10px',
-                    fontWeight: 800,
-                    borderRadius: '9999px',
-                    padding: '2px 7px',
-                    letterSpacing: '0.3px',
-                  }}
-                >
-                  {t.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {/* Main Admin Two-Column Layout: Left Vertical Sidebar + Right Content */}
+      <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start', position: 'relative' }}>
+        
+        {/* Left Vertical Navigation Menu Sidebar */}
+        <aside
+          style={{
+            width: '260px',
+            minWidth: '240px',
+            flexShrink: 0,
+            background: 'linear-gradient(180deg, rgba(17, 22, 38, 0.95) 0%, rgba(8, 10, 20, 0.98) 100%)',
+            border: '1.5px solid rgba(212, 175, 55, 0.35)',
+            borderRadius: '16px',
+            padding: '16px 12px',
+            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+            position: 'sticky',
+            top: '90px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '6px',
+          }}
+        >
+          <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 800, letterSpacing: '1.5px', padding: '6px 12px', fontFamily: 'Cinzel, serif', textTransform: 'uppercase' }}>
+            Admin Navigation
+          </div>
+
+          {adminTabs.map((t) => {
+            const isActive = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id as any)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                  width: '100%',
+                  background: isActive
+                    ? 'linear-gradient(135deg, #d4af37 0%, #ffd700 100%)'
+                    : 'transparent',
+                  color: isActive ? '#0a0d18' : '#cbd5e1',
+                  border: isActive
+                    ? '1px solid #ffd700'
+                    : '1px solid transparent',
+                  borderRadius: '10px',
+                  padding: '11px 14px',
+                  fontSize: '13px',
+                  fontFamily: 'Cinzel, serif',
+                  fontWeight: isActive ? 800 : 600,
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                  boxShadow: isActive
+                    ? '0 4px 15px rgba(255, 215, 0, 0.35)'
+                    : 'none',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span style={{ fontSize: '15px' }}>{t.icon}</span>
+                  <span>{t.label}</span>
+                </div>
+                {t.badge && (
+                  <span
+                    style={{
+                      background: isActive ? '#78350f' : t.badgeColor || '#ffd700',
+                      color: isActive ? '#fef3c7' : '#000',
+                      fontSize: '10px',
+                      fontWeight: 800,
+                      borderRadius: '9999px',
+                      padding: '2px 7px',
+                      letterSpacing: '0.3px',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {t.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </aside>
+
+        {/* Right Content Area */}
+        <main style={{ flex: 1, minWidth: 0 }}>
 
       {/* ========================================================
           TAB: OVERVIEW
@@ -2114,6 +2134,8 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+        </main>
+      </div>
     </div>
   );
 }
