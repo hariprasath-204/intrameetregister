@@ -668,67 +668,32 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* Bottom Actions: Profile & Logout */}
+        {/* Bottom Actions: Logout Only */}
         <div
           style={{
             marginTop: 'auto',
             paddingTop: '8px',
             borderTop: '1px solid rgba(212, 175, 55, 0.2)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '4px',
           }}
         >
-          <button
-            onClick={() => setActiveTab('contacts')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              width: '100%',
-              background: 'transparent',
-              color: '#94a3b8',
-              border: '1px solid transparent',
-              borderRadius: '6px',
-              padding: '6px 8px',
-              fontSize: '11px',
-              fontFamily: 'Cinzel, serif',
-              fontWeight: 600,
-              cursor: 'pointer',
-              textAlign: 'left',
-              transition: 'all 0.15s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.color = '#ffd700';
-              e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.color = '#94a3b8';
-              e.currentTarget.style.background = 'transparent';
-            }}
-          >
-            <span>👤</span>
-            <span>Sanctum Profile</span>
-          </button>
-
           <button
             onClick={handleLogout}
             style={{
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'center',
               gap: '8px',
               width: '100%',
               background: 'rgba(239, 68, 68, 0.08)',
               color: '#f87171',
-              border: '1px solid rgba(239, 68, 68, 0.3)',
-              borderRadius: '6px',
-              padding: '6px 8px',
-              fontSize: '11px',
+              border: '1px solid rgba(239, 68, 68, 0.35)',
+              borderRadius: '8px',
+              padding: '8px 12px',
+              fontSize: '12px',
               fontFamily: 'Cinzel, serif',
               fontWeight: 700,
               cursor: 'pointer',
-              textAlign: 'left',
-              transition: 'all 0.15s',
+              transition: 'all 0.15s ease',
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.background = 'rgba(239, 68, 68, 0.2)';
@@ -736,11 +701,11 @@ export default function AdminPage() {
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.background = 'rgba(239, 68, 68, 0.08)';
-              e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+              e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.35)';
             }}
           >
             <span>🚪</span>
-            <span>Lock Sanctum (Logout)</span>
+            <span>Logout</span>
           </button>
         </div>
       </aside>
