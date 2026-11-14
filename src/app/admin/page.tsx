@@ -795,14 +795,6 @@ export default function AdminPage() {
               <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>In Hogwarts Vault</div>
             </div>
 
-            <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #60a5fa' }}>
-              <div style={{ fontSize: '11px', color: '#60a5fa', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>SEATS REMAINING</div>
-              <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#93c5fd', marginTop: '4px' }}>
-                {Math.max(0, 200 - registrations.length)} / 200
-              </div>
-              <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Hard Cap at 200 Teams</div>
-            </div>
-
             <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #a855f7' }}>
               <div style={{ fontSize: '11px', color: '#a855f7', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>DESK CHECK-IN</div>
               <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#d8b4fe', marginTop: '4px' }}>

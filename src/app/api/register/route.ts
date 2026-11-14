@@ -142,26 +142,13 @@ export async function POST(req: Request) {
         college: `${cleanCollege} — ${cleanDepartment} (${m.rollNo})`,
       }));
 
-    // ─── 3. Query Existing Registrations for 200 Cap & Duplicate Check ─
+    // ─── 3. Query Existing Registrations for Duplicate Check (No Cap Limit) ─
     let currentCount = 0;
     let duplicateError: string | null = null;
 
     try {
       const existing = await restGetCollection('registrations');
       currentCount = existing.length;
-
-      // Check if 200 capacity reached
-      const MAX_TEAMS = 200;
-      if (currentCount >= MAX_TEAMS) {
-        return NextResponse.json(
-          {
-            error: 'REGISTRATIONS_FULL',
-            message: 'Registrations are now full (maximum 200 teams reached). You may submit details to join the waitlist.',
-            isWaitlistEligible: true,
-          },
-          { status: 423 }
-        );
-      }
 
       // Check duplicate team name, emails, phones across existing teams
       const cleanLowerTeamName = cleanTeamName.toLowerCase();
