@@ -916,44 +916,6 @@ export default function AdminPage() {
               </button>
             </div>
           </div>
-
-          {/* Rounds Quick Status Overview */}
-          <div className="magic-card" style={{ padding: '24px' }}>
-            <h3 className="font-cinzel gold-gradient-text" style={{ fontSize: '18px', fontWeight: 800, marginBottom: '16px' }}>
-              Current 3 Trials State
-            </h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-              {rounds.map(r => (
-                <div key={r.id} style={{ background: 'rgba(0,0,0,0.4)', borderRadius: '10px', padding: '16px', border: '1px solid rgba(255,255,255,0.08)' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                    <span className="font-cinzel" style={{ fontWeight: 700, color: '#ffd700', fontSize: '13px' }}>Round {r.id}</span>
-                    <span style={{ fontSize: '11px', textTransform: 'uppercase', fontWeight: 700, color: r.status === 'active' ? '#4ade80' : '#9ca3af' }}>
-                      {r.status}
-                    </span>
-                  </div>
-                  <div style={{ fontWeight: 700, color: '#f3f4f6', fontSize: '14px', marginBottom: '4px' }}>{r.magicalName}</div>
-                  <div style={{ fontSize: '12px', color: '#9ca3af', marginBottom: '12px' }}>{r.venue} • {r.durationMinutes} min</div>
-                  <button
-                    onClick={() => {
-                      const nextStatus = r.status === 'active' ? 'completed' : r.status === 'upcoming' ? 'active' : 'upcoming';
-                      handleUpdateRound(r.id, { status: nextStatus });
-                    }}
-                    style={{
-                      background: 'rgba(212, 175, 55, 0.15)',
-                      border: '1px solid #d4af37',
-                      color: '#ffd700',
-                      padding: '4px 10px',
-                      borderRadius: '4px',
-                      fontSize: '11px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Change Status (Currently: {r.status})
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       )}
 
