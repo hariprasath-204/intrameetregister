@@ -95,7 +95,7 @@ export const Navbar: React.FC = () => {
             gap: '24px',
           }}
         >
-          {navLinks.map((link) => {
+          {!isAdmin && navLinks.map((link) => {
             const isActive = pathname === link.href || (link.href !== '/' && pathname?.startsWith(link.href));
             return (
               <Link
@@ -306,7 +306,7 @@ export const Navbar: React.FC = () => {
             </div>
           )}
 
-          {navLinks.map((link) => {
+          {!isAdmin && navLinks.map((link) => {
             const isActive = pathname === link.href || (link.href !== '/' && pathname?.startsWith(link.href));
             return (
               <Link
