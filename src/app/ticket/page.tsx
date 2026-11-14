@@ -269,9 +269,8 @@ function TicketContent() {
                   </div>
                 ) : (
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#fef3c7', border: '1px solid #d97706', padding: '6px 14px', borderRadius: '6px' }}>
-                    <ClockIcon size={16} style={{ color: '#d97706' }} />
-                    <span style={{ fontSize: '12px', fontWeight: 800, color: '#92400e' }}>
-                      PAYMENT PENDING APPROVAL (₹{ticket.paymentAmount})
+                    <span style={{ fontSize: '13px', fontWeight: 800, color: '#92400e', letterSpacing: '0.5px' }}>
+                      ⏳ PAYMENT PENDING APPROVAL (₹{ticket.paymentAmount})
                     </span>
                   </div>
                 )}

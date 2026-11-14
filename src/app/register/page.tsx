@@ -549,9 +549,8 @@ function RegisterForm() {
               ) : (
                 <div>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#fef3c7', border: '1px solid #d97706', padding: '6px 14px', borderRadius: '6px' }}>
-                    <span style={{ fontSize: '14px' }}>⏳</span>
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#92400e' }}>
-                      PAYMENT: PENDING ADMIN APPROVAL (₹{registeredTeam.paymentAmount})
+                    <span style={{ fontSize: '13px', fontWeight: 800, color: '#92400e', letterSpacing: '0.5px' }}>
+                      ⏳ PAYMENT: PENDING ADMIN APPROVAL (₹{registeredTeam.paymentAmount})
                     </span>
                   </div>
                   <div style={{ fontSize: '11px', color: '#78350f', marginTop: '6px' }}>
