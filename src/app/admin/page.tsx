@@ -420,7 +420,7 @@ export default function AdminPage() {
               }}
             >
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981', display: 'inline-block' }}></span>
-              Grand Adjudicator
+              Admin
             </div>
           </div>
         </div>
