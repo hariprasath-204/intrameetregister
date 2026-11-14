@@ -32,6 +32,29 @@ export interface Registration {
   loginId?: string; // Assigned by Admin, e.g. "LEADER-101"
   loginPassword?: string; // Assigned by Admin, e.g. "magic2026"
   preferredPassword?: string; // Participant's secret passcode created during enrolment
+  isCheckedIn?: boolean;
+  arrivedAt?: string;
+  arrivedByOfficerId?: string;
+  arrivedByOfficerName?: string;
+}
+
+export interface DeskOfficer {
+  id: string; // e.g., "DESK-01"
+  name: string; // e.g., "Volunteer A"
+  password: string;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface DeskAuditLog {
+  id: string;
+  teamId: string;
+  teamName: string;
+  action: 'ARRIVED' | 'NOT_ARRIVED';
+  officerId: string;
+  officerName: string;
+  timestamp: string;
+  method: 'QR_SCAN' | 'EMAIL_LOOKUP' | 'ADMIN_OVERRIDE';
 }
 
 export interface RoundConfig {

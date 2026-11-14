@@ -63,7 +63,14 @@ export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
-  const [activeTab, setActiveTab] = useState<'overview' | 'event' | 'schedule' | 'prizes' | 'rounds' | 'registrations' | 'announcements' | 'contacts'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'event' | 'schedule' | 'prizes' | 'rounds' | 'registrations' | 'desk_security' | 'announcements' | 'contacts'>('overview');
+
+  // Desk Officers & Audit Logs (Admin Eye)
+  const [deskOfficers, setDeskOfficers] = useState<any[]>([]);
+  const [deskAuditLogs, setDeskAuditLogs] = useState<any[]>([]);
+  const [newOfficerId, setNewOfficerId] = useState('');
+  const [newOfficerName, setNewOfficerName] = useState('');
+  const [newOfficerPassword, setNewOfficerPassword] = useState('');
 
   // State data
   const [config, setConfig] = useState<EventConfig>(INITIAL_EVENT_CONFIG);
@@ -158,6 +165,81 @@ export default function AdminPage() {
       }
     } catch {
       setAuthError('Authentication verification failed.');
+    }
+  };
+
+  const loadDeskSecurityData = async () => {
+    try {
+      const [offRes, logsRes] = await Promise.all([
+        fetch('/api/desk/officers'),
+        fetch('/api/desk/logs')
+      ]);
+      const offData = await offRes.json();
+      const logsData = await logsRes.json();
+      if (offData.officers) setDeskOfficers(offData.officers);
+      if (logsData.logs) setDeskAuditLogs(logsData.logs);
+    } catch (e) {
+      console.error('Failed to load desk security data:', e);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'desk_security') {
+      loadDeskSecurityData();
+    }
+  }, [activeTab]);
+
+  const handleCreateOfficer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newOfficerId.trim() || !newOfficerName.trim() || !newOfficerPassword.trim()) {
+      triggerToast('Officer ID, Name and Password are required');
+      return;
+    }
+    try {
+      const res = await fetch('/api/desk/officers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: newOfficerId.trim(),
+          name: newOfficerName.trim(),
+          password: newOfficerPassword.trim(),
+          active: true,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        triggerToast(`✅ Officer ${data.officer.id} account created!`);
+        setNewOfficerId('');
+        setNewOfficerName('');
+        setNewOfficerPassword('');
+        loadDeskSecurityData();
+      } else {
+        triggerToast(`Failed: ${data.error || 'Server error'}`);
+      }
+    } catch {
+      triggerToast('Network error');
+    }
+  };
+
+  const handleToggleOfficerActive = async (officer: any) => {
+    try {
+      const updatedActive = !officer.active;
+      const res = await fetch('/api/desk/officers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: officer.id,
+          name: officer.name,
+          password: officer.password,
+          active: updatedActive,
+        }),
+      });
+      if (res.ok) {
+        triggerToast(updatedActive ? `✅ Officer ${officer.id} Activated!` : `⛔ Officer ${officer.id} Revoked/Deactivated!`);
+        loadDeskSecurityData();
+      }
+    } catch {
+      triggerToast('Update error');
     }
   };
 
@@ -424,6 +506,7 @@ export default function AdminPage() {
             {[
               { id: 'overview', icon: '📊', label: 'Dashboard' },
               { id: 'registrations', icon: '🎟️', label: 'Registrations & Desk', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
+              { id: 'desk_security', icon: '👁️', label: 'Admin Eye & Desk Log' },
               { id: 'rounds', icon: '⚡', label: '3 Trials Controller' },
             ].map((t) => {
               const isActive = activeTab === t.id;
@@ -936,26 +1019,53 @@ export default function AdminPage() {
                     </td>
 
                     <td style={{ padding: '12px 8px' }}>
-                      <button
-                        onClick={() => {
-                          const currentChecked = Boolean((reg as any).isCheckedIn);
-                          const updated = registrations.map(r => r.id === reg.id ? { ...r, isCheckedIn: !currentChecked } : r);
-                          saveRegistrations(updated);
-                          triggerToast(!currentChecked ? `✅ Marked ${reg.teamName} as Checked In at PG Lab Desk!` : `Marked ${reg.teamName} as Absent`);
-                        }}
-                        style={{
-                          background: (reg as any).isCheckedIn ? 'rgba(34, 197, 94, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-                          border: (reg as any).isCheckedIn ? '1.5px solid #22c55e' : '1px solid rgba(255, 255, 255, 0.2)',
-                          color: (reg as any).isCheckedIn ? '#4ade80' : '#9ca3af',
-                          borderRadius: '6px',
-                          padding: '4px 10px',
-                          fontSize: '11px',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {(reg as any).isCheckedIn ? '✓ Arrived' : '⏳ Check In'}
-                      </button>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                        <button
+                          onClick={async () => {
+                            const currentChecked = Boolean((reg as any).isCheckedIn);
+                            const action = !currentChecked ? 'ARRIVED' : 'NOT_ARRIVED';
+                            try {
+                              const res = await fetch('/api/desk/verify', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                  teamId: reg.id,
+                                  action,
+                                  officerId: 'ADMIN',
+                                  officerName: 'Admin (Master Override)',
+                                  method: 'ADMIN_OVERRIDE',
+                                }),
+                              });
+                              const data = await res.json();
+                              if (res.ok && data.success) {
+                                setRegistrations(prev => prev.map(r => r.id === reg.id ? { ...r, isCheckedIn: !currentChecked, arrivedByOfficerName: !currentChecked ? 'Admin' : undefined } : r));
+                                triggerToast(!currentChecked ? `✅ Marked ${reg.teamName} as Checked In!` : `Marked ${reg.teamName} as Not Arrived`);
+                              } else {
+                                triggerToast(data.error || 'Check-in failed');
+                              }
+                            } catch {
+                              triggerToast('Network failure');
+                            }
+                          }}
+                          style={{
+                            background: (reg as any).isCheckedIn ? 'rgba(34, 197, 94, 0.2)' : 'rgba(255, 255, 255, 0.05)',
+                            border: (reg as any).isCheckedIn ? '1.5px solid #22c55e' : '1px solid rgba(255, 255, 255, 0.2)',
+                            color: (reg as any).isCheckedIn ? '#4ade80' : '#9ca3af',
+                            borderRadius: '6px',
+                            padding: '4px 10px',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {(reg as any).isCheckedIn ? '✓ Arrived' : '⏳ Check In'}
+                        </button>
+                        {(reg as any).isCheckedIn && (
+                          <div style={{ fontSize: '9.5px', color: '#94a3b8' }}>
+                            By: {(reg as any).arrivedByOfficerName || (reg as any).arrivedByOfficerId || 'Desk'}
+                          </div>
+                        )}
+                      </div>
                     </td>
 
                     <td style={{ padding: '12px 8px', textAlign: 'right' }}>
@@ -2058,6 +2168,233 @@ export default function AdminPage() {
                   </button>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          TAB: DESK SECURITY & SURVEILLANCE LOG (ADMIN EYE)
+          ======================================================== */}
+      {activeTab === 'desk_security' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          {/* Desk Officers Manager */}
+          <div className="magic-card" style={{ padding: '28px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>
+                  🛡️ Desk Officers &amp; Access Controls
+                </h2>
+                <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '2px' }}>
+                  Create and manage authorized Spot Verification Officers for the physical Registration Desk
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={loadDeskSecurityData}
+                style={{
+                  background: 'rgba(212,175,55,0.15)',
+                  border: '1px solid rgba(212,175,55,0.4)',
+                  color: '#ffd700',
+                  borderRadius: '6px',
+                  padding: '6px 14px',
+                  fontSize: '11px',
+                  cursor: 'pointer',
+                }}
+              >
+                🔄 Refresh Officers &amp; Logs
+              </button>
+            </div>
+
+            {/* Create Officer Form */}
+            <form onSubmit={handleCreateOfficer} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', background: 'rgba(0,0,0,0.3)', padding: '16px', borderRadius: '10px', marginBottom: '20px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Officer ID *</label>
+                <input
+                  type="text"
+                  placeholder="e.g. GATE-01"
+                  value={newOfficerId}
+                  onChange={(e) => setNewOfficerId(e.target.value)}
+                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(212,175,55,0.3)', borderRadius: '6px', padding: '8px 10px', color: '#fff', fontSize: '12.5px', textTransform: 'uppercase', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Officer Full Name *</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Ramesh K (Volunteer)"
+                  value={newOfficerName}
+                  onChange={(e) => setNewOfficerName(e.target.value)}
+                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(212,175,55,0.3)', borderRadius: '6px', padding: '8px 10px', color: '#fff', fontSize: '12.5px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Secret Password *</label>
+                <input
+                  type="text"
+                  placeholder="e.g. gatePass2026!"
+                  value={newOfficerPassword}
+                  onChange={(e) => setNewOfficerPassword(e.target.value)}
+                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(212,175,55,0.3)', borderRadius: '6px', padding: '8px 10px', color: '#fff', fontSize: '12.5px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+                <button
+                  type="submit"
+                  className="btn-hogwarts-primary"
+                  style={{ width: '100%', padding: '9px 16px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                >
+                  + Add Desk Officer
+                </button>
+              </div>
+            </form>
+
+            {/* Officers List Table */}
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1px solid rgba(212,175,55,0.3)', color: '#ffd700', fontFamily: 'Cinzel, serif', fontSize: '11px' }}>
+                    <th style={{ padding: '8px' }}>OFFICER ID</th>
+                    <th style={{ padding: '8px' }}>NAME</th>
+                    <th style={{ padding: '8px' }}>PASSWORD</th>
+                    <th style={{ padding: '8px' }}>STATUS</th>
+                    <th style={{ padding: '8px', textAlign: 'right' }}>ACTION</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {deskOfficers.map((off) => (
+                    <tr key={off.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                      <td style={{ padding: '10px 8px', fontFamily: 'monospace', color: '#60a5fa', fontWeight: 700 }}>
+                        {off.id}
+                      </td>
+                      <td style={{ padding: '10px 8px', color: '#fff', fontWeight: 600 }}>
+                        {off.name}
+                      </td>
+                      <td style={{ padding: '10px 8px', fontFamily: 'monospace', color: '#94a3b8' }}>
+                        {off.password}
+                      </td>
+                      <td style={{ padding: '10px 8px' }}>
+                        <span
+                          style={{
+                            padding: '2px 8px',
+                            borderRadius: '10px',
+                            fontSize: '10px',
+                            fontWeight: 700,
+                            background: off.active ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
+                            color: off.active ? '#4ade80' : '#f87171',
+                            border: `1px solid ${off.active ? '#22c55e' : '#ef4444'}`,
+                          }}
+                        >
+                          {off.active ? 'ACTIVE' : 'REVOKED / INACTIVE'}
+                        </span>
+                      </td>
+                      <td style={{ padding: '10px 8px', textAlign: 'right' }}>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleOfficerActive(off)}
+                          style={{
+                            background: off.active ? 'rgba(239,68,68,0.2)' : 'rgba(34,197,94,0.2)',
+                            border: `1px solid ${off.active ? '#ef4444' : '#22c55e'}`,
+                            color: off.active ? '#f87171' : '#4ade80',
+                            borderRadius: '6px',
+                            padding: '4px 10px',
+                            fontSize: '11px',
+                            cursor: 'pointer',
+                            fontWeight: 700,
+                          }}
+                        >
+                          {off.active ? 'Revoke Access' : 'Reactivate'}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {deskOfficers.length === 0 && (
+                    <tr>
+                      <td colSpan={5} style={{ padding: '20px', textAlign: 'center', color: '#94a3b8' }}>
+                        No desk officers created yet. Add one above so your desk team can log in at <code>/desk/login</code>.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Live Surveillance Audit Log (The "Snake Detector") */}
+          <div className="magic-card" style={{ padding: '28px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>
+                  👁️ Admin Eye: Live Desk Audit Trail
+                </h2>
+                <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '2px' }}>
+                  Complete timestamped log of every check-in and undo action, along with the Officer ID who executed it
+                </div>
+              </div>
+            </div>
+
+            <div style={{ overflowX: 'auto', maxHeight: '500px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
+                <thead>
+                  <tr style={{ borderBottom: '1.5px solid rgba(212, 175, 55, 0.3)', color: '#ffd700', fontFamily: 'Cinzel, serif', fontSize: '11px' }}>
+                    <th style={{ padding: '10px 8px' }}>TIMESTAMP</th>
+                    <th style={{ padding: '10px 8px' }}>ACTION</th>
+                    <th style={{ padding: '10px 8px' }}>TEAM / PASS ID</th>
+                    <th style={{ padding: '10px 8px' }}>OFFICER RESPONSIBLE</th>
+                    <th style={{ padding: '10px 8px' }}>VERIFY METHOD</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {deskAuditLogs.map((log) => {
+                    const isArrived = log.action === 'ARRIVED';
+                    const timeStr = log.timestamp ? new Date(log.timestamp).toLocaleTimeString() + ', ' + new Date(log.timestamp).toLocaleDateString() : 'N/A';
+
+                    return (
+                      <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                        <td style={{ padding: '10px 8px', color: '#94a3b8', fontSize: '11.5px' }}>
+                          {timeStr}
+                        </td>
+                        <td style={{ padding: '10px 8px' }}>
+                          <span
+                            style={{
+                              padding: '2px 8px',
+                              borderRadius: '10px',
+                              fontSize: '10.5px',
+                              fontWeight: 800,
+                              background: isArrived ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)',
+                              color: isArrived ? '#4ade80' : '#f87171',
+                              border: `1px solid ${isArrived ? '#22c55e' : '#ef4444'}`,
+                            }}
+                          >
+                            {isArrived ? '✓ ARRIVED' : '↩ NOT ARRIVED (UNDO)'}
+                          </span>
+                        </td>
+                        <td style={{ padding: '10px 8px' }}>
+                          <div style={{ color: '#fff', fontWeight: 600 }}>{log.teamName}</div>
+                          <div style={{ fontFamily: 'monospace', color: '#ffd700', fontSize: '10.5px' }}>{log.teamId}</div>
+                        </td>
+                        <td style={{ padding: '10px 8px' }}>
+                          <div style={{ color: '#60a5fa', fontWeight: 700 }}>{log.officerName}</div>
+                          <div style={{ fontFamily: 'monospace', color: '#94a3b8', fontSize: '10.5px' }}>ID: {log.officerId}</div>
+                        </td>
+                        <td style={{ padding: '10px 8px', color: '#cbd5e1', fontSize: '11px' }}>
+                          <code>{log.method}</code>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {deskAuditLogs.length === 0 && (
+                    <tr>
+                      <td colSpan={5} style={{ padding: '24px', textAlign: 'center', color: '#94a3b8' }}>
+                        No check-in actions recorded yet today.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

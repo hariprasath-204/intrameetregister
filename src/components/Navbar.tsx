@@ -41,7 +41,7 @@ export const Navbar: React.FC = () => {
   ];
 
   // Hide entire navbar when Admin is logged in or on /admin
-  if (isAdmin || pathname?.startsWith('/admin')) {
+  if (isAdmin || pathname?.startsWith('/admin') || pathname?.startsWith('/desk')) {
     return null;
   }
 
