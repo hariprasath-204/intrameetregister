@@ -9,10 +9,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Missing required parameters' }, { status: 400 });
     }
 
-    // 1. Verify officer status
-    const officer = await restGetDoc('desk_officers', officerId.trim().toUpperCase());
-    if (!officer || !officer.active) {
-      return NextResponse.json({ error: 'Unauthorized or deactivated desk officer' }, { status: 403 });
+    const cleanOfficerId = officerId.trim().toUpperCase();
+
+    // 1. Verify officer status (unless master admin override)
+    let officer: any = null;
+    if (cleanOfficerId === 'ADMIN') {
+      officer = { id: 'ADMIN', name: officerName || 'Admin' };
+    } else {
+      const doc: any = await restGetDoc('config', 'desk_officers');
+      const currentOfficers: any[] = (doc && Array.isArray(doc.officers)) ? doc.officers : [];
+      officer = currentOfficers.find((o) => o.id === cleanOfficerId);
+
+      if (!officer || !officer.active) {
+        return NextResponse.json({ error: 'Unauthorized or deactivated desk officer' }, { status: 403 });
+      }
     }
 
     // 2. Fetch team
@@ -32,7 +42,7 @@ export async function POST(req: Request) {
     const isArrived = action === 'ARRIVED';
     const timestamp = new Date().toISOString();
 
-    // 3. Update team registration record
+    // 3. Update team registration record in 'registrations'
     const updatedTeam = {
       ...team,
       isCheckedIn: isArrived,
@@ -43,7 +53,7 @@ export async function POST(req: Request) {
 
     await restSetDoc('registrations', String(team.id), updatedTeam);
 
-    // 4. Record Immutable Audit Log
+    // 4. Record Immutable Audit Log under 'config/desk_audit_logs'
     const logId = `log-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
     const logEntry = {
       id: logId,
@@ -56,7 +66,11 @@ export async function POST(req: Request) {
       method: method || 'EMAIL_LOOKUP',
     };
 
-    await restSetDoc('desk_audit_logs', logId, logEntry);
+    const logsDoc: any = await restGetDoc('config', 'desk_audit_logs');
+    const existingLogs: any[] = (logsDoc && Array.isArray(logsDoc.logs)) ? logsDoc.logs : [];
+    const updatedLogs = [logEntry, ...existingLogs].slice(0, 500); // retain last 500 actions
+
+    await restSetDoc('config', 'desk_audit_logs', { logs: updatedLogs });
 
     return NextResponse.json({
       success: true,

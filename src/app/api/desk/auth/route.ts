@@ -12,7 +12,10 @@ export async function POST(req: Request) {
     const cleanId = officerId.trim().toUpperCase();
     const cleanPw = password.trim();
 
-    const officer = await restGetDoc('desk_officers', cleanId);
+    const doc: any = await restGetDoc('config', 'desk_officers');
+    const officers: any[] = (doc && Array.isArray(doc.officers)) ? doc.officers : [];
+
+    const officer = officers.find((o) => o.id === cleanId);
 
     if (!officer) {
       return NextResponse.json({ error: 'Invalid Desk Officer credentials' }, { status: 401 });

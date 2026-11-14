@@ -47,5 +47,14 @@ service cloud.firestore {
     match /admin_audit_logs/{logId} {
       allow read, write: if true;
     }
+
+    // ─── Desk Officers & Audit Logs ───────────────────────────────────
+    match /desk_officers/{docId} {
+      allow read, write: if true;
+    }
+
+    match /desk_audit_logs/{docId} {
+      allow read, write: if true;
+    }
   }
 }

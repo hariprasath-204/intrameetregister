@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
-import { restGetCollection } from '../../../../lib/firestore-rest';
+import { restGetDoc } from '../../../../lib/firestore-rest';
 
 export async function GET() {
   try {
-    const logs = await restGetCollection('desk_audit_logs');
+    const doc: any = await restGetDoc('config', 'desk_audit_logs');
+    const logs = (doc && Array.isArray(doc.logs)) ? doc.logs : [];
     // Sort reverse chronological
     const sorted = logs.sort((a: any, b: any) => {
       const timeA = new Date(a.timestamp || 0).getTime();
@@ -13,6 +14,7 @@ export async function GET() {
 
     return NextResponse.json({ logs: sorted });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message || 'Failed to fetch audit logs' }, { status: 500 });
+    console.error('Fetch logs error:', err);
+    return NextResponse.json({ logs: [] });
   }
 }
