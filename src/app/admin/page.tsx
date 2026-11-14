@@ -1616,43 +1616,95 @@ export default function AdminPage() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
                     <div>
                       <label style={{ display: 'block', fontSize: '10.5px', color: '#9ca3af', marginBottom: '3px' }}>Time</label>
-                      <input
-                        type="text"
-                        value={item.time}
-                        onChange={(e) => updateScheduleItem(item.id, { time: e.target.value })}
-                        style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '6px 10px', color: '#ffd700', fontSize: '12.5px', fontWeight: 700 }}
-                      />
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <input
+                          type="text"
+                          value={item.time}
+                          onChange={(e) => updateScheduleItem(item.id, { time: e.target.value })}
+                          style={{ flex: 1, background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '6px 10px', color: '#ffd700', fontSize: '12.5px', fontWeight: 700 }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateScheduleItem(item.id, { time: item.time });
+                            triggerToast(`✅ Slot #${idx + 1} Time updated!`);
+                          }}
+                          className="btn-hogwarts-primary"
+                          style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                        >
+                          Update
+                        </button>
+                      </div>
                     </div>
 
                     <div>
                       <label style={{ display: 'block', fontSize: '10.5px', color: '#9ca3af', marginBottom: '3px' }}>Title</label>
-                      <input
-                        type="text"
-                        value={item.title}
-                        onChange={(e) => updateScheduleItem(item.id, { title: e.target.value })}
-                        style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#fff', fontSize: '12.5px' }}
-                      />
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <input
+                          type="text"
+                          value={item.title}
+                          onChange={(e) => updateScheduleItem(item.id, { title: e.target.value })}
+                          style={{ flex: 1, background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#fff', fontSize: '12.5px' }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateScheduleItem(item.id, { title: item.title });
+                            triggerToast(`✅ Slot #${idx + 1} Title updated!`);
+                          }}
+                          className="btn-hogwarts-primary"
+                          style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                        >
+                          Update
+                        </button>
+                      </div>
                     </div>
 
                     <div>
                       <label style={{ display: 'block', fontSize: '10.5px', color: '#9ca3af', marginBottom: '3px' }}>Badge</label>
-                      <input
-                        type="text"
-                        value={item.badge}
-                        onChange={(e) => updateScheduleItem(item.id, { badge: e.target.value })}
-                        style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#fff', fontSize: '12.5px' }}
-                      />
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <input
+                          type="text"
+                          value={item.badge}
+                          onChange={(e) => updateScheduleItem(item.id, { badge: e.target.value })}
+                          style={{ flex: 1, background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#fff', fontSize: '12.5px' }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateScheduleItem(item.id, { badge: item.badge });
+                            triggerToast(`✅ Slot #${idx + 1} Badge updated!`);
+                          }}
+                          className="btn-hogwarts-primary"
+                          style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                        >
+                          Update
+                        </button>
+                      </div>
                     </div>
                   </div>
 
                   <div>
                     <label style={{ display: 'block', fontSize: '10.5px', color: '#9ca3af', marginBottom: '3px' }}>Description</label>
-                    <textarea
-                      rows={2}
-                      value={item.desc}
-                      onChange={(e) => updateScheduleItem(item.id, { desc: e.target.value })}
-                      style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#cbd5e1', fontSize: '12px', lineHeight: 1.4 }}
-                    />
+                    <div style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
+                      <textarea
+                        rows={2}
+                        value={item.desc}
+                        onChange={(e) => updateScheduleItem(item.id, { desc: e.target.value })}
+                        style={{ flex: 1, background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#cbd5e1', fontSize: '12px', lineHeight: 1.4 }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          updateScheduleItem(item.id, { desc: item.desc });
+                          triggerToast(`✅ Slot #${idx + 1} Description updated!`);
+                        }}
+                        className="btn-hogwarts-primary"
+                        style={{ padding: '8px 12px', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                      >
+                        Update
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
