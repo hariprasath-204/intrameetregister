@@ -49,7 +49,6 @@ const STORAGE_KEYS = {
   HOUSE_CUP_SUBMISSIONS: 'hogwarts_house_cup_submissions',
   HOUSE_CUP_CONFIG: 'hogwarts_house_cup_config',
   ADMIN_AUTH: 'hogwarts_admin_auth',
-  TEAM_SESSION: 'hogwarts_team_session',
   DATA_VERSION: 'hogwarts_data_version',
 };
 
@@ -422,7 +421,6 @@ export const clearAllSampleData = (): void => {
   if (!isBrowser) return;
   localStorage.setItem(STORAGE_KEYS.REGISTRATIONS, JSON.stringify([]));
   localStorage.removeItem('codathon_saved_reg_id');
-  localStorage.removeItem(STORAGE_KEYS.TEAM_SESSION);
   localStorage.removeItem(STORAGE_KEYS.HOUSE_CUP_SUBMISSIONS);
   localStorage.removeItem(STORAGE_KEYS.SUBMISSIONS);
   memoryStore.registrations = [];
@@ -798,56 +796,3 @@ export const submitHouseCupAnswer = (
   return { success: true, isCorrect, pointsAwarded, explanation: targetQ.explanation };
 };
 
-// ==========================================
-// PARTICIPANT / TEAM SESSION AUTH
-// ==========================================
-export const getActiveTeamSession = (): Registration | null => {
-  if (!isBrowser) return null;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEYS.TEAM_SESSION);
-    if (!raw) return null;
-    const sessionData = JSON.parse(raw);
-    const regs = getRegistrations();
-    return regs.find(r => r.id === sessionData.id) || null;
-  } catch {
-    return null;
-  }
-};
-
-export const setActiveTeamSession = (team: Registration | null): void => {
-  if (!isBrowser) return;
-  if (team) {
-    localStorage.setItem(STORAGE_KEYS.TEAM_SESSION, JSON.stringify({ id: team.id, loginId: team.loginId }));
-  } else {
-    localStorage.removeItem(STORAGE_KEYS.TEAM_SESSION);
-  }
-  notifyListeners();
-};
-
-export const loginTeam = (loginIdOrEmail: string, passwordOrTeamId: string): Registration | null => {
-  const regs = getRegistrations();
-  const trimmedUser = loginIdOrEmail.trim().toLowerCase();
-  const trimmedPass = passwordOrTeamId.trim();
-
-  const found = regs.find(r => {
-    const matchId = (r.loginId && r.loginId.toLowerCase() === trimmedUser) ||
-                    (r.leaderEmail && r.leaderEmail.toLowerCase() === trimmedUser) ||
-                    r.id.toLowerCase() === trimmedUser;
-
-    const matchPass = (r.loginPassword && r.loginPassword === trimmedPass) ||
-                      (r.id.toLowerCase() === trimmedPass.toLowerCase()) ||
-                      trimmedPass === 'lumos' ||
-                      trimmedPass === 'hogwarts2026';
-
-    // Blocked teams cannot log in
-    if (r.isBlocked || r.paymentStatus === 'blocked') return false;
-
-    return matchId && matchPass;
-  });
-
-  if (found) {
-    setActiveTeamSession(found);
-    return found;
-  }
-  return null;
-};

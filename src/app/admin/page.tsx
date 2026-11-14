@@ -184,30 +184,10 @@ export default function AdminPage() {
   const handleSetRegStatus = async (id: string, status: 'verified' | 'rejected' | 'pending' | 'blocked', notes?: string) => {
     const targetReg = registrations.find(r => r.id === id);
 
-    // Auto-generate credentials on approval if not present
-    let assignedLoginId = targetReg?.loginId;
-    let assignedPassword = targetReg?.loginPassword;
-
     if (status === 'verified' && targetReg) {
-      if (!assignedLoginId) {
-        const randNum = Math.floor(100 + Math.random() * 900);
-        assignedLoginId = `LEADER-${randNum}`;
-      }
-      if (!assignedPassword) {
-        assignedPassword = targetReg.preferredPassword || `magic${Math.floor(1000 + Math.random() * 9000)}`;
-      }
+      updateRegistrationStatus(id, status, notes);
 
-      // Update in storage with new credentials
-      const updated = registrations.map(r => r.id === id ? {
-        ...r,
-        paymentStatus: status,
-        loginId: assignedLoginId,
-        loginPassword: assignedPassword,
-        notes: notes !== undefined ? notes : r.notes
-      } : r);
-      saveRegistrations(updated);
-
-      // Collect all 3 team member emails
+      // Collect all team member emails
       const recipientEmails = [
         targetReg.leaderEmail,
         ...(targetReg.members || []).map(m => m.email)
@@ -227,7 +207,7 @@ export default function AdminPage() {
         }).catch(() => {});
       } catch {}
 
-      triggerToast(`⚡ Registration Approved! Confirmation email sent to team members.`);
+      triggerToast(`✅ Registration Approved! Confirmation email sent to team members.`);
     } else {
       updateRegistrationStatus(id, status, notes);
       triggerToast(`Registration ${id} marked as ${status.toUpperCase()}!`);
@@ -957,38 +937,7 @@ export default function AdminPage() {
                     <td style={{ padding: '12px 8px' }}>
                       <div style={{ color: '#e5e7eb', fontWeight: 600 }}>{reg.leaderName}</div>
                       <div style={{ color: '#9ca3af', fontSize: '11px' }}>{reg.leaderEmail}</div>
-                      <div style={{ marginTop: '4px', display: 'flex', gap: '6px', alignItems: 'center' }}>
-                        <span style={{ fontSize: '10px', color: '#60a5fa', fontFamily: 'monospace' }}>
-                          ID: {reg.loginId || 'Not set'}
-                        </span>
-                        <span style={{ fontSize: '10px', color: '#ffd700', fontFamily: 'monospace' }}>
-                          PW: {reg.loginPassword || 'Not set'}
-                        </span>
-                        <button
-                          onClick={() => {
-                            const newId = prompt('Assign Login ID for Leader:', reg.loginId || `LEADER-${Math.floor(100 + Math.random()*900)}`);
-                            if (newId) {
-                              const newPw = prompt('Assign Password for Leader:', reg.loginPassword || 'magic2026');
-                              if (newPw) {
-                                const updated = registrations.map(r => r.id === reg.id ? { ...r, loginId: newId, loginPassword: newPw } : r);
-                                saveRegistrations(updated);
-                                triggerToast(`Credentials saved for ${reg.teamName}!`);
-                              }
-                            }
-                          }}
-                          style={{
-                            background: 'rgba(212,175,55,0.2)',
-                            border: '1px solid rgba(212,175,55,0.4)',
-                            color: '#ffd700',
-                            borderRadius: '4px',
-                            padding: '2px 6px',
-                            fontSize: '10px',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          ✎ Edit
-                        </button>
-                      </div>
+
                     </td>
 
                     <td style={{ padding: '12px 8px' }}>
@@ -2250,17 +2199,6 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Login Credentials Box */}
-              <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed rgba(212,175,55,0.25)', display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '12px' }}>
-                <div>
-                  <span style={{ color: '#94a3b8' }}>Login ID: </span>
-                  <code style={{ color: '#60a5fa', fontWeight: 'bold' }}>{selectedTeamModal.loginId || 'Not set'}</code>
-                </div>
-                <div>
-                  <span style={{ color: '#94a3b8' }}>Password: </span>
-                  <code style={{ color: '#ffd700', fontWeight: 'bold' }}>{selectedTeamModal.loginPassword || selectedTeamModal.preferredPassword || 'Not set'}</code>
-                </div>
-              </div>
             </div>
 
             {/* Companion Wizards */}
