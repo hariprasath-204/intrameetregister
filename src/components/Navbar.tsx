@@ -40,8 +40,8 @@ export const Navbar: React.FC = () => {
     { href: '/register', label: 'Enrol' },
   ];
 
-  // Hide entire navbar when Admin is logged in or on /admin
-  if (isAdmin || pathname?.startsWith('/admin') || pathname?.startsWith('/desk')) {
+  // Hide entire navbar only when on /admin
+  if (pathname?.startsWith('/admin')) {
     return null;
   }
 

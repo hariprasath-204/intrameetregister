@@ -63,14 +63,7 @@ export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
-  const [activeTab, setActiveTab] = useState<'overview' | 'event' | 'schedule' | 'prizes' | 'rounds' | 'registrations' | 'desk_security' | 'announcements' | 'contacts'>('overview');
-
-  // Desk Officers & Audit Logs (Admin Eye)
-  const [deskOfficers, setDeskOfficers] = useState<any[]>([]);
-  const [deskAuditLogs, setDeskAuditLogs] = useState<any[]>([]);
-  const [newOfficerId, setNewOfficerId] = useState('');
-  const [newOfficerName, setNewOfficerName] = useState('');
-  const [newOfficerPassword, setNewOfficerPassword] = useState('');
+  const [activeTab, setActiveTab] = useState<'overview' | 'event' | 'schedule' | 'prizes' | 'rounds' | 'registrations' | 'announcements' | 'contacts'>('overview');
 
   // State data
   const [config, setConfig] = useState<EventConfig>(INITIAL_EVENT_CONFIG);
@@ -103,6 +96,58 @@ export default function AdminPage() {
 
   // Success toast message
   const [toast, setToast] = useState('');
+  const [uploadingRoundId, setUploadingRoundId] = useState<number | null>(null);
+  const [uploadingSchedId, setUploadingSchedId] = useState<string | null>(null);
+
+  const handleUploadRoundImage = async (roundId: number, file: File) => {
+    if (!file) return;
+    setUploadingRoundId(roundId);
+    triggerToast(`Uploading Round ${roundId} image to Cloudinary...`);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (res.ok && data.secure_url) {
+        handleUpdateRound(roundId, { imageUrl: data.secure_url });
+        triggerToast(`✅ Round ${roundId} image updated via Cloudinary!`);
+      } else {
+        triggerToast(`Upload failed: ${data.error || 'Unknown error'}`);
+      }
+    } catch (err: any) {
+      triggerToast(`Upload failed: ${err.message || 'Network error'}`);
+    } finally {
+      setUploadingRoundId(null);
+    }
+  };
+
+  const handleUploadScheduleImage = async (itemId: string, file: File) => {
+    if (!file) return;
+    setUploadingSchedId(itemId);
+    triggerToast(`Uploading timeline badge image to Cloudinary...`);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (res.ok && data.secure_url) {
+        updateScheduleItem(itemId, { image: data.secure_url });
+        triggerToast(`✅ Schedule item badge updated via Cloudinary!`);
+      } else {
+        triggerToast(`Upload failed: ${data.error || 'Unknown error'}`);
+      }
+    } catch (err: any) {
+      triggerToast(`Upload failed: ${err.message || 'Network error'}`);
+    } finally {
+      setUploadingSchedId(null);
+    }
+  };
 
   const triggerToast = (msg: string) => {
     setToast(msg);
@@ -168,81 +213,6 @@ export default function AdminPage() {
     }
   };
 
-  const loadDeskSecurityData = async () => {
-    try {
-      const [offRes, logsRes] = await Promise.all([
-        fetch('/api/desk/officers'),
-        fetch('/api/desk/logs')
-      ]);
-      const offData = await offRes.json();
-      const logsData = await logsRes.json();
-      if (offData.officers) setDeskOfficers(offData.officers);
-      if (logsData.logs) setDeskAuditLogs(logsData.logs);
-    } catch (e) {
-      console.error('Failed to load desk security data:', e);
-    }
-  };
-
-  useEffect(() => {
-    if (activeTab === 'desk_security') {
-      loadDeskSecurityData();
-    }
-  }, [activeTab]);
-
-  const handleCreateOfficer = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newOfficerId.trim() || !newOfficerName.trim() || !newOfficerPassword.trim()) {
-      triggerToast('Officer ID, Name and Password are required');
-      return;
-    }
-    try {
-      const res = await fetch('/api/desk/officers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: newOfficerId.trim(),
-          name: newOfficerName.trim(),
-          password: newOfficerPassword.trim(),
-          active: true,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        triggerToast(`✅ Officer ${data.officer.id} account created!`);
-        setNewOfficerId('');
-        setNewOfficerName('');
-        setNewOfficerPassword('');
-        loadDeskSecurityData();
-      } else {
-        triggerToast(`Failed: ${data.error || 'Server error'}`);
-      }
-    } catch {
-      triggerToast('Network error');
-    }
-  };
-
-  const handleToggleOfficerActive = async (officer: any) => {
-    try {
-      const updatedActive = !officer.active;
-      const res = await fetch('/api/desk/officers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: officer.id,
-          name: officer.name,
-          password: officer.password,
-          active: updatedActive,
-        }),
-      });
-      if (res.ok) {
-        triggerToast(updatedActive ? `✅ Officer ${officer.id} Activated!` : `⛔ Officer ${officer.id} Revoked/Deactivated!`);
-        loadDeskSecurityData();
-      }
-    } catch {
-      triggerToast('Update error');
-    }
-  };
-
   const handleLogout = () => {
     setAdminAuth(false);
     setIsAuthenticated(false);
@@ -262,7 +232,7 @@ export default function AdminPage() {
     triggerToast(`Round ${id} settings updated!`);
   };
 
-  // Payment Status Change & Automated Dispatch (Admin verifies payment without manual lot entry)
+  // Payment Status Change & Automated Dispatch
   const handleSetRegStatus = async (id: string, status: 'verified' | 'rejected' | 'pending' | 'blocked', notes?: string) => {
     const targetReg = registrations.find(r => r.id === id);
     if (!targetReg) return;
@@ -291,7 +261,7 @@ export default function AdminPage() {
         }).catch(() => {});
       } catch {}
 
-      triggerToast(`✅ Team Approved! Confirmation email dispatched. Lot number will be drawn at Desk.`);
+      triggerToast(`✅ Team Approved! Confirmation email dispatched.`);
     } else {
       updateRegistrationStatus(id, status, notes);
       setRegistrations(prev => prev.map(r => r.id === id ? { ...r, paymentStatus: status } : r));
@@ -317,7 +287,7 @@ export default function AdminPage() {
 
   // Export Roster to CSV
   const handleExportCSV = () => {
-    const headers = ['Registration ID', 'Team Name', 'Leader Name', 'Leader Email', 'Leader Phone', 'College', 'Team Size', 'Payment Status', 'Fee Paid', 'UTR Reference', 'Desk Check-In', 'Registered At'];
+    const headers = ['Registration ID', 'Team Name', 'Leader Name', 'Leader Email', 'Leader Phone', 'College', 'Team Size', 'Payment Status', 'Fee Paid', 'UTR Reference', 'Registered At'];
     const rows = registrations.map(r => [
       r.id,
       `"${r.teamName.replace(/"/g, '""')}"`,
@@ -329,7 +299,6 @@ export default function AdminPage() {
       r.paymentStatus,
       r.paymentAmount,
       r.transactionId,
-      (r as any).isCheckedIn ? 'ARRIVED' : 'NOT_CHECKED_IN',
       r.registeredAt,
     ]);
 
@@ -508,8 +477,7 @@ export default function AdminPage() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '3px' }}>
             {[
               { id: 'overview', icon: '📊', label: 'Dashboard' },
-              { id: 'registrations', icon: '🎟️', label: 'Registrations & Desk', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
-              { id: 'desk_security', icon: '👁️', label: 'Admin Eye & Desk Log' },
+              { id: 'registrations', icon: '🎟️', label: 'Registrations', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
               { id: 'rounds', icon: '⚡', label: '3 Trials Controller' },
             ].map((t) => {
               const isActive = activeTab === t.id;
@@ -825,14 +793,6 @@ export default function AdminPage() {
               </div>
               <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>In Hogwarts Vault</div>
             </div>
-
-            <div className="magic-card" style={{ padding: '16px 18px', borderLeft: '4px solid #a855f7' }}>
-              <div style={{ fontSize: '11px', color: '#a855f7', fontFamily: 'Cinzel, serif', fontWeight: 700 }}>DESK CHECK-IN</div>
-              <div className="font-cinzel" style={{ fontSize: '26px', fontWeight: 900, color: '#d8b4fe', marginTop: '4px' }}>
-                {registrations.filter(r => (r as any).isCheckedIn).length}
-              </div>
-              <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '2px' }}>Teams Arrived at PG Lab</div>
-            </div>
           </div>
 
           <div className="magic-card" style={{ padding: '24px' }}>
@@ -950,12 +910,10 @@ export default function AdminPage() {
               <thead>
                 <tr style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.3)', color: '#ffd700', fontFamily: 'Cinzel, serif' }}>
                   <th style={{ padding: '10px 8px' }}>TEAM / ID</th>
-                  <th style={{ padding: '10px 8px' }}>LOT #</th>
                   <th style={{ padding: '10px 8px' }}>LEADER &amp; EMAIL</th>
                   <th style={{ padding: '10px 8px' }}>COLLEGE / SIZE</th>
                   <th style={{ padding: '10px 8px' }}>PAYMENT / UTR</th>
                   <th style={{ padding: '10px 8px' }}>STATUS</th>
-                  <th style={{ padding: '10px 8px' }}>DESK CHECK-IN</th>
                   <th style={{ padding: '10px 8px', textAlign: 'right' }}>ACTIONS</th>
                 </tr>
               </thead>
@@ -965,48 +923,6 @@ export default function AdminPage() {
                     <td style={{ padding: '12px 8px' }}>
                       <div style={{ fontWeight: 700, color: '#f3f4f6' }}>{reg.teamName}</div>
                       <div style={{ fontFamily: 'monospace', color: '#9ca3af' }}>{reg.id}</div>
-                    </td>
-
-                    <td style={{ padding: '12px 8px' }}>
-                      {reg.lotNumber ? (
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <span
-                            style={{
-                              background: 'rgba(212, 175, 55, 0.15)',
-                              border: '1.5px solid #ffd700',
-                              color: '#ffd700',
-                              padding: '2px 8px',
-                              borderRadius: '6px',
-                              fontFamily: 'monospace',
-                              fontWeight: 800,
-                              fontSize: '13px',
-                            }}
-                          >
-                            #{reg.lotNumber}
-                          </span>
-                          <button
-                            type="button"
-                            title="Edit Lot Number"
-                            onClick={() => {
-                              const newLot = prompt(`Change 3-digit Lot Number for "${reg.teamName}":`, reg.lotNumber);
-                              if (newLot && /^\d{3}$/.test(newLot.trim())) {
-                                updateRegistrationStatus(reg.id, reg.paymentStatus, reg.notes, newLot.trim());
-                                setRegistrations(prev => prev.map(r => r.id === reg.id ? { ...r, lotNumber: newLot.trim() } : r));
-                                triggerToast(`Lot number updated to #${newLot.trim()}`);
-                              } else if (newLot !== null) {
-                                alert('Please enter exactly a 3-digit number (e.g. 042).');
-                              }
-                            }}
-                            style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: '11px' }}
-                          >
-                            ✎
-                          </button>
-                        </div>
-                      ) : (
-                        <span style={{ color: '#64748b', fontSize: '11px', fontStyle: 'italic' }}>
-                          Not Assigned
-                        </span>
-                      )}
                     </td>
 
                     <td style={{ padding: '12px 8px' }}>
@@ -1061,61 +977,6 @@ export default function AdminPage() {
                           REJECTED
                         </span>
                       )}
-                    </td>
-
-                    <td style={{ padding: '12px 8px' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                        <button
-                          onClick={async () => {
-                            const currentChecked = Boolean((reg as any).isCheckedIn);
-                            const action = !currentChecked ? 'ARRIVED' : 'NOT_ARRIVED';
-                            try {
-                              const res = await fetch('/api/desk/verify', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                  teamId: reg.id,
-                                  action,
-                                  officerId: 'ADMIN',
-                                  officerName: 'Admin (Master Override)',
-                                  method: 'ADMIN_OVERRIDE',
-                                }),
-                              });
-                              const data = await res.json();
-                              if (res.ok && data.success) {
-                                setRegistrations(prev => prev.map(r => r.id === reg.id ? {
-                                  ...r,
-                                  isCheckedIn: !currentChecked,
-                                  lotNumber: data.lotNumber || r.lotNumber,
-                                  arrivedByOfficerName: !currentChecked ? 'Admin' : undefined
-                                } : r));
-                                triggerToast(!currentChecked ? `✅ Marked ${reg.teamName} Checked In${data.lotNumber ? ` (Lot #${data.lotNumber})` : ''}!` : `Marked ${reg.teamName} as Not Arrived`);
-                              } else {
-                                triggerToast(data.error || 'Check-in failed');
-                              }
-                            } catch {
-                              triggerToast('Network failure');
-                            }
-                          }}
-                          style={{
-                            background: (reg as any).isCheckedIn ? 'rgba(34, 197, 94, 0.2)' : 'rgba(255, 255, 255, 0.05)',
-                            border: (reg as any).isCheckedIn ? '1.5px solid #22c55e' : '1px solid rgba(255, 255, 255, 0.2)',
-                            color: (reg as any).isCheckedIn ? '#4ade80' : '#9ca3af',
-                            borderRadius: '6px',
-                            padding: '4px 10px',
-                            fontSize: '11px',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          {(reg as any).isCheckedIn ? '✓ Arrived' : '⏳ Check In'}
-                        </button>
-                        {(reg as any).isCheckedIn && (
-                          <div style={{ fontSize: '9.5px', color: '#94a3b8' }}>
-                            By: {(reg as any).arrivedByOfficerName || (reg as any).arrivedByOfficerId || 'Desk'}
-                          </div>
-                        )}
-                      </div>
                     </td>
 
                     <td style={{ padding: '12px 8px', textAlign: 'right' }}>
@@ -1866,6 +1727,109 @@ export default function AdminPage() {
                       </button>
                     </div>
                   </div>
+
+                  {/* Cloudinary Schedule Badge Image Control */}
+                  <div
+                    style={{
+                      marginTop: '6px',
+                      padding: '12px 14px',
+                      background: 'rgba(0, 0, 0, 0.3)',
+                      border: '1px solid rgba(212, 175, 55, 0.25)',
+                      borderRadius: '8px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '12px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <div
+                        style={{
+                          width: '48px',
+                          height: '48px',
+                          borderRadius: '8px',
+                          overflow: 'hidden',
+                          border: '1px solid #ffd700',
+                          background: '#0a0d18',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                          />
+                        ) : (
+                          <span style={{ fontSize: '20px' }}>{item.icon || '⚡'}</span>
+                        )}
+                      </div>
+                      <div>
+                        <div className="font-cinzel" style={{ fontSize: '12px', fontWeight: 800, color: '#ffd700' }}>
+                          Timeline Crest / Badge
+                        </div>
+                        <div style={{ fontSize: '11px', color: '#94a3b8', wordBreak: 'break-all', maxWidth: '340px' }}>
+                          {item.image || 'Using Default Icon'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <label
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                          background: uploadingSchedId === item.id ? '#64748b' : 'linear-gradient(135deg, #d4af37, #ffd700)',
+                          color: '#0a0d18',
+                          fontWeight: 800,
+                          fontSize: '11px',
+                          fontFamily: 'Cinzel, serif',
+                          padding: '6px 14px',
+                          borderRadius: '6px',
+                          cursor: uploadingSchedId === item.id ? 'not-allowed' : 'pointer',
+                          boxShadow: '0 2px 10px rgba(212, 175, 55, 0.25)',
+                        }}
+                      >
+                        <span>{uploadingSchedId === item.id ? '⏳ Uploading...' : '☁️ Change Image (Cloudinary)'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingSchedId === item.id}
+                          style={{ display: 'none' }}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) handleUploadScheduleImage(item.id, file);
+                          }}
+                        />
+                      </label>
+
+                      {item.image && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateScheduleItem(item.id, { image: '' });
+                            triggerToast(`Reset Slot #${idx + 1} image.`);
+                          }}
+                          style={{
+                            background: 'rgba(239, 68, 68, 0.15)',
+                            border: '1px solid #ef4444',
+                            color: '#f87171',
+                            borderRadius: '6px',
+                            padding: '6px 10px',
+                            fontSize: '11px',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          Remove Image
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
@@ -2124,6 +2088,105 @@ export default function AdminPage() {
                 />
               </div>
 
+              {/* Cloudinary Round Image Control */}
+              <div
+                style={{
+                  background: 'rgba(0, 0, 0, 0.35)',
+                  border: '1px solid rgba(212, 175, 55, 0.3)',
+                  borderRadius: '10px',
+                  padding: '16px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '16px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                  <div
+                    style={{
+                      width: '72px',
+                      height: '72px',
+                      borderRadius: '10px',
+                      overflow: 'hidden',
+                      border: '1.5px solid #ffd700',
+                      background: '#0a0d18',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <img
+                      src={round.imageUrl || (round.id === 1 ? '/hp-assets/round1-golden-snitch.png' : round.id === 2 ? '/hp-assets/round2-relay.png' : '/hp-assets/round3-battle.png')}
+                      alt={round.magicalName}
+                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                    />
+                  </div>
+                  <div>
+                    <div className="font-cinzel" style={{ fontSize: '13px', fontWeight: 800, color: '#ffd700' }}>
+                      Level Image (Round {round.id})
+                    </div>
+                    <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px', wordBreak: 'break-all', maxWidth: '380px' }}>
+                      {round.imageUrl || 'Using Default Preset Theme Image'}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <label
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      background: uploadingRoundId === round.id ? '#64748b' : 'linear-gradient(135deg, #d4af37, #ffd700)',
+                      color: '#0a0d18',
+                      fontWeight: 800,
+                      fontSize: '12px',
+                      fontFamily: 'Cinzel, serif',
+                      padding: '8px 16px',
+                      borderRadius: '6px',
+                      cursor: uploadingRoundId === round.id ? 'not-allowed' : 'pointer',
+                      boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)',
+                    }}
+                  >
+                    <span>{uploadingRoundId === round.id ? '⏳ Uploading to Cloudinary...' : '☁️ Change Image (Cloudinary)'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploadingRoundId === round.id}
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleUploadRoundImage(round.id, file);
+                      }}
+                    />
+                  </label>
+
+                  {round.imageUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const defaultImg = round.id === 1 ? '/hp-assets/round1-golden-snitch.png' : round.id === 2 ? '/hp-assets/round2-relay.png' : '/hp-assets/round3-battle.png';
+                        handleUpdateRound(round.id, { imageUrl: defaultImg });
+                        triggerToast(`Reset Round ${round.id} image to default.`);
+                      }}
+                      style={{
+                        background: 'rgba(239, 68, 68, 0.15)',
+                        border: '1px solid #ef4444',
+                        color: '#f87171',
+                        borderRadius: '6px',
+                        padding: '8px 12px',
+                        fontSize: '11px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Reset Default
+                    </button>
+                  )}
+                </div>
+              </div>
+
 
             </div>
           ))}
@@ -2218,233 +2281,6 @@ export default function AdminPage() {
                   </button>
                 </div>
               ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================
-          TAB: DESK SECURITY & SURVEILLANCE LOG (ADMIN EYE)
-          ======================================================== */}
-      {activeTab === 'desk_security' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-          {/* Desk Officers Manager */}
-          <div className="magic-card" style={{ padding: '28px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
-              <div>
-                <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>
-                  🛡️ Desk Officers &amp; Access Controls
-                </h2>
-                <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '2px' }}>
-                  Create and manage authorized Spot Verification Officers for the physical Registration Desk
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={loadDeskSecurityData}
-                style={{
-                  background: 'rgba(212,175,55,0.15)',
-                  border: '1px solid rgba(212,175,55,0.4)',
-                  color: '#ffd700',
-                  borderRadius: '6px',
-                  padding: '6px 14px',
-                  fontSize: '11px',
-                  cursor: 'pointer',
-                }}
-              >
-                🔄 Refresh Officers &amp; Logs
-              </button>
-            </div>
-
-            {/* Create Officer Form */}
-            <form onSubmit={handleCreateOfficer} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', background: 'rgba(0,0,0,0.3)', padding: '16px', borderRadius: '10px', marginBottom: '20px' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Officer ID *</label>
-                <input
-                  type="text"
-                  placeholder="e.g. GATE-01"
-                  value={newOfficerId}
-                  onChange={(e) => setNewOfficerId(e.target.value)}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(212,175,55,0.3)', borderRadius: '6px', padding: '8px 10px', color: '#fff', fontSize: '12.5px', textTransform: 'uppercase', boxSizing: 'border-box' }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Officer Full Name *</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Ramesh K (Volunteer)"
-                  value={newOfficerName}
-                  onChange={(e) => setNewOfficerName(e.target.value)}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(212,175,55,0.3)', borderRadius: '6px', padding: '8px 10px', color: '#fff', fontSize: '12.5px', boxSizing: 'border-box' }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: '11px', color: '#ffd700', marginBottom: '4px', fontWeight: 700 }}>Secret Password *</label>
-                <input
-                  type="text"
-                  placeholder="e.g. gatePass2026!"
-                  value={newOfficerPassword}
-                  onChange={(e) => setNewOfficerPassword(e.target.value)}
-                  style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(212,175,55,0.3)', borderRadius: '6px', padding: '8px 10px', color: '#fff', fontSize: '12.5px', boxSizing: 'border-box' }}
-                />
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-                <button
-                  type="submit"
-                  className="btn-hogwarts-primary"
-                  style={{ width: '100%', padding: '9px 16px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
-                >
-                  + Add Desk Officer
-                </button>
-              </div>
-            </form>
-
-            {/* Officers List Table */}
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
-                <thead>
-                  <tr style={{ borderBottom: '1px solid rgba(212,175,55,0.3)', color: '#ffd700', fontFamily: 'Cinzel, serif', fontSize: '11px' }}>
-                    <th style={{ padding: '8px' }}>OFFICER ID</th>
-                    <th style={{ padding: '8px' }}>NAME</th>
-                    <th style={{ padding: '8px' }}>PASSWORD</th>
-                    <th style={{ padding: '8px' }}>STATUS</th>
-                    <th style={{ padding: '8px', textAlign: 'right' }}>ACTION</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {deskOfficers.map((off) => (
-                    <tr key={off.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                      <td style={{ padding: '10px 8px', fontFamily: 'monospace', color: '#60a5fa', fontWeight: 700 }}>
-                        {off.id}
-                      </td>
-                      <td style={{ padding: '10px 8px', color: '#fff', fontWeight: 600 }}>
-                        {off.name}
-                      </td>
-                      <td style={{ padding: '10px 8px', fontFamily: 'monospace', color: '#94a3b8' }}>
-                        {off.password}
-                      </td>
-                      <td style={{ padding: '10px 8px' }}>
-                        <span
-                          style={{
-                            padding: '2px 8px',
-                            borderRadius: '10px',
-                            fontSize: '10px',
-                            fontWeight: 700,
-                            background: off.active ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
-                            color: off.active ? '#4ade80' : '#f87171',
-                            border: `1px solid ${off.active ? '#22c55e' : '#ef4444'}`,
-                          }}
-                        >
-                          {off.active ? 'ACTIVE' : 'REVOKED / INACTIVE'}
-                        </span>
-                      </td>
-                      <td style={{ padding: '10px 8px', textAlign: 'right' }}>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleOfficerActive(off)}
-                          style={{
-                            background: off.active ? 'rgba(239,68,68,0.2)' : 'rgba(34,197,94,0.2)',
-                            border: `1px solid ${off.active ? '#ef4444' : '#22c55e'}`,
-                            color: off.active ? '#f87171' : '#4ade80',
-                            borderRadius: '6px',
-                            padding: '4px 10px',
-                            fontSize: '11px',
-                            cursor: 'pointer',
-                            fontWeight: 700,
-                          }}
-                        >
-                          {off.active ? 'Revoke Access' : 'Reactivate'}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {deskOfficers.length === 0 && (
-                    <tr>
-                      <td colSpan={5} style={{ padding: '20px', textAlign: 'center', color: '#94a3b8' }}>
-                        No desk officers created yet. Add one above so your desk team can log in at <code>/desk/login</code>.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* Live Surveillance Audit Log (The "Snake Detector") */}
-          <div className="magic-card" style={{ padding: '28px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
-              <div>
-                <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '20px', fontWeight: 800, margin: 0 }}>
-                  👁️ Admin Eye: Live Desk Audit Trail
-                </h2>
-                <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '2px' }}>
-                  Complete timestamped log of every check-in and undo action, along with the Officer ID who executed it
-                </div>
-              </div>
-            </div>
-
-            <div style={{ overflowX: 'auto', maxHeight: '500px' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
-                <thead>
-                  <tr style={{ borderBottom: '1.5px solid rgba(212, 175, 55, 0.3)', color: '#ffd700', fontFamily: 'Cinzel, serif', fontSize: '11px' }}>
-                    <th style={{ padding: '10px 8px' }}>TIMESTAMP</th>
-                    <th style={{ padding: '10px 8px' }}>ACTION</th>
-                    <th style={{ padding: '10px 8px' }}>TEAM / PASS ID</th>
-                    <th style={{ padding: '10px 8px' }}>OFFICER RESPONSIBLE</th>
-                    <th style={{ padding: '10px 8px' }}>VERIFY METHOD</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {deskAuditLogs.map((log) => {
-                    const isArrived = log.action === 'ARRIVED';
-                    const timeStr = log.timestamp ? new Date(log.timestamp).toLocaleTimeString() + ', ' + new Date(log.timestamp).toLocaleDateString() : 'N/A';
-
-                    return (
-                      <tr key={log.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                        <td style={{ padding: '10px 8px', color: '#94a3b8', fontSize: '11.5px' }}>
-                          {timeStr}
-                        </td>
-                        <td style={{ padding: '10px 8px' }}>
-                          <span
-                            style={{
-                              padding: '2px 8px',
-                              borderRadius: '10px',
-                              fontSize: '10.5px',
-                              fontWeight: 800,
-                              background: isArrived ? 'rgba(34,197,94,0.2)' : 'rgba(239,68,68,0.2)',
-                              color: isArrived ? '#4ade80' : '#f87171',
-                              border: `1px solid ${isArrived ? '#22c55e' : '#ef4444'}`,
-                            }}
-                          >
-                            {isArrived ? '✓ ARRIVED' : '↩ NOT ARRIVED (UNDO)'}
-                          </span>
-                        </td>
-                        <td style={{ padding: '10px 8px' }}>
-                          <div style={{ color: '#fff', fontWeight: 600 }}>{log.teamName}</div>
-                          <div style={{ fontFamily: 'monospace', color: '#ffd700', fontSize: '10.5px' }}>{log.teamId}</div>
-                        </td>
-                        <td style={{ padding: '10px 8px' }}>
-                          <div style={{ color: '#60a5fa', fontWeight: 700 }}>{log.officerName}</div>
-                          <div style={{ fontFamily: 'monospace', color: '#94a3b8', fontSize: '10.5px' }}>ID: {log.officerId}</div>
-                        </td>
-                        <td style={{ padding: '10px 8px', color: '#cbd5e1', fontSize: '11px' }}>
-                          <code>{log.method}</code>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {deskAuditLogs.length === 0 && (
-                    <tr>
-                      <td colSpan={5} style={{ padding: '24px', textAlign: 'center', color: '#94a3b8' }}>
-                        No check-in actions recorded yet today.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
             </div>
           </div>
         </div>
@@ -2655,11 +2491,6 @@ export default function AdminPage() {
                 </h3>
                 <div style={{ fontFamily: 'monospace', color: '#60a5fa', fontSize: '12px' }}>
                   ID: {selectedTeamModal.id}
-                  {selectedTeamModal.lotNumber && (
-                    <span style={{ marginLeft: '10px', color: '#ffd700', fontWeight: 'bold' }}>
-                      • LOT #{selectedTeamModal.lotNumber}
-                    </span>
-                  )}
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>

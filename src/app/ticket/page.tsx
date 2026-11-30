@@ -161,22 +161,6 @@ function TicketContent() {
                     <span className="font-cinzel" style={{ fontSize: '19px', fontWeight: 900, color: '#8b0000', letterSpacing: '1px' }}>
                       {ticket.id}
                     </span>
-                    {ticket.lotNumber && (
-                      <span
-                        style={{
-                          background: 'rgba(139, 0, 0, 0.1)',
-                          border: '1.5px solid #8b0000',
-                          color: '#8b0000',
-                          padding: '2px 8px',
-                          borderRadius: '6px',
-                          fontFamily: 'monospace',
-                          fontWeight: 900,
-                          fontSize: '15px',
-                        }}
-                      >
-                        LOT #{ticket.lotNumber}
-                      </span>
-                    )}
                     <button
                       type="button"
                       onClick={() => handleCopyPassId(ticket.id)}
@@ -296,18 +280,11 @@ function TicketContent() {
                 </div>
               </div>
 
-              {/* QR verification code */}
+              {/* Verified Online Badge */}
               <div style={{ textAlign: 'center' }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=HOGWARTS-VERIFY-${ticket.id}`}
-                  alt="Ticket QR Code"
-                  width={80}
-                  height={80}
-                  style={{ border: '2px solid #8c6d3b', borderRadius: '4px' }}
-                />
-                <div style={{ fontSize: '9px', color: '#8c6d3b', marginTop: '2px', fontWeight: 600 }}>
-                  SCAN AT ENTRANCE
+                <div style={{ fontSize: '32px', marginBottom: '2px' }}>🌐</div>
+                <div style={{ fontSize: '10px', color: '#8c6d3b', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  Online Participant
                 </div>
               </div>
             </div>

@@ -51,8 +51,66 @@ export default function HomePage() {
       >
         <div style={{ maxWidth: '1080px', margin: '0 auto', position: 'relative', zIndex: 10, width: '100%' }}>
 
-          {/* Official Codathon 2K26 Wand Logo */}
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '22px' }}>
+          {/* 1. College Name - Big Size */}
+          <div style={{ marginBottom: '10px' }}>
+            <h1
+              className="font-cinzel"
+              style={{
+                fontSize: 'clamp(22px, 3.8vw, 38px)',
+                fontWeight: 900,
+                letterSpacing: '3px',
+                color: '#ffffff',
+                textShadow: '0 0 25px rgba(255, 215, 0, 0.4), 0 3px 12px rgba(0, 0, 0, 0.95)',
+                lineHeight: 1.25,
+                margin: 0,
+              }}
+            >
+              AYYA NADAR JANAKI AMMAL COLLEGE
+            </h1>
+          </div>
+
+          {/* 2. Department Name */}
+          <div style={{ marginBottom: '16px' }}>
+            <div
+              className="font-cinzel"
+              style={{
+                fontSize: 'clamp(12px, 1.8vw, 17px)',
+                fontWeight: 700,
+                letterSpacing: '2px',
+                color: '#e2e8f0',
+                background: 'rgba(0, 0, 0, 0.65)',
+                border: '1px solid rgba(212, 175, 55, 0.4)',
+                padding: '6px 22px',
+                borderRadius: '9999px',
+                display: 'inline-block',
+                boxShadow: '0 4px 15px rgba(0, 0, 0, 0.6)',
+              }}
+            >
+              DEPARTMENT OF COMPUTER APPLICATION (UG &amp; PG)
+            </div>
+          </div>
+
+          {/* 3. National Level Codathon */}
+          <div style={{ marginBottom: '24px' }}>
+            <span
+              className="font-cinzel"
+              style={{
+                fontSize: 'clamp(16px, 2.4vw, 24px)',
+                fontWeight: 900,
+                letterSpacing: '4px',
+                color: '#ffd700',
+                textShadow: '0 0 20px rgba(255, 215, 0, 0.6), 0 2px 10px rgba(0, 0, 0, 0.9)',
+                display: 'inline-block',
+                borderBottom: '2px solid rgba(255, 215, 0, 0.6)',
+                paddingBottom: '4px',
+              }}
+            >
+              ✦ NATIONAL LEVEL CODATHON ✦
+            </span>
+          </div>
+
+          {/* 4. Official Codathon 2K26 Wand Logo Image */}
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '26px' }}>
             <img
               src="/hp-assets/codathon-2k26-logo.png"
               alt="Codathon 2K26"
@@ -66,72 +124,40 @@ export default function HomePage() {
             />
           </div>
 
-          {/* National Level Codathon Title - Increased size */}
-          <div style={{ marginBottom: '16px' }}>
-            <span
-              className="font-cinzel"
+          {/* Trio Character Illustration (Team of 3) - Larger size */}
+          <div style={{ display: 'flex', justifyContent: 'center', margin: '10px auto 28px' }}>
+            <img
+              src="/hp-assets/golden-trio.png"
+              alt="Team of 3 Coders"
               style={{
-                fontSize: 'clamp(18px, 2.8vw, 28px)',
-                fontWeight: 900,
-                letterSpacing: '4px',
-                color: '#ffd700',
-                textShadow: '0 0 20px rgba(255, 215, 0, 0.6), 0 2px 10px rgba(0, 0, 0, 0.9)',
-                display: 'inline-block',
-                borderBottom: '2px solid rgba(255, 215, 0, 0.6)',
-                paddingBottom: '6px',
+                maxWidth: '420px',
+                width: '88%',
+                height: 'auto',
+                filter: 'drop-shadow(0 15px 35px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 35px rgba(255, 215, 0, 0.35))',
+                animation: 'candleFloat 5s ease-in-out infinite',
               }}
-            >
-              ✦ NATIONAL LEVEL CODATHON ✦
-            </span>
+            />
           </div>
 
-          {/* Split into Two: College Name, then Department */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'center', marginBottom: '28px' }}>
-            <div
-              className="font-cinzel"
-              style={{
-                fontSize: 'clamp(15px, 2.2vw, 22px)',
-                fontWeight: 800,
-                letterSpacing: '2px',
-                color: '#f8fafc',
-                textShadow: '0 2px 10px rgba(0, 0, 0, 0.9)',
-                lineHeight: 1.3,
-              }}
-            >
-              AYYA NADAR JANAKI AMMAL COLLEGE
-            </div>
-            <div
-              className="font-cinzel"
-              style={{
-                fontSize: 'clamp(12px, 1.6vw, 16px)',
-                fontWeight: 700,
-                letterSpacing: '1.5px',
-                color: '#cbd5e1',
-                background: 'rgba(0, 0, 0, 0.55)',
-                border: '1px solid rgba(212, 175, 55, 0.35)',
-                padding: '6px 20px',
-                borderRadius: '9999px',
-                display: 'inline-block',
-              }}
-            >
-              DEPARTMENT OF COMPUTER APPLICATION (UG &amp; PG)
-            </div>
+          {/* Countdown Clock */}
+          <div>
+            <CountdownTimer targetDate={config.eventStartDate} label="THE GREAT TOURNAMENT COMMENCES IN" />
           </div>
 
-          {/* Event Date - Prominent, larger, with left & right wings utilizing empty sides */}
+          {/* Event Date - Positioned Under The Time Clock */}
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               gap: '18px',
-              margin: '0 auto 34px',
+              margin: '28px auto 0',
               maxWidth: '850px',
               width: '100%',
               padding: '0 12px',
             }}
           >
-            {/* Left ornamental divider utilizing left side */}
+            {/* Left ornamental divider */}
             <div
               style={{
                 flex: 1,
@@ -167,7 +193,7 @@ export default function HomePage() {
               </span>
             </div>
 
-            {/* Right ornamental divider utilizing right side */}
+            {/* Right ornamental divider */}
             <div
               style={{
                 flex: 1,
@@ -175,26 +201,6 @@ export default function HomePage() {
                 background: 'linear-gradient(90deg, rgba(255, 215, 0, 0.6), transparent)',
               }}
             />
-          </div>
-
-          {/* Trio Character Illustration (Team of 3) - Larger size */}
-          <div style={{ display: 'flex', justifyContent: 'center', margin: '10px auto 28px' }}>
-            <img
-              src="/hp-assets/golden-trio.png"
-              alt="Team of 3 Coders"
-              style={{
-                maxWidth: '420px',
-                width: '88%',
-                height: 'auto',
-                filter: 'drop-shadow(0 15px 35px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 35px rgba(255, 215, 0, 0.35))',
-                animation: 'candleFloat 5s ease-in-out infinite',
-              }}
-            />
-          </div>
-
-          {/* Countdown */}
-          <div>
-            <CountdownTimer targetDate={config.eventStartDate} label="THE GREAT TOURNAMENT COMMENCES IN" />
           </div>
 
           {/* Enrol Call To Action Button */}
@@ -337,102 +343,6 @@ export default function HomePage() {
             </div>
           )}
 
-          {/* ── Real Google Map of Ayya Nadar Janaki Ammal College ── */}
-          <div
-            style={{
-              background: 'linear-gradient(160deg, rgba(20, 24, 42, 0.97) 0%, rgba(10, 12, 24, 0.99) 100%)',
-              border: '2px solid #ffd700',
-              borderRadius: '20px',
-              padding: '30px 26px',
-              boxShadow: '0 20px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(212, 175, 55, 0.25)',
-              position: 'relative',
-            }}
-          >
-            {/* Castle Header for Map */}
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '16px',
-                marginBottom: '20px',
-                borderBottom: '1px solid rgba(212, 175, 55, 0.3)',
-                paddingBottom: '16px',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                <img
-                  src="/hp-assets/anjac-logo.png"
-                  alt="ANJAC College Logo"
-                  style={{
-                    width: '46px',
-                    height: '46px',
-                    objectFit: 'contain',
-                    filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.6))',
-                  }}
-                />
-                <div>
-                  <div className="font-cinzel" style={{ fontSize: '18px', fontWeight: 900, color: '#ffd700' }}>
-                    Tournament Grounds • ANJAC PG Lab
-                  </div>
-                  <div style={{ color: '#94a3b8', fontSize: '13px', marginTop: '4px' }}>
-                    Ayya Nadar Janaki Ammal College (Autonomous), Sivakasi, Tamil Nadu
-                  </div>
-                </div>
-              </div>
-
-              <a
-                href="https://www.google.com/maps/place/Ayya+Nadar+Janaki+Ammal+College/@9.4715343,77.7487698,15.95z/data=!4m6!3m5!1s0x3b06cf85d5a9c21d:0xa3062c58f8f3bdb!8m2!3d9.4720056!4d77.7510166!16s%2Fm%2F047qr_5"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  background: 'linear-gradient(135deg, #d4af37, #ffd700)',
-                  color: '#111827',
-                  borderRadius: '8px',
-                  padding: '10px 20px',
-                  fontSize: '13px',
-                  fontWeight: 800,
-                  fontFamily: 'Cinzel, serif',
-                  textDecoration: 'none',
-                  boxShadow: '0 4px 15px rgba(212, 175, 55, 0.4)',
-                }}
-              >
-                <MapPinIcon size={15} />
-                <span>Open in Google Maps App ↗</span>
-              </a>
-            </div>
-
-            {/* Embedded Live Google Map */}
-            <div
-              className="map-embed-container"
-              style={{
-                width: '100%',
-                height: '380px',
-                borderRadius: '12px',
-                overflow: 'hidden',
-                border: '1.5px solid rgba(212, 175, 55, 0.4)',
-                boxShadow: 'inset 0 0 20px rgba(0,0,0,0.8)',
-                background: '#0a0d18',
-              }}
-            >
-              <iframe
-                title="Ayya Nadar Janaki Ammal College Location Map"
-                src={config.mapEmbedUrl || "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15746.260634687445!2d77.7487698!3d9.4715343!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b06cf85d5a9c21d%3A0xa3062c58f8f3bdb!2sAyya%20Nadar%20Janaki%20Ammal%20College!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"}
-                width="100%"
-                height="100%"
-                style={{ border: 0, width: '100%', height: '100%', display: 'block' }}
-                allowFullScreen={true}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </div>
-
-            {/* Department accreditation strip below map */}
-          </div>
         </div>
       </section>
     </div>

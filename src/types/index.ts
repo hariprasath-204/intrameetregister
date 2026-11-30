@@ -32,30 +32,6 @@ export interface Registration {
   loginId?: string; // Assigned by Admin, e.g. "LEADER-101"
   loginPassword?: string; // Assigned by Admin, e.g. "magic2026"
   preferredPassword?: string; // Participant's secret passcode created during enrolment
-  lotNumber?: string; // 3-digit Lot Number (e.g. "042" or "105") assigned on approval, used across all 3 rounds
-  isCheckedIn?: boolean;
-  arrivedAt?: string;
-  arrivedByOfficerId?: string;
-  arrivedByOfficerName?: string;
-}
-
-export interface DeskOfficer {
-  id: string; // e.g., "DESK-01"
-  name: string; // e.g., "Volunteer A"
-  password: string;
-  active: boolean;
-  createdAt: string;
-}
-
-export interface DeskAuditLog {
-  id: string;
-  teamId: string;
-  teamName: string;
-  action: 'ARRIVED' | 'NOT_ARRIVED';
-  officerId: string;
-  officerName: string;
-  timestamp: string;
-  method: 'QR_SCAN' | 'EMAIL_LOOKUP' | 'ADMIN_OVERRIDE';
 }
 
 export interface RoundConfig {
@@ -74,6 +50,7 @@ export interface RoundConfig {
   platformUrl?: string;
   submissionOpen: boolean;
   maxScore: number;
+  imageUrl?: string; // Custom level/round image (Cloudinary or local asset)
 }
 
 export interface FAQItem {

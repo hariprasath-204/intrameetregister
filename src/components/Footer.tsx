@@ -18,8 +18,8 @@ export const Footer: React.FC = () => {
     return () => unsub();
   }, [pathname]);
 
-  // Hide the public landing footer when Admin is logged in or on /admin
-  if (isAdmin || pathname?.startsWith('/admin') || pathname?.startsWith('/desk')) {
+  // Hide the footer only when on /admin
+  if (pathname?.startsWith('/admin')) {
     return null;
   }
 

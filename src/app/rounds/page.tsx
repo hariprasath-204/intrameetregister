@@ -256,7 +256,7 @@ export default function RoundsPage() {
           }}
         >
         {rounds.map((round) => {
-          const logoSrc = roundLogos[round.id] || '/hp-assets/round1-golden-snitch.png';
+          const logoSrc = round.imageUrl || roundLogos[round.id] || '/hp-assets/round1-golden-snitch.png';
 
           return (
             <div

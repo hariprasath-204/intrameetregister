@@ -21,8 +21,8 @@ export const OwlPostBanner: React.FC = () => {
     return () => unsub();
   }, [pathname]);
 
-  // Hide Owl Post Banner when Admin is logged in or on /admin
-  if (isAdmin || pathname?.startsWith('/admin') || pathname?.startsWith('/desk')) {
+  // Hide Owl Post Banner only when on /admin
+  if (pathname?.startsWith('/admin')) {
     return null;
   }
 

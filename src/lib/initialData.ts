@@ -5,8 +5,8 @@ export const INITIAL_EVENT_CONFIG: EventConfig = {
   subtitle: "Make a Record Or Break a Record",
   edition: "Department of Computer Application (UG & PG) • AYYA NADAR JANAKI AMMAL COLLEGE",
   dates: "January 10, 2026",
-  venue: "PG Lab, Ayya Nadar Janaki Ammal College",
-  mode: "Offline",
+  venue: "Online (Discord & Live Coding Platform)",
+  mode: "Online",
   registrationOpen: true,
   registrationDeadline: "2026-01-08T23:59:59Z",
   eventStartDate: "2026-01-10T09:00:00Z",
@@ -19,7 +19,7 @@ export const INITIAL_EVENT_CONFIG: EventConfig = {
   contactPhone: "+91 94420 00000",
   whatsappGroupUrl: "https://chat.whatsapp.com/anjac-codathon-2k26",
   discordUrl: "https://discord.gg/anjac-codathon",
-  mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15746.260634687445!2d77.7487698!3d9.4715343!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b06cf85d5a9c21d%3A0xa3062c58f8f3bdb!2sAyya%20Nadar%20Janaki%20Ammal%20College!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin",
+  mapEmbedUrl: "",
   faqs: [],
   contacts: [],
   prizePool: {
@@ -47,10 +47,11 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
     status: "active",
     startTime: "2026-01-10T10:00:00Z",
     endTime: "2026-01-10T11:30:00Z",
-    venue: "PG Lab, Ayya Nadar Janaki Ammal College",
+    venue: "Online (Discord & Live Coding Platform)",
     durationMinutes: 90,
     submissionOpen: true,
-    maxScore: 100
+    maxScore: 100,
+    imageUrl: "/hp-assets/round1-golden-snitch.png"
   },
   {
     id: 2,
@@ -68,10 +69,11 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
     status: "upcoming",
     startTime: "2026-01-10T12:00:00Z",
     endTime: "2026-01-10T13:30:00Z",
-    venue: "PG Lab, Ayya Nadar Janaki Ammal College",
+    venue: "Online (Discord & Live Coding Platform)",
     durationMinutes: 90,
     submissionOpen: false,
-    maxScore: 200
+    maxScore: 200,
+    imageUrl: "/hp-assets/round2-relay.png"
   },
   {
     id: 3,
@@ -89,10 +91,11 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
     status: "upcoming",
     startTime: "2026-01-10T14:30:00Z",
     endTime: "2026-01-10T17:00:00Z",
-    venue: "PG Lab, Ayya Nadar Janaki Ammal College",
+    venue: "Online (Discord & Live Coding Platform)",
     durationMinutes: 150,
     submissionOpen: false,
-    maxScore: 300
+    maxScore: 300,
+    imageUrl: "/hp-assets/round3-battle.png"
   }
 ];
 
@@ -139,10 +142,10 @@ export const INITIAL_SCHEDULE: import('../types').ScheduleItem[] = [
   {
     id: 's-1',
     time: '08:30 AM – 09:30 AM',
-    title: 'Reporting & Desk Verification',
-    desc: 'Registration desk verification, ID badges, and team confirmation.',
-    stage: 'Registration & Welcome',
-    badge: 'Arrival',
+    title: 'Online Check-in & Discord Verification',
+    desc: 'Participant online check-in, Discord server orientation, team channel setup, and briefing.',
+    stage: 'Onboarding & Welcome',
+    badge: 'Check-In',
     icon: '⚡',
     image: '/hp-assets/sched-sorting.png',
   },
