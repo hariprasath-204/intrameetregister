@@ -157,7 +157,7 @@ function RegisterForm() {
   type MemberErrors = { name: string; rollNo: string; email: string; phone: string };
   const emptyMember = (): MemberField => ({ name: '', rollNo: '', email: '', phone: '' });
   const emptyErrors = (): MemberErrors => ({ name: '', rollNo: '', email: '', phone: '' });
-  const [members, setMembers] = useState<MemberField[]>([emptyMember(), emptyMember(), emptyMember()]);
+  const [members, setMembers] = useState<MemberField[]>([emptyMember(), emptyMember()]);
   const [memberErrors, setMemberErrors] = useState<MemberErrors[]>([emptyErrors(), emptyErrors(), emptyErrors()]);
   const [leaderIdx, setLeaderIdx] = useState(0);
 
@@ -733,7 +733,7 @@ function RegisterForm() {
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(212,175,55,0.12)', border: '1px solid #d4af37', borderRadius: '8px', padding: '8px 16px', marginBottom: '24px' }}>
               <UsersIcon size={16} style={{ color: '#ffd700' }} />
               <span style={{ fontSize: '13px', color: '#ffd700', fontWeight: 700, fontFamily: 'Cinzel, serif' }}>
-                STRICTLY TEAM OF 3 · Mark one as Team Leader
+                STRICTLY TEAM OF 2 · Mark one as Team Leader
               </span>
             </div>
 

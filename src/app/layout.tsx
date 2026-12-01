@@ -8,11 +8,11 @@ import { MagicParticles } from "../components/MagicParticles";
 export const metadata: Metadata = {
   metadataBase: new URL('https://codathon2k26.vercel.app'),
   title: "Codathon 2K26 | ANJAC Department of Computer Application",
-  description: "National Level Codathon 2K26, Dept. of Computer Application (UG & PG), Ayya Nadar Janaki Ammal College (Autonomous). Teams of 3, C++ & Java, 3 rounds, real cash prizes on Jan 10, 2026!",
+  description: "National Level Codathon 2K26, Dept. of Computer Application (UG & PG), Ayya Nadar Janaki Ammal College (Autonomous). Teams of 2, C++ & Java, 3 rounds, real cash prizes on Jan 10, 2026!",
   keywords: ["Codathon 2K26", "ANJAC Codathon", "Coding Contest", "ANJAC Computer Application", "Programming Contest", "National Level Hackathon"],
   openGraph: {
     title: "Codathon 2K26 | ANJAC Department of Computer Application",
-    description: "National Level Codathon 2K26 on January 10, 2026 at PG Lab, ANJAC. Teams of 3 competing for the Grand Code Cup in C++ and Java!",
+    description: "National Level Codathon 2K26 on January 10, 2026 (Online). Teams of 2 competing for the Grand Code Cup in C++ and Java!",
     url: "https://codathon2k26.vercel.app/",
     siteName: "Codathon 2K26",
     images: [
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Codathon 2K26 | ANJAC Department of Computer Application",
-    description: "National Level Codathon 2K26 on January 10, 2026 at PG Lab, ANJAC. Teams of 3 competing in C++ and Java!",
+    description: "National Level Codathon 2K26 on January 10, 2026 (Online). Teams of 2 competing in C++ and Java!",
     images: ["/hp-assets/anjac-hero-bg.jpg"],
   },
 };

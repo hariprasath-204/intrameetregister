@@ -84,10 +84,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'UPI Transaction / UTR reference ID is required.' }, { status: 400 });
     }
 
-    // ─── 2. Strictly Exactly 3 Members Validation ─────────────────────
-    if (!Array.isArray(members) || members.length !== 3) {
+    // ─── 2. Strictly Exactly 2 Members Validation ─────────────────────
+    if (!Array.isArray(members) || members.length !== 2) {
       return NextResponse.json(
-        { error: 'A team must consist of strictly 3 members (no more, no less).' },
+        { error: 'A team must consist of strictly 2 members (no more, no less).' },
         { status: 400 }
       );
     }
@@ -107,7 +107,7 @@ export async function POST(req: Request) {
     const seenPhones = new Set<string>();
     const seenRollNos = new Set<string>();
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       const m = members[i];
       const name = sanitize(m?.name);
       const rollNo = sanitize(m?.rollNo).toUpperCase();

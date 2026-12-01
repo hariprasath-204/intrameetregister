@@ -61,7 +61,7 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
     tagline: "Team Relay Coding Round",
     description: "Survive the silent relay! Team members take turns coding sequentially without verbal communication, passing the baton to conquer complex algorithms.",
     rules: [
-      "Team Relay Coding Round: Strictly 3 members per team.",
+      "Team Relay Coding Round: Strictly 2 members per team.",
       "Silent baton-style relay coding — no talking between handovers.",
       "Languages permitted: C++ and Java.",
       "Execution time and test-case precision strictly scored."
@@ -83,7 +83,7 @@ export const INITIAL_ROUNDS: RoundConfig[] = [
     tagline: "Team Collaboration Round",
     description: "Win together! Full team collaboration to build, optimize, and defend solutions against grand algorithmic challenges and live test trials.",
     rules: [
-      "Team Collaboration Round: All 3 members collaborate together on a grand problem.",
+      "Team Collaboration Round: Both 2 members collaborate together on a grand problem.",
       "Languages permitted: C++ and Java.",
       "Full team strategy, architecture, and live debugging under pressure.",
       "Top team wins the coveted Codathon 2K26 Code Cup."
@@ -184,7 +184,7 @@ export const INITIAL_SCHEDULE: import('../types').ScheduleItem[] = [
     id: 's-5',
     time: '12:00 PM – 01:30 PM',
     title: 'Round 2: The Silent Relay',
-    desc: 'Team Relay Coding Round. 3 members per team, silent handover, passing the baton.',
+    desc: 'Team Relay Coding Round. 2 members per team, silent handover, passing the baton.',
     stage: 'Trial II',
     badge: '90 Minutes',
     icon: '🏆',
