@@ -17,6 +17,7 @@ export interface Registration {
   leaderName: string;
   leaderEmail: string;
   leaderPhone: string;
+  leaderRollNo?: string;
   college: string;
   teamSize: number; // 1 to 4
   members: TeamMember[];

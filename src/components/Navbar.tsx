@@ -29,14 +29,9 @@ export const Navbar: React.FC = () => {
     router.push('/');
   };
 
-  // Menu items: Home, Rounds, Schedule, Winning Prize, Registration Status, Contact, Enrol
+  // Menu items: Home, Enrol
   const navLinks = [
     { href: '/', label: 'Home' },
-    { href: '/rounds', label: 'Rounds' },
-    { href: '/schedule', label: 'Schedule' },
-    { href: '/prizes', label: 'Winning Prize' },
-    { href: '/ticket', label: 'Registration Status' },
-    { href: '/contact', label: 'Contact' },
     { href: '/register', label: 'Enrol' },
   ];
 

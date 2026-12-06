@@ -5,34 +5,12 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   WandIcon,
-  CheckCircleIcon,
-  DownloadIcon,
   ArrowRightIcon,
   UsersIcon,
   CopyIcon,
 } from '../../components/Icons';
-import { getEventConfig, createRegistration, getRegistrations, subscribeToStore } from '../../lib/store';
-import { EventConfig, House, TeamMember, Registration } from '../../types';
-import { downloadPassPdf } from '../../lib/pdf-download';
-
-// ─── Cloudinary upload helper ──────────────────────────────────────────────────
-async function uploadToCloudinary(file: File): Promise<string> {
-  const formData = new FormData();
-  formData.append('file', file);
-
-  const res = await fetch('/api/upload', {
-    method: 'POST',
-    body: formData,
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || 'Proof upload failed');
-  }
-
-  const data = await res.json();
-  return data.secure_url as string;
-}
+import { getEventConfig, getRegistrations, subscribeToStore } from '../../lib/store';
+import { EventConfig, House, Registration } from '../../types';
 
 // ─── Shared input style ────────────────────────────────────────────────────────
 function getInputStyle(status: 'idle' | 'valid' | 'error'): React.CSSProperties {
@@ -88,12 +66,63 @@ const validators = {
   },
 };
 
+const DEFAULT_COLLEGE_NAME = 'Ayya Nadar Janaki Ammal College, Sivakasi';
+
+// Official departments list based on https://anjac.edu.in/departments
+const ANJAC_DEPARTMENT_GROUPS: Array<{ label: string; departments: string[] }> = [
+  {
+    label: 'Undergraduate (UG) Departments',
+    departments: [
+      'Department of Computer Applications (BCA - UG)',
+      'Department of Computer Science (UG - Regular)',
+      'Department of Computer Science (UG - Self-Financed)',
+      'Department of Commerce - Computer Application (UG)',
+      'Department of Commerce (UG - Regular)',
+      'Department of Commerce (UG - Self-Financed)',
+      'Department of Commerce - Corporate Secretaryship (UG)',
+      'Department of Commerce - Professional Accounting (UG)',
+      'Department of Business Administration (BBA - UG)',
+      'Department of Mathematics (UG)',
+      'Department of Physics (UG)',
+      'Department of Chemistry (UG)',
+      'Department of Plant Biology & Plant Biotechnology (UG)',
+      'Department of Zoology (UG)',
+      'Department of Microbiology (UG)',
+      'Department of Biotechnology (UG)',
+      'Department of Economics (UG)',
+      'Department of Tamil (UG)',
+      'Department of English (UG)',
+      'Department of Hindi (UG)',
+      'Department of Visual Communication (UG)',
+      'Department of Physical Education, Health Education and Sports (UG)',
+    ],
+  },
+  {
+    label: 'Postgraduate (PG) Departments',
+    departments: [
+      'Department of Computer Application (MCA - PG)',
+      'Department of Computer Science / Data Science (PG)',
+      'Department of Commerce - Computer Application (PG)',
+      'Department of Commerce (PG)',
+      'Department of Mathematics (PG)',
+      'Department of Physics (PG)',
+      'Department of Chemistry (PG)',
+      'Department of Botany (PG)',
+      'Department of Zoology (PG)',
+      'Department of Microbiology (PG)',
+      'Department of Biotechnology (PG)',
+      'Department of Economics (PG)',
+      'Department of Tamil (PG)',
+      'Department of English (PG)',
+    ],
+  },
+];
+
 // ─── Step Indicator ────────────────────────────────────────────────────────────
 function StepIndicator({ current }: { current: number }) {
   const steps = [
     { num: 1, label: 'College & Team' },
     { num: 2, label: 'Team Members' },
-    { num: 3, label: 'Payment' },
   ];
   return (
     <div className="step-indicator-wrap" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0', marginBottom: '32px' }}>
@@ -145,10 +174,9 @@ function RegisterForm() {
   const [config, setConfig] = useState<EventConfig>(getEventConfig());
   const [step, setStep] = useState(1);
 
-  // Phase 1: College & House
+  // Phase 1: College & Department
   const [house] = useState<House>('Gryffindor'); // Assigned by admin after registration
-  const [teamName, setTeamName] = useState('');
-  const [college, setCollege] = useState('');
+  const [college, setCollege] = useState(DEFAULT_COLLEGE_NAME);
   const [department, setDepartment] = useState('');
 
   // Phase 2: Members (leader = member[0])
@@ -158,34 +186,19 @@ function RegisterForm() {
   const emptyMember = (): MemberField => ({ name: '', rollNo: '', email: '', phone: '' });
   const emptyErrors = (): MemberErrors => ({ name: '', rollNo: '', email: '', phone: '' });
   const [members, setMembers] = useState<MemberField[]>([emptyMember(), emptyMember()]);
-  const [memberErrors, setMemberErrors] = useState<MemberErrors[]>([emptyErrors(), emptyErrors(), emptyErrors()]);
+  const [memberErrors, setMemberErrors] = useState<MemberErrors[]>([emptyErrors(), emptyErrors()]);
   const [leaderIdx, setLeaderIdx] = useState(0);
 
-  // Phase 3: Payment & Passcode
-  const [transactionId, setTransactionId] = useState('');
-  const [preferredPassword, setPreferredPassword] = useState('');
-  const [paymentFile, setPaymentFile] = useState<File | null>(null);
-  const [paymentProofUrl, setPaymentProofUrl] = useState('');
-  const [uploadingImg, setUploadingImg] = useState(false);
+  // Submission & Passcode
+  const [preferredPassword] = useState('');
   const [agreeTerms, setAgreeTerms] = useState(false);
-  const [copiedUpi, setCopiedUpi] = useState(false);
   const [copiedPassId, setCopiedPassId] = useState(false);
-  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const handleCopyPassId = (text: string) => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       navigator.clipboard.writeText(text);
       setCopiedPassId(true);
       setTimeout(() => setCopiedPassId(false), 2000);
-    }
-  };
-
-  const handleDownloadPdf = async (regId: string) => {
-    setDownloadingPdf(true);
-    try {
-      await downloadPassPdf('registration-pass-card', `Codathon-Pass-${regId}`);
-    } finally {
-      setDownloadingPdf(false);
     }
   };
 
@@ -248,7 +261,7 @@ function RegisterForm() {
 
     // Recompute errors for all members in real-time to detect duplicate Roll No, Email, and Phone immediately
     const updatedErrors = [...memberErrors];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       const m = updated[i];
       let nameErr = validators.name(m.name);
       let rollErr = validators.rollNo(m.rollNo);
@@ -284,14 +297,14 @@ function RegisterForm() {
   // ── Step validation ──
   const validateStep1 = () => {
     if (!college.trim()) return 'Please enter your College / Academy name.';
-    if (!department.trim()) return 'Please enter your Department name.';
+    if (!department.trim()) return 'Please select your Department.';
     return '';
   };
 
   const validateStep2 = () => {
     const updatedErrors = [...memberErrors];
     let hasErr = false;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       const m = members[i];
       let nameErr = validators.name(m.name);
       let rollErr = validators.rollNo(m.rollNo);
@@ -347,25 +360,6 @@ function RegisterForm() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setPaymentFile(file);
-    setUploadingImg(true);
-    setErrorMsg('');
-    try {
-      const url = await uploadToCloudinary(file);
-      setPaymentProofUrl(url);
-    } catch {
-      // Fallback: store as base64 locally if Cloudinary fails
-      const reader = new FileReader();
-      reader.onload = (ev) => setPaymentProofUrl(ev.target?.result as string);
-      reader.readAsDataURL(file);
-    } finally {
-      setUploadingImg(false);
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -374,10 +368,13 @@ function RegisterForm() {
       setErrorMsg('Registrations are currently closed by the event administrators.');
       return;
     }
-    if (!transactionId.trim()) {
-      setErrorMsg('Please provide your UPI Transaction ID / UTR reference.');
+
+    const memberErr = validateStep2();
+    if (memberErr) {
+      setErrorMsg(memberErr);
       return;
     }
+
     if (!agreeTerms) {
       setErrorMsg('Please accept the Codathon Code of Conduct before completing enrolment.');
       return;
@@ -385,19 +382,15 @@ function RegisterForm() {
 
     setSubmitting(true);
     try {
-      const resolvedTeamName = teamName.trim() || `${members[leaderIdx]?.name?.trim() || 'Team'}'s Team`;
-      // Post to our secure server-side endpoint with server-side validation & 200 cap enforcement
+      // Post to our secure server-side endpoint with server-side validation
       const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          teamName: resolvedTeamName,
           college: college.trim(),
           department: department.trim(),
           members,
           leaderIndex: leaderIdx,
-          transactionId: transactionId.trim(),
-          paymentProofUrl: paymentProofUrl || undefined,
           preferredPassword: preferredPassword.trim() || undefined,
         }),
       });
@@ -440,57 +433,15 @@ function RegisterForm() {
 
   // ── Success Screen ──────────────────────────────────────────────────────────
   if (registeredTeam) {
-    return (
-      <div style={{ maxWidth: '820px', margin: '40px auto', padding: '0 20px' }}>
-        {/* Notice to download PDF */}
-        <div
-          style={{
-            background: 'linear-gradient(135deg, rgba(212,175,55,0.18), rgba(255,215,0,0.08))',
-            border: '1.5px solid #ffd700',
-            borderRadius: '12px',
-            padding: '16px 20px',
-            marginBottom: '24px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '16px',
-            flexWrap: 'wrap',
-            boxShadow: '0 0 20px rgba(255, 215, 0, 0.2)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span style={{ fontSize: '28px' }}>📥</span>
-            <div>
-              <div className="font-cinzel" style={{ color: '#ffd700', fontWeight: 800, fontSize: '15px' }}>
-                Download &amp; Save Your Registration PDF Pass
-              </div>
-              <div style={{ color: '#cbd5e1', fontSize: '12.5px', marginTop: '2px' }}>
-                Please download your official pass now or check anytime under the <strong>Registration Status</strong> menu.
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleDownloadPdf(registeredTeam.id)}
-            disabled={downloadingPdf}
-            className="btn-ww-primary"
-            style={{
-              padding: '10px 22px',
-              fontSize: '13px',
-              fontWeight: 800,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              opacity: downloadingPdf ? 0.7 : 1,
-            }}
-          >
-            <DownloadIcon size={16} />
-            <span>{downloadingPdf ? 'Generating PDF...' : 'Download PDF Pass'}</span>
-          </button>
-        </div>
+    const leaderTeamId = registeredTeam.loginId || registeredTeam.id;
+    const leaderPassword =
+      registeredTeam.loginPassword ||
+      registeredTeam.leaderRollNo ||
+      registeredTeam.notes?.match(/Leader Roll:\s*([^\s|]+)/)?.[1] ||
+      '';
 
+    return (
+      <div className="register-container" style={{ maxWidth: '820px', margin: '40px auto', padding: '0 20px' }}>
         <div id="registration-pass-card" className="parchment-scroll ticket-container" style={{ padding: '36px 32px', marginBottom: '30px' }}>
           <div className="ticket-header-row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #8c6d3b', paddingBottom: '20px', marginBottom: '24px', gap: '14px' }}>
             <div>
@@ -504,15 +455,15 @@ function RegisterForm() {
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '6px' }}>
               <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700, letterSpacing: '1px' }}>REGISTRATION ID</div>
+                <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700, letterSpacing: '1px' }}>TEAM ID</div>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginTop: '2px' }}>
                   <span className="font-cinzel" style={{ fontSize: '19px', fontWeight: 900, color: '#8b0000', letterSpacing: '1px' }}>
-                    {registeredTeam.id}
+                    {leaderTeamId}
                   </span>
                   <button
                     type="button"
-                    onClick={() => handleCopyPassId(registeredTeam.id)}
-                    title="Copy Registration ID"
+                    onClick={() => handleCopyPassId(leaderTeamId)}
+                    title="Copy Team ID"
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -535,10 +486,17 @@ function RegisterForm() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '20px' }}>
             <div>
-              <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700 }}>TEAM NAME</div>
-              <div className="font-cinzel" style={{ fontSize: '18px', fontWeight: 800, color: '#2b1f14' }}>{registeredTeam.teamName}</div>
+              <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700 }}>TEAM LEADER</div>
+              <div className="font-cinzel" style={{ fontSize: '17px', fontWeight: 800, color: '#2b1f14' }}>
+                {registeredTeam.leaderName}
+              </div>
+              {leaderPassword && (
+                <div style={{ fontSize: '12px', color: '#5c4826', fontWeight: 700, marginTop: '2px', fontFamily: 'monospace' }}>
+                  Roll No: {leaderPassword}
+                </div>
+              )}
             </div>
             <div>
               <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700 }}>COLLEGE / DEPT</div>
@@ -546,15 +504,34 @@ function RegisterForm() {
             </div>
           </div>
 
+          <div style={{ background: 'rgba(140, 109, 59, 0.12)', border: '1.5px solid #8c6d3b', borderRadius: '10px', padding: '14px 18px', marginBottom: '20px' }}>
+            <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 800, letterSpacing: '1px', marginBottom: '8px' }}>
+              TEAM LEADER CREDENTIALS
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
+              <div>
+                <span style={{ fontSize: '12px', color: '#5c4826', fontWeight: 700 }}>Leader Team ID: </span>
+                <code style={{ fontSize: '15px', fontWeight: 900, color: '#8b0000', fontFamily: 'monospace' }}>{leaderTeamId}</code>
+              </div>
+              <div>
+                <span style={{ fontSize: '12px', color: '#5c4826', fontWeight: 700 }}>Password: </span>
+                <code style={{ fontSize: '15px', fontWeight: 900, color: '#2b1f14', fontFamily: 'monospace' }}>{leaderPassword}</code>
+              </div>
+            </div>
+          </div>
+
           {registeredTeam.members.length > 0 && (
             <div style={{ borderTop: '1px dashed #8c6d3b', paddingTop: '14px', marginBottom: '20px' }}>
-              <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700, marginBottom: '6px' }}>COMPANION WIZARDS:</div>
+              <div style={{ fontSize: '11px', color: '#8c6d3b', fontWeight: 700, marginBottom: '6px' }}>TEAM MEMBERS:</div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-                {registeredTeam.members.map((m, idx) => (
-                  <span key={idx} style={{ background: 'rgba(140,109,59,0.15)', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', color: '#2b1f14', fontWeight: 600 }}>
-                    ✦ {m.name}
-                  </span>
-                ))}
+                {registeredTeam.members.map((m, idx) => {
+                  const memberRoll = m.rollNo || m.college?.match(/\(([^)]+)\)\s*$/)?.[1] || '';
+                  return (
+                    <span key={idx} style={{ background: 'rgba(140,109,59,0.15)', padding: '4px 10px', borderRadius: '4px', fontSize: '12px', color: '#2b1f14', fontWeight: 600 }}>
+                      ✦ {m.name}{memberRoll ? ` (Roll No: ${memberRoll})` : ''}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -566,57 +543,27 @@ function RegisterForm() {
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#dcfce7', border: '1.5px solid #16a34a', padding: '8px 16px', borderRadius: '8px', marginBottom: '8px' }}>
                     <span style={{ fontSize: '16px' }}>⚡</span>
                     <span style={{ fontSize: '13px', fontWeight: 800, color: '#15803d' }}>
-                      REGISTRATION & PAYMENT APPROVED BY ADMIN!
+                      REGISTRATION CONFIRMED!
                     </span>
                   </div>
                   <div style={{ fontSize: '12px', color: '#15803d', fontWeight: 600 }}>
-                    Your official pass is confirmed. Show your Registration ID at the desk on event day.
+                    Your official pass is confirmed. Show your Team ID at the desk on event day.
                   </div>
                 </div>
               ) : (
                 <div>
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#fef3c7', border: '1px solid #d97706', padding: '6px 14px', borderRadius: '6px' }}>
                     <span style={{ fontSize: '13px', fontWeight: 800, color: '#92400e', letterSpacing: '0.5px' }}>
-                      ⏳ PAYMENT: PENDING ADMIN APPROVAL (₹{registeredTeam.paymentAmount})
+                      ⏳ REGISTRATION PENDING ADMIN APPROVAL
                     </span>
-                  </div>
-                  <div style={{ fontSize: '11px', color: '#78350f', marginTop: '6px' }}>
-                    UTR / Ref: <code style={{ fontWeight: 'bold' }}>{registeredTeam.transactionId}</code>
                   </div>
                 </div>
               )}
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=HOGWARTS-VERIFY-${registeredTeam.id}`}
-                alt="Ticket QR Code" width={80} height={80}
-                style={{ border: '2px solid #8c6d3b', borderRadius: '4px' }}
-              />
-              <div style={{ fontSize: '9px', color: '#8c6d3b', marginTop: '2px', fontWeight: 600 }}>SCAN AT ENTRANCE</div>
             </div>
           </div>
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '16px' }}>
-          <button
-            onClick={() => handleDownloadPdf(registeredTeam.id)}
-            disabled={downloadingPdf}
-            className="btn-hogwarts-primary"
-            style={{ fontSize: '14px', padding: '12px 28px', display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', opacity: downloadingPdf ? 0.7 : 1 }}
-          >
-            <DownloadIcon size={16} /> {downloadingPdf ? 'Saving PDF...' : 'Download PDF Pass'}
-          </button>
-          <button
-            onClick={() => window.print()}
-            className="btn-hogwarts-secondary"
-            style={{ fontSize: '14px', padding: '12px 20px', cursor: 'pointer' }}
-          >
-            Print
-          </button>
-          <Link href={`/ticket?id=${registeredTeam.id}`} className="btn-hogwarts-secondary" style={{ fontSize: '14px', padding: '12px 24px' }}>
-            Check Registration Status
-          </Link>
           <button
             onClick={() => {
               if (confirm('Do you want to start a new enrolment form?')) {
@@ -670,11 +617,11 @@ function RegisterForm() {
 
   // ── Form Steps ──────────────────────────────────────────────────────────────
   return (
-    <div style={{ maxWidth: '820px', margin: '40px auto', padding: '0 20px' }}>
+    <div className="register-container" style={{ maxWidth: '820px', margin: '40px auto', padding: '0 20px' }}>
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: '32px' }}>
         <div style={{ fontSize: '42px', marginBottom: '8px' }}>📜</div>
-        <h1 className="font-cinzel gold-gradient-text" style={{ fontSize: '32px', fontWeight: 900 }}>
+        <h1 className="font-cinzel gold-gradient-text" style={{ fontSize: 'clamp(24px, 5vw, 32px)', fontWeight: 900 }}>
           Enrol In The Goblet of Code
         </h1>
       </div>
@@ -703,15 +650,49 @@ function RegisterForm() {
             {/* College */}
             <div style={{ marginBottom: '18px' }}>
               <label style={labelStyle}>College / Academy / University *</label>
-              <input type="text" placeholder="e.g. ANJAC - Ayya Nadar Janaki Ammal College" value={college}
-                onChange={e => setCollege(e.target.value)} style={inputStyle} />
+              <input
+                type="text"
+                placeholder={DEFAULT_COLLEGE_NAME}
+                value={college}
+                onChange={e => setCollege(e.target.value)}
+                style={inputStyle}
+              />
             </div>
 
             {/* Department */}
             <div style={{ marginBottom: '28px' }}>
               <label style={labelStyle}>Department *</label>
-              <input type="text" placeholder="e.g. B.Sc Computer Science, MCA, B.Tech IT" value={department}
-                onChange={e => setDepartment(e.target.value)} style={inputStyle} />
+              <select
+                value={department}
+                onChange={e => setDepartment(e.target.value)}
+                style={{
+                  ...inputStyle,
+                  cursor: 'pointer',
+                  color: department ? '#fff' : '#94a3b8',
+                  backgroundColor: '#0a0d18',
+                }}
+              >
+                <option value="" style={{ backgroundColor: '#0a0d18', color: '#94a3b8' }}>
+                  -- Select Your Department --
+                </option>
+                {ANJAC_DEPARTMENT_GROUPS.map(group => (
+                  <optgroup
+                    key={group.label}
+                    label={group.label}
+                    style={{ backgroundColor: '#0f1424', color: '#ffd700', fontWeight: 700 }}
+                  >
+                    {group.departments.map(dept => (
+                      <option
+                        key={dept}
+                        value={dept}
+                        style={{ backgroundColor: '#0a0d18', color: '#fff', fontWeight: 400 }}
+                      >
+                        {dept}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
             </div>
 
             <button type="button" onClick={handleNextStep} className="btn-hogwarts-primary"
@@ -723,10 +704,10 @@ function RegisterForm() {
         )}
 
         {/* ══════════════════════════════════════════════
-            PHASE 2 — Participants Details
+            PHASE 2 — Participants Details & Submit
             ══════════════════════════════════════════════ */}
         {step === 2 && (
-          <div>
+          <form onSubmit={handleSubmit}>
             <h2 className="font-cinzel" style={{ fontSize: '20px', fontWeight: 800, color: '#ffd700', marginBottom: '8px' }}>
               🧙 Phase 2 — Team Participants
             </h2>
@@ -737,7 +718,7 @@ function RegisterForm() {
               </span>
             </div>
 
-            {[0, 1, 2].map((idx) => (
+            {[0, 1].map((idx) => (
               <div
                 key={idx}
                 style={{
@@ -772,7 +753,7 @@ function RegisterForm() {
                   </button>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(210px, 100%), 1fr))', gap: '14px' }}>
                   <div>
                     <label style={labelStyle}>Full Name *</label>
                     <input
@@ -838,174 +819,9 @@ function RegisterForm() {
               </div>
             ))}
 
-            <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
-              <button type="button" onClick={() => { setStep(1); setErrorMsg(''); }}
-                style={{ flex: 1, padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '10px', color: '#cbd5e1', cursor: 'pointer', fontSize: '14px', fontFamily: 'Cinzel, serif' }}>
-                ← Back
-              </button>
-              <button type="button" onClick={handleNextStep} className="btn-hogwarts-primary" style={{ flex: 2, padding: '12px', fontSize: '15px' }}>
-                <ArrowRightIcon size={18} /><span>Continue to Payment →</span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* ══════════════════════════════════════════════
-            PHASE 3 — Payment
-            ══════════════════════════════════════════════ */}
-        {step === 3 && (
-          <form onSubmit={handleSubmit}>
-            <h2 className="font-cinzel" style={{ fontSize: '20px', fontWeight: 800, color: '#ffd700', marginBottom: '8px' }}>
-              💳 Phase 3 — Entry Fee Payment
-            </h2>
-            <div style={{ marginBottom: '24px' }}>
-              <span style={{ background: 'rgba(212,175,55,0.15)', border: '1px solid #d4af37', color: '#ffd700', padding: '4px 14px', borderRadius: '9999px', fontSize: '13px', fontWeight: 800 }} suppressHydrationWarning>
-                Entry Fee: ₹{config.entryFee}
-              </span>
-            </div>
-
-            {/* QR + UPI Details */}
-            <div className="payment-qr-wrap" style={{ background: 'rgba(0,0,0,0.45)', border: '1.5px solid rgba(212,175,55,0.4)', borderRadius: '16px', padding: '24px', display: 'flex', flexWrap: 'wrap', gap: '28px', alignItems: 'center', justifyContent: 'center', marginBottom: '24px' }}>
-              <div style={{ textAlign: 'center', flexShrink: 0, width: '100%', maxWidth: '280px' }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={config.qrCodeUrl || "/hp-assets/navi-upi-qr.jpg"}
-                  alt="Navi UPI Payment QR"
-                  className="upi-qr-image"
-                  style={{
-                    width: '100%',
-                    maxWidth: '260px',
-                    height: 'auto',
-                    borderRadius: '12px',
-                    border: '3px solid #ffd700',
-                    background: '#fff',
-                    padding: '8px',
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
-                  }}
-                />
-                <div style={{ fontSize: '12px', color: '#ffd700', marginTop: '10px', fontWeight: 700, letterSpacing: '0.5px' }}>
-                  SCAN WITH ANY UPI APP (GPay / PhonePe / Paytm / Navi)
-                </div>
-              </div>
-              <div style={{ flex: '1 1 260px', minWidth: '0', width: '100%' }}>
-                <div style={{ fontSize: '14px', color: '#cbd5e1', marginBottom: '10px' }}>
-                  <strong style={{ color: '#ffd700' }}>Payee Name:</strong> {config.upiPayeeName || "MAGESHWARAN B"}
-                </div>
-                <div style={{ fontSize: '14px', color: '#cbd5e1', marginBottom: '12px', wordBreak: 'break-all' }}>
-                  <strong style={{ color: '#ffd700' }}>Official UPI ID:</strong>{' '}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
-                    <code style={{ color: '#ffd700', background: 'rgba(0,0,0,0.6)', border: '1px solid rgba(212,175,55,0.4)', padding: '6px 12px', borderRadius: '6px', fontSize: '14px', fontWeight: 'bold' }}>
-                      {config.upiId || "8508730390-1@nyes"}
-                    </code>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const upiToCopy = config.upiId || "8508730390-1@nyes";
-                        navigator.clipboard?.writeText(upiToCopy);
-                        setCopiedUpi(true);
-                        setTimeout(() => setCopiedUpi(false), 2500);
-                      }}
-                      style={{
-                        background: copiedUpi ? '#15803d' : 'rgba(212,175,55,0.15)',
-                        border: '1px solid #ffd700',
-                        color: copiedUpi ? '#fff' : '#ffd700',
-                        borderRadius: '6px',
-                        padding: '6px 12px',
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
-                    >
-                      {copiedUpi ? '✓ Copied!' : '📋 Copy UPI ID'}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Direct One-Click Google Pay / UPI App Button */}
-                <div style={{ margin: '16px 0 12px' }}>
-                  <a
-                    href={`upi://pay?pa=${encodeURIComponent(config.upiId || "8508730390-1@nyes")}&pn=${encodeURIComponent(config.upiPayeeName || "MAGESHWARAN B")}&am=${config.entryFee || 150}&cu=INR&tn=${encodeURIComponent(`Codathon 2K26 - ${teamName.trim() || 'Team'}`)}`}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '10px',
-                      width: '100%',
-                      background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-                      border: '1.5px solid #34d399',
-                      borderRadius: '10px',
-                      padding: '12px 18px',
-                      color: '#ffffff',
-                      fontSize: '14px',
-                      fontWeight: 800,
-                      textDecoration: 'none',
-                      boxShadow: '0 4px 18px rgba(16, 185, 129, 0.35)',
-                      fontFamily: 'Cinzel, serif',
-                      letterSpacing: '0.5px',
-                    }}
-                  >
-                    <span>⚡ Pay ₹{config.entryFee || 150} via Google Pay / UPI App</span>
-                  </a>
-                  <div style={{ fontSize: '11px', color: '#94a3b8', textAlign: 'center', marginTop: '6px' }}>
-                    Tap above on mobile to open Google Pay, PhonePe, Paytm, or BHIM directly
-                  </div>
-                </div>
-
-                <div style={{ background: 'rgba(212,175,55,0.08)', border: '1px solid rgba(212,175,55,0.25)', borderRadius: '8px', padding: '12px 14px', marginTop: '8px' }}>
-                  <p style={{ fontSize: '12.5px', color: '#e2e8f0', lineHeight: 1.6, margin: 0 }} suppressHydrationWarning>
-                    1. Tap the green button on your phone or scan the QR code.<br />
-                    2. Complete the payment in your UPI app.<br />
-                    3. Copy the <strong>12-digit UPI Reference / UTR Number</strong> from your payment receipt and paste it below.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Transaction ID & Custom Team Passcode */}
-            <div style={{ marginBottom: '20px' }}>
-              <div>
-                <label style={labelStyle}>UPI Transaction ID / UTR Number *</label>
-                <input type="text" required placeholder="e.g. 429810293847" value={transactionId}
-                  onChange={e => setTransactionId(e.target.value)}
-                  style={{ ...inputStyle, fontFamily: 'monospace' }} />
-              </div>
-            </div>
-
-            {/* Payment Screenshot → Cloudinary */}
-            <div style={{ marginBottom: '24px' }}>
-              <label style={labelStyle}>Payment Screenshot *</label>
-              <div style={{ background: 'rgba(0,0,0,0.4)', border: '2px dashed rgba(212,175,55,0.4)', borderRadius: '12px', padding: '24px', textAlign: 'center', position: 'relative' }}>
-                <input
-                  type="file" accept="image/*" onChange={handleFileSelect}
-                  style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%' }}
-                />
-                {uploadingImg ? (
-                  <div style={{ color: '#ffd700', fontSize: '14px' }}>☁️ Uploading to cloud…</div>
-                ) : paymentProofUrl ? (
-                  <div>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={paymentProofUrl} alt="Payment proof" style={{ maxHeight: '140px', borderRadius: '8px', border: '2px solid #4ade80', marginBottom: '8px' }} />
-                    <div style={{ color: '#4ade80', fontSize: '13px', fontWeight: 700 }}>✓ Screenshot uploaded successfully</div>
-                    {paymentProofUrl.startsWith('https://res.cloudinary') && (
-                      <div style={{ color: '#64748b', fontSize: '11px', marginTop: '4px' }}>Stored securely on Cloudinary</div>
-                    )}
-                  </div>
-                ) : (
-                  <div>
-                    <div style={{ fontSize: '32px', marginBottom: '8px' }}>📸</div>
-                    <div style={{ color: '#94a3b8', fontSize: '14px' }}>Click or drag to upload payment screenshot</div>
-                    <div style={{ color: '#64748b', fontSize: '12px', marginTop: '4px' }}>JPG, PNG, WEBP — max 10MB</div>
-                  </div>
-                )}
-              </div>
-            </div>
-
             {/* Privacy Note */}
             <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(212,175,55,0.2)', borderRadius: '10px', padding: '12px 16px', marginBottom: '16px', fontSize: '12px', color: '#94a3b8', lineHeight: 1.6 }}>
-              🛡️ <strong style={{ color: '#cbd5e1' }}>Privacy Notice:</strong> We collect only necessary details (student names, department, college, email, phone, and payment transaction reference) exclusively for event accreditation, score tracking, and certificate issuance by the Department of Computer Application, ANJAC. We never share or sell participant data.
+              🛡️ <strong style={{ color: '#cbd5e1' }}>Privacy Notice:</strong> We collect only necessary details (student names, department, college, email, and phone) exclusively for event accreditation, score tracking, and certificate issuance by the Department of Computer Application, ANJAC. We never share or sell participant data.
             </div>
 
             {/* Terms / Code of Conduct Checkbox */}
@@ -1022,17 +838,17 @@ function RegisterForm() {
                 style={{ marginTop: '3px', width: '16px', height: '16px', accentColor: '#ffd700', cursor: 'pointer' }}
               />
               <span style={{ fontSize: '13px', color: '#cbd5e1', lineHeight: 1.5 }}>
-                I agree to the Codathon 2K26 Code of Conduct and confirm that all details provided are accurate and the UPI transaction reference is genuine.
+                I agree to the Codathon 2K26 Code of Conduct and confirm that all details provided are accurate.
               </span>
             </label>
 
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <button type="button" onClick={() => { setStep(2); setErrorMsg(''); }}
+            <div className="form-actions-row" style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+              <button type="button" onClick={() => { setStep(1); setErrorMsg(''); }}
                 style={{ flex: 1, padding: '12px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '10px', color: '#cbd5e1', cursor: 'pointer', fontSize: '14px', fontFamily: 'Cinzel, serif' }}>
                 ← Back
               </button>
-              <button type="submit" disabled={submitting || uploadingImg} className="btn-hogwarts-primary"
-                style={{ flex: 2, padding: '13px 20px', fontSize: '15px', opacity: submitting || uploadingImg ? 0.7 : 1 }}>
+              <button type="submit" disabled={submitting} className="btn-hogwarts-primary"
+                style={{ flex: 2, padding: '13px 20px', fontSize: '15px', opacity: submitting ? 0.7 : 1 }}>
                 <WandIcon size={20} />
                 <span>{submitting ? 'Sealing Enrolment Charm…' : 'Cast Spell & Complete Enrolment ✨'}</span>
               </button>
@@ -1048,6 +864,7 @@ function RegisterForm() {
 export default function RegisterPage() {
   return (
     <div
+      className="register-page-wrap"
       style={{
         minHeight: '100vh',
         backgroundImage: `radial-gradient(ellipse at center top, rgba(5,7,18,0.68) 0%, rgba(4,5,14,0.82) 60%, rgba(3,4,10,0.93) 100%), url('/hp-assets/enrol-bg.jpg')`,

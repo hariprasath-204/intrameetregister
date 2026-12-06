@@ -23,6 +23,19 @@ export default function HomePage() {
       setConfig(getEventConfig());
     };
     loadData();
+
+    fetch('/api/event-config')
+      .then(res => res.json())
+      .then(data => {
+        if (data.config) {
+          setConfig(data.config);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('hogwarts_event_config', JSON.stringify(data.config));
+          }
+        }
+      })
+      .catch(() => {});
+
     const unsub = subscribeToStore(loadData);
     return () => unsub();
   }, []);
@@ -33,6 +46,7 @@ export default function HomePage() {
           HERO LANDING PAGE — ANJAC Parchment Crest + Codathon 2K26
           ================================================================ */}
       <section
+        className="hero-section-pad"
         style={{
           position: 'relative',
           padding: '80px 20px 90px',
@@ -90,7 +104,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 3. National Level Codathon */}
+          {/* 3. One Day IntraCodathon Meet */}
           <div style={{ marginBottom: '24px' }}>
             <span
               className="font-cinzel"
@@ -105,7 +119,7 @@ export default function HomePage() {
                 paddingBottom: '4px',
               }}
             >
-              ✦ NATIONAL LEVEL CODATHON ✦
+              ✦ ONE DAY INTRACODATHON MEET ✦
             </span>
           </div>
 
@@ -159,6 +173,7 @@ export default function HomePage() {
           >
             {/* Left ornamental divider */}
             <div
+              className="date-ornament-line"
               style={{
                 flex: 1,
                 height: '2px',
@@ -167,6 +182,7 @@ export default function HomePage() {
             />
 
             <div
+              className="hero-date-pill"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -176,16 +192,17 @@ export default function HomePage() {
                 boxShadow: '0 0 25px rgba(255, 215, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.8)',
                 padding: '12px 28px',
                 borderRadius: '12px',
+                maxWidth: '100%',
               }}
             >
-              <CalendarIcon size={22} style={{ color: '#ffd700' }} />
+              <CalendarIcon size={22} style={{ color: '#ffd700', flexShrink: 0 }} />
               <span
                 className="font-cinzel"
                 style={{
                   color: '#ffd700',
-                  fontSize: 'clamp(15px, 2vw, 20px)',
+                  fontSize: 'clamp(14px, 2vw, 20px)',
                   fontWeight: 900,
-                  letterSpacing: '2.5px',
+                  letterSpacing: '2px',
                   textShadow: '0 0 12px rgba(255, 215, 0, 0.5)',
                 }}
               >
@@ -195,6 +212,7 @@ export default function HomePage() {
 
             {/* Right ornamental divider */}
             <div
+              className="date-ornament-line"
               style={{
                 flex: 1,
                 height: '2px',
@@ -204,10 +222,10 @@ export default function HomePage() {
           </div>
 
           {/* Enrol Call To Action Button */}
-          <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'center' }}>
+          <div style={{ marginTop: '32px', display: 'flex', justifyContent: 'center', padding: '0 12px' }}>
             <Link
               href="/register"
-              className="btn-ww-primary"
+              className="btn-ww-primary hero-cta-btn"
               style={{
                 fontSize: '15px',
                 padding: '16px 42px',
@@ -225,124 +243,6 @@ export default function HomePage() {
               <WandIcon size={18} />
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* ─── FAQ & Real College Map Section ─── */}
-      <section
-        id="contact"
-        style={{
-          position: 'relative',
-          padding: '90px 20px 100px',
-          backgroundImage: `radial-gradient(ellipse at 50% 20%, rgba(10, 14, 26, 0.88) 0%, rgba(4, 6, 14, 0.98) 85%), url('/hp-assets/rounds-bg.jpg')`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundAttachment: 'fixed',
-          borderTop: '2px solid rgba(212, 175, 55, 0.35)',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Subtle magical vignette ambient glow */}
-        <div
-          style={{
-            position: 'absolute',
-            top: '-150px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: '600px',
-            height: '300px',
-            background: 'radial-gradient(circle, rgba(255, 215, 0, 0.12) 0%, transparent 70%)',
-            pointerEvents: 'none',
-          }}
-        />
-
-        <div style={{ maxWidth: '1140px', margin: '0 auto', position: 'relative', zIndex: 10 }}>
-          {/* Section Header */}
-          <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-            <h2
-              className="font-cinzel gold-gradient-text"
-              style={{
-                fontSize: 'clamp(28px, 4.5vw, 44px)',
-                fontWeight: 900,
-                letterSpacing: '1px',
-                textShadow: '0 4px 18px rgba(0,0,0,0.9)',
-              }}
-            >
-              Frequently Asked Questions
-            </h2>
-            <p
-              style={{
-                color: '#e2d3b3',
-                fontSize: '14.5px',
-                fontFamily: "'Playfair Display', Georgia, serif",
-                fontStyle: 'italic',
-                maxWidth: '680px',
-                margin: '8px auto 0',
-                lineHeight: 1.6,
-              }}
-            >
-              Everything you must know before participating in Codathon 2K26.
-            </p>
-          </div>
-
-          {/* FAQ Parchment Grid (only rendered if FAQs are added by admin) */}
-          {config.faqs && config.faqs.length > 0 && (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-                gap: '22px',
-                marginBottom: '60px',
-              }}
-            >
-              {config.faqs.map((item, idx) => (
-                <div
-                  key={item.id || idx}
-                  style={{
-                    background: 'linear-gradient(145deg, rgba(16, 20, 36, 0.95) 0%, rgba(9, 12, 22, 0.98) 100%)',
-                    border: '1.5px solid rgba(212, 175, 55, 0.35)',
-                    borderRadius: '16px',
-                    padding: '24px 22px',
-                    boxShadow: '0 10px 30px rgba(0, 0, 0, 0.6), 0 0 15px rgba(212, 175, 55, 0.1)',
-                    position: 'relative',
-                    transition: 'transform 0.2s ease, border-color 0.2s ease',
-                  }}
-                >
-                  {/* Gold corner accent */}
-                  <div style={{ position: 'absolute', top: '8px', right: '12px', fontSize: '10px', color: '#ffd700', opacity: 0.6 }}>✦</div>
-
-                  <div
-                    className="font-cinzel"
-                    style={{
-                      fontSize: '14.5px',
-                      fontWeight: 800,
-                      color: '#ffd700',
-                      marginBottom: '10px',
-                      lineHeight: 1.45,
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      gap: '8px',
-                    }}
-                  >
-                    <span style={{ color: '#ffd700', flexShrink: 0 }}>⚡</span>
-                    <span>{item.question}</span>
-                  </div>
-                  <p
-                    style={{
-                      color: '#cbd5e1',
-                      fontSize: '13.5px',
-                      lineHeight: 1.65,
-                      margin: 0,
-                      paddingLeft: '22px',
-                    }}
-                  >
-                    {item.answer}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-
         </div>
       </section>
     </div>

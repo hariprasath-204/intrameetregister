@@ -4,12 +4,23 @@
  */
 
 const PROJECT_ID =
-  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'codathon-28c2d';
+  process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID ||
+  process.env.VITE_FIREBASE_PROJECT_ID ||
+  '';
 const API_KEY =
   process.env.NEXT_PUBLIC_FIREBASE_API_KEY ||
-  'AIzaSyAINlD2wPBpVCDw9eB6cCHrwl1-bBOfdMU';
+  process.env.VITE_FIREBASE_API_KEY ||
+  '';
 const BASE =
   `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
+
+function assertConfigured() {
+  if (!PROJECT_ID || !API_KEY) {
+    throw new Error(
+      'Missing Firebase configuration: set NEXT_PUBLIC_FIREBASE_PROJECT_ID and NEXT_PUBLIC_FIREBASE_API_KEY in .env'
+    );
+  }
+}
 
 // ── Type converters ───────────────────────────────────────────────────────────
 
@@ -72,6 +83,7 @@ function fromDoc(fields: Record<string, unknown>) {
 export async function restGetCollection(
   col: string
 ): Promise<Array<Record<string, unknown>>> {
+  assertConfigured();
   const url = `${BASE}/${col}?key=${API_KEY}&pageSize=500`;
   const res = await fetch(url, { cache: 'no-store' });
   if (!res.ok) throw new Error(`Firestore GET ${col} failed: ${await res.text()}`);
@@ -88,6 +100,7 @@ export async function restGetDoc(
   col: string,
   docId: string
 ): Promise<Record<string, unknown> | null> {
+  assertConfigured();
   const url = `${BASE}/${col}/${docId}?key=${API_KEY}`;
   const res = await fetch(url, { cache: 'no-store' });
   if (res.status === 404) return null;
@@ -106,6 +119,7 @@ export async function restSetDoc(
   docId: string,
   data: Record<string, unknown>
 ): Promise<void> {
+  assertConfigured();
   const url = `${BASE}/${col}/${docId}?key=${API_KEY}`;
   const res = await fetch(url, {
     method: 'PATCH',
@@ -121,6 +135,7 @@ export async function restQueryWhere(
   field: string,
   value: string
 ): Promise<Array<Record<string, unknown>>> {
+  assertConfigured();
   const url = `${BASE}:runQuery?key=${API_KEY}`;
   const body = {
     structuredQuery: {

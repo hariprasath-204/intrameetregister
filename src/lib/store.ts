@@ -290,6 +290,11 @@ export const saveEventConfig = (config: EventConfig): void => {
   if (isBrowser) {
     localStorage.setItem(STORAGE_KEYS.EVENT_CONFIG, JSON.stringify(config));
     notifyListeners();
+    fetch('/api/event-config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(sanitizeForFirestore(config)),
+    }).catch(err => console.warn('Event config API save note:', err));
   }
   saveToFirestore('events', 'config', config);
 };

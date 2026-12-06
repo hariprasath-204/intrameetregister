@@ -45,6 +45,7 @@ export const Footer: React.FC = () => {
       />
 
       <div
+        className="footer-inner-pad"
         style={{
           width: '100%',
           padding: '44px 36px 28px',
@@ -162,78 +163,6 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
-                  href="/rounds"
-                  style={{
-                    color: '#d1d5db',
-                    textDecoration: 'none',
-                    transition: 'color 0.2s',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    fontFamily: 'Cinzel, serif',
-                  }}
-                  className="hover:text-yellow-400"
-                >
-                  <span style={{ color: '#ffd700' }}>✦</span>
-                  Rounds
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/schedule"
-                  style={{
-                    color: '#d1d5db',
-                    textDecoration: 'none',
-                    transition: 'color 0.2s',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    fontFamily: 'Cinzel, serif',
-                  }}
-                  className="hover:text-yellow-400"
-                >
-                  <span style={{ color: '#ffd700' }}>✦</span>
-                  Schedule
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/prizes"
-                  style={{
-                    color: '#d1d5db',
-                    textDecoration: 'none',
-                    transition: 'color 0.2s',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    fontFamily: 'Cinzel, serif',
-                  }}
-                  className="hover:text-yellow-400"
-                >
-                  <span style={{ color: '#ffd700' }}>✦</span>
-                  Winning Prize
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/ticket"
-                  style={{
-                    color: '#d1d5db',
-                    textDecoration: 'none',
-                    transition: 'color 0.2s',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    fontFamily: 'Cinzel, serif',
-                  }}
-                  className="hover:text-yellow-400"
-                >
-                  <span style={{ color: '#ffd700' }}>✦</span>
-                  Registration Status
-                </Link>
-              </li>
-              <li>
-                <Link
                   href="/register"
                   style={{
                     color: '#ffd700',
@@ -249,24 +178,6 @@ export const Footer: React.FC = () => {
                 >
                   <span style={{ color: '#ffd700' }}>⚡</span>
                   Enrol Now
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  style={{
-                    color: '#d1d5db',
-                    textDecoration: 'none',
-                    transition: 'color 0.2s',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    fontFamily: 'Cinzel, serif',
-                  }}
-                  className="hover:text-yellow-400"
-                >
-                  <span style={{ color: '#ffd700' }}>✦</span>
-                  Contact &amp; Map
                 </Link>
               </li>
             </ul>

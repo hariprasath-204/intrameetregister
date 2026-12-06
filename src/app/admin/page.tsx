@@ -55,8 +55,29 @@ import {
   setAdminAuth,
   subscribeToStore
 } from '../../lib/store';
-import { EventConfig, RoundConfig, Announcement, HouseScore, Registration, House, ScheduleItem, PrizePosition, HouseCupDailyQuestion, HouseCupConfig } from '../../types';
+import { EventConfig, RoundConfig, Announcement, HouseScore, Registration, TeamMember, House, ScheduleItem, PrizePosition, HouseCupDailyQuestion, HouseCupConfig } from '../../types';
 import { INITIAL_EVENT_CONFIG, INITIAL_ROUNDS, INITIAL_HOUSES, INITIAL_ANNOUNCEMENTS, INITIAL_REGISTRATIONS, INITIAL_SCHEDULE, INITIAL_PRIZES, INITIAL_HOUSE_CUP_QUESTIONS, INITIAL_HOUSE_CUP_CONFIG } from '../../lib/initialData';
+
+function getLeaderRoll(reg: Registration): string {
+  return (
+    reg.leaderRollNo ||
+    reg.loginPassword ||
+    reg.notes?.match(/Leader Roll:\s*([^\s|]+)/)?.[1] ||
+    ''
+  );
+}
+
+function getMemberRoll(member: TeamMember): string {
+  return member.rollNo || member.college?.match(/\(([^)]+)\)\s*$/)?.[1] || '';
+}
+
+function splitCollegeDept(collegeStr: string): { collegeName: string; deptName: string } {
+  const parts = (collegeStr || '').split(/\s+—\s+/);
+  if (parts.length >= 2) {
+    return { collegeName: parts[0].trim(), deptName: parts.slice(1).join(' — ').trim() };
+  }
+  return { collegeName: (collegeStr || '').trim(), deptName: '' };
+}
 
 export default function AdminPage() {
   const router = useRouter();
@@ -85,6 +106,9 @@ export default function AdminPage() {
   // Search & filter
   const [regFilter, setRegFilter] = useState<'all' | 'pending' | 'verified' | 'rejected' | 'blocked'>('all');
   const [regSearch, setRegSearch] = useState('');
+  const [selectedRegId, setSelectedRegId] = useState<string>('');
+  const [refreshingRegs, setRefreshingRegs] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [previewProof, setPreviewProof] = useState<string | null>(null);
   const [selectedTeamModal, setSelectedTeamModal] = useState<Registration | null>(null);
 
@@ -183,6 +207,19 @@ export default function AdminPage() {
         }
       })
       .catch(err => console.warn('Admin registrations fetch note:', err));
+
+    // Fetch live event config from Firestore via server API
+    fetch('/api/event-config')
+      .then(res => res.json())
+      .then(data => {
+        if (data.config) {
+          setConfig(data.config);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('hogwarts_event_config', JSON.stringify(data.config));
+          }
+        }
+      })
+      .catch(err => console.warn('Admin event config fetch note:', err));
 
     const unsub = subscribeToStore(load);
     return () => unsub();
@@ -285,32 +322,73 @@ export default function AdminPage() {
     triggerToast('Owl dispatched! Announcement is now live.');
   };
 
-  // Export Roster to CSV
-  const handleExportCSV = () => {
-    const headers = ['Registration ID', 'Team Name', 'Leader Name', 'Leader Email', 'Leader Phone', 'College', 'Team Size', 'Payment Status', 'Fee Paid', 'UTR Reference', 'Registered At'];
-    const rows = registrations.map(r => [
-      r.id,
-      `"${r.teamName.replace(/"/g, '""')}"`,
-      `"${r.leaderName.replace(/"/g, '""')}"`,
-      r.leaderEmail,
-      r.leaderPhone,
-      `"${r.college.replace(/"/g, '""')}"`,
-      r.teamSize,
-      r.paymentStatus,
-      r.paymentAmount,
-      r.transactionId,
-      r.registeredAt,
-    ]);
+  const refreshLiveRegistrations = async () => {
+    setRefreshingRegs(true);
+    try {
+      const res = await fetch('/api/admin/registrations');
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.registrations)) {
+        setRegistrations(data.registrations);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('hogwarts_registrations', JSON.stringify(data.registrations));
+        }
+        triggerToast('Live participant details refreshed.');
+      }
+    } catch {
+      triggerToast('Failed to refresh live details.');
+    } finally {
+      setRefreshingRegs(false);
+    }
+  };
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+  // Export Roster to CSV (exact codathan_teams_template format)
+  const handleExportCSV = () => {
+    const csvEscape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const headers = [
+      'Team ID',
+      'College / Institution Name',
+      'Department',
+      'Member 1 Name',
+      'Member 1 Roll No',
+      'Member 1 Email',
+      'Member 1 Mobile',
+      'Member 2 Name',
+      'Member 2 Roll No',
+      'Member 2 Email',
+      'Member 2 Mobile',
+    ];
+    const sorted = [...registrations].sort((a, b) => (a.id || '').localeCompare(b.id || ''));
+    const rows = sorted.map(r => {
+      const { collegeName, deptName } = splitCollegeDept(r.college);
+      const leaderRoll = getLeaderRoll(r);
+      const m2 = (r.members || [])[0];
+      const m2Roll = m2 ? getMemberRoll(m2) : '';
+      return [
+        csvEscape(r.id),
+        csvEscape(collegeName),
+        csvEscape(deptName),
+        csvEscape(r.leaderName),
+        csvEscape(leaderRoll),
+        csvEscape(r.leaderEmail),
+        csvEscape(r.leaderPhone),
+        csvEscape(m2?.name || ''),
+        csvEscape(m2Roll),
+        csvEscape(m2?.email || ''),
+        csvEscape(m2?.phone || ''),
+      ];
+    });
+
+    const csvString = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `hogwarts_codathon_participants_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `codathon_teams_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     link.remove();
-    triggerToast('Participant roster exported to CSV!');
+    URL.revokeObjectURL(url);
+    triggerToast('Team roster exported in template CSV format!');
   };
 
   // If NOT Authenticated, show redirecting state
@@ -329,7 +407,12 @@ export default function AdminPage() {
     if (regFilter !== 'all' && r.paymentStatus !== regFilter) return false;
     if (regSearch.trim()) {
       const q = regSearch.toLowerCase();
-      return r.teamName.toLowerCase().includes(q) || r.leaderName.toLowerCase().includes(q) || r.id.toLowerCase().includes(q) || r.transactionId.toLowerCase().includes(q);
+      return (
+        r.leaderName.toLowerCase().includes(q) ||
+        r.id.toLowerCase().includes(q) ||
+        getLeaderRoll(r).toLowerCase().includes(q) ||
+        (r.members || []).some(m => m.name.toLowerCase().includes(q) || getMemberRoll(m).toLowerCase().includes(q))
+      );
     }
     return true;
   });
@@ -342,16 +425,57 @@ export default function AdminPage() {
   const adminTabs = [
     { id: 'overview', icon: '📊', label: 'Dashboard' },
     { id: 'registrations', icon: '🎟️', label: 'Registrations & Desk', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
-    { id: 'rounds', icon: '⚡', label: '3 Trials Controller' },
-    { id: 'event', icon: '📅', label: 'Venue & FAQ' },
-    { id: 'schedule', icon: '⏳', label: 'Timeline' },
-    { id: 'prizes', icon: '🏅', label: 'Prizes' },
-    { id: 'announcements', icon: '🦉', label: 'Owl Posts' },
+    { id: 'event', icon: '⚙️', label: 'Config Settings' },
     { id: 'contacts', icon: '📞', label: 'Contacts' },
   ];
 
   return (
-    <div style={{ width: '100%', minHeight: '100vh', background: '#05070f', display: 'flex', position: 'relative' }}>
+    <div className="admin-shell" style={{ width: '100%', minHeight: '100vh', background: '#05070f', display: 'flex', position: 'relative' }}>
+      {/* Mobile Admin Header */}
+      <div className="admin-mobile-header">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+          <div
+            style={{
+              width: '34px',
+              height: '34px',
+              borderRadius: '50%',
+              background: 'linear-gradient(135deg, #d4af37, #996515)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '16px',
+              border: '1.5px solid #ffd700',
+              flexShrink: 0,
+            }}
+          >
+            🧙‍♂️
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="font-cinzel" style={{ fontSize: '13px', fontWeight: 800, color: '#ffd700', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              Admin Portal
+            </div>
+            <div style={{ fontSize: '10px', color: '#94a3b8' }}>Mageshwaran B</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(!mobileNavOpen)}
+          style={{
+            background: 'rgba(212, 175, 55, 0.14)',
+            border: '1px solid rgba(212, 175, 55, 0.5)',
+            color: '#ffd700',
+            borderRadius: '8px',
+            padding: '7px 12px',
+            fontSize: '12px',
+            fontFamily: 'Cinzel, serif',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          {mobileNavOpen ? '✕ Close' : '☰ Menu'}
+        </button>
+      </div>
+
       {/* Toast Notification */}
       {toast && (
         <div
@@ -370,10 +494,11 @@ export default function AdminPage() {
             alignItems: 'center',
             gap: '10px',
             fontSize: '13px',
+            maxWidth: 'calc(100vw - 40px)',
           }}
           className="font-cinzel"
         >
-          <SparklesIcon size={16} style={{ color: '#ffd700' }} />
+          <SparklesIcon size={16} style={{ color: '#ffd700', flexShrink: 0 }} />
           <span>{toast}</span>
         </div>
       )}
@@ -381,6 +506,7 @@ export default function AdminPage() {
       {/* Main Admin Two-Column Full Layout: Left Vertical Fixed Sidebar + Right Full Content Box */}
       {/* Left Static Menu: Single clean sidebar directly */}
       <aside
+        className={`admin-sidebar ${mobileNavOpen ? 'is-open' : 'is-closed'}`}
         style={{
           width: '260px',
           minWidth: '260px',
@@ -401,6 +527,7 @@ export default function AdminPage() {
       >
         {/* User Profile Header */}
         <div
+          className="admin-sidebar-profile"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -478,13 +605,16 @@ export default function AdminPage() {
             {[
               { id: 'overview', icon: '📊', label: 'Dashboard' },
               { id: 'registrations', icon: '🎟️', label: 'Registrations', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
-              { id: 'rounds', icon: '⚡', label: '3 Trials Controller' },
+              { id: 'event', icon: '⚙️', label: 'Config Settings' },
             ].map((t) => {
               const isActive = activeTab === t.id;
               return (
                 <button
                   key={t.id}
-                  onClick={() => setActiveTab(t.id as any)}
+                  onClick={() => {
+                    setActiveTab(t.id as any);
+                    setMobileNavOpen(false);
+                  }}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -551,83 +681,7 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* Group 2: EVENT CONTENT & SETUP */}
-        <div>
-          <div
-            style={{
-              fontSize: '9.5px',
-              color: '#8c6d3b',
-              fontWeight: 800,
-              letterSpacing: '1.5px',
-              padding: '3px 8px',
-              fontFamily: 'Cinzel, serif',
-              textTransform: 'uppercase',
-            }}
-          >
-            Event Setup
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '3px' }}>
-            {[
-              { id: 'event', icon: '📅', label: 'Venue & FAQ' },
-              { id: 'schedule', icon: '⏳', label: 'Timeline' },
-              { id: 'prizes', icon: '🏅', label: 'Prizes' },
-            ].map((t) => {
-              const isActive = activeTab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setActiveTab(t.id as any)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '8px',
-                    width: '100%',
-                    background: isActive
-                      ? 'linear-gradient(135deg, #d4af37 0%, #b8860b 100%)'
-                      : 'transparent',
-                    color: isActive ? '#0a0d18' : '#cbd5e1',
-                    border: isActive
-                      ? '1px solid #ffd700'
-                      : '1px solid transparent',
-                    borderRadius: '8px',
-                    padding: '8px 10px',
-                    fontSize: '12px',
-                    fontFamily: 'Cinzel, serif',
-                    fontWeight: isActive ? 800 : 600,
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    transition: 'all 0.15s ease',
-                    boxShadow: isActive
-                      ? '0 3px 14px rgba(255, 215, 0, 0.35)'
-                      : 'none',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isActive) {
-                      e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
-                      e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.3)';
-                      e.currentTarget.style.color = '#ffd700';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isActive) {
-                      e.currentTarget.style.background = 'transparent';
-                      e.currentTarget.style.borderColor = 'transparent';
-                      e.currentTarget.style.color = '#cbd5e1';
-                    }
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '14px' }}>{t.icon}</span>
-                    <span>{t.label}</span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Group 3: COMMUNICATIONS */}
+        {/* Group 2: COMMUNICATIONS */}
         <div>
           <div
             style={{
@@ -644,14 +698,16 @@ export default function AdminPage() {
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '3px' }}>
             {[
-              { id: 'announcements', icon: '🦉', label: 'Owl Posts' },
               { id: 'contacts', icon: '📞', label: 'Contacts' },
             ].map((t) => {
               const isActive = activeTab === t.id;
               return (
                 <button
                   key={t.id}
-                  onClick={() => setActiveTab(t.id as any)}
+                  onClick={() => {
+                    setActiveTab(t.id as any);
+                    setMobileNavOpen(false);
+                  }}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -746,6 +802,7 @@ export default function AdminPage() {
 
       {/* Right Content Area: dedicated full-bleed viewport container for all tab pages */}
       <main
+        className="admin-main"
         style={{
           flex: 1,
           minWidth: 0,
@@ -846,267 +903,470 @@ export default function AdminPage() {
       )}
 
       {/* ========================================================
-          TAB: REGISTRATIONS & PAYMENTS MANAGER
+          TAB: REGISTRATIONS & TEAM ROSTER VIEW
           ======================================================== */}
-      {activeTab === 'registrations' && (
-        <div className="magic-card" style={{ padding: '28px' }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '14px', marginBottom: '20px' }}>
-            <div>
-              <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '20px', fontWeight: 800 }}>
-                Wizard Registrations & Payment Proofs
-              </h2>
-              <div style={{ fontSize: '12px', color: '#9ca3af' }}>
-                Review UPI UTRs and screenshots, approve passes, or disqualify
+      {activeTab === 'registrations' && (() => {
+        const sortedRegs = [...filteredRegs].sort((a, b) => (b.id || '').localeCompare(a.id || ''));
+        const activeReg = sortedRegs.find(r => r.id === selectedRegId) || sortedRegs[0] || null;
+
+        const formatStatus = (r: Registration) => {
+          if (r.isBlocked || r.paymentStatus === 'blocked') return 'BLOCKED';
+          if (r.paymentStatus === 'verified') return 'APPROVED';
+          return r.paymentStatus.toUpperCase();
+        };
+
+        return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          {/* Top 4 KPI Summary Cards */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: '14px' }}>
+            <div className="magic-card" style={{ padding: '16px 18px' }}>
+              <div style={{ fontSize: '10.5px', color: '#9ca3af', fontFamily: 'Cinzel, serif', fontWeight: 700, letterSpacing: '1px' }}>
+                TOTAL ENROLLED TEAMS
               </div>
+              <div className="font-cinzel gold-gradient-text" style={{ fontSize: '28px', fontWeight: 900, marginTop: '4px' }}>
+                {registrations.length}
+              </div>
+              <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>Active Registered Squads</div>
             </div>
 
-            {/* Filter Pills & Actions */}
+            <div className="magic-card" style={{ padding: '16px 18px' }}>
+              <div style={{ fontSize: '10.5px', color: '#9ca3af', fontFamily: 'Cinzel, serif', fontWeight: 700, letterSpacing: '1px' }}>
+                APPROVED TEAMS
+              </div>
+              <div className="font-cinzel" style={{ fontSize: '28px', fontWeight: 900, color: '#10b981', marginTop: '4px' }}>
+                {verifiedCount}
+              </div>
+              <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>Ready for Arena Hall</div>
+            </div>
+
+            <div className="magic-card" style={{ padding: '16px 18px' }}>
+              <div style={{ fontSize: '10.5px', color: '#9ca3af', fontFamily: 'Cinzel, serif', fontWeight: 700, letterSpacing: '1px' }}>
+                CONFIGURED TEAM SIZE
+              </div>
+              <div className="font-cinzel" style={{ fontSize: '28px', fontWeight: 900, color: '#38bdf8', marginTop: '4px' }}>
+                2
+              </div>
+              <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>Members per Squad</div>
+            </div>
+
+            <div className="magic-card" style={{ padding: '16px 18px' }}>
+              <div style={{ fontSize: '10.5px', color: '#9ca3af', fontFamily: 'Cinzel, serif', fontWeight: 700, letterSpacing: '1px' }}>
+                LOGIN PASSWORD RULE
+              </div>
+              <div className="font-cinzel" style={{ fontSize: '14px', fontWeight: 900, color: '#ffd700', marginTop: '10px', letterSpacing: '0.5px' }}>
+                LEADER REGISTRATION NO
+              </div>
+              <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '6px' }}>Candidate Auth Token</div>
+            </div>
+          </div>
+
+          {/* Filter & Export Controls */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-              {(['all', 'pending', 'verified', 'rejected', 'blocked'] as const).map(status => (
+              {([
+                { key: 'all', label: 'ALL' },
+                { key: 'verified', label: 'APPROVED' },
+                { key: 'pending', label: 'PENDING' },
+                { key: 'rejected', label: 'REJECTED' },
+              ] as const).map(item => (
                 <button
-                  key={status}
-                  onClick={() => setRegFilter(status)}
+                  key={item.key}
+                  onClick={() => setRegFilter(item.key)}
                   style={{
-                    background: regFilter === status ? '#ffd700' : 'rgba(255,255,255,0.05)',
-                    color: regFilter === status ? '#111827' : '#e5e7eb',
+                    background: regFilter === item.key ? '#ffd700' : 'rgba(255,255,255,0.05)',
+                    color: regFilter === item.key ? '#111827' : '#e5e7eb',
                     border: '1px solid rgba(212, 175, 55, 0.3)',
                     borderRadius: '9999px',
-                    padding: '4px 12px',
+                    padding: '5px 14px',
                     fontSize: '11px',
                     fontFamily: 'Cinzel, serif',
                     fontWeight: 700,
-                    textTransform: 'uppercase',
                     cursor: 'pointer',
                   }}
                 >
-                  {status}
+                  {item.label}
                 </button>
               ))}
             </div>
+
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <input
+                type="text"
+                placeholder="Search Team ID, Name, Roll No..."
+                value={regSearch}
+                onChange={(e) => setRegSearch(e.target.value)}
+                style={{
+                  background: 'rgba(0, 0, 0, 0.45)',
+                  border: '1px solid rgba(212, 175, 55, 0.3)',
+                  borderRadius: '8px',
+                  padding: '7px 12px',
+                  color: '#fff',
+                  fontSize: '12.5px',
+                  minWidth: '220px',
+                }}
+              />
+              <button
+                type="button"
+                onClick={handleExportCSV}
+                style={{
+                  background: 'rgba(212, 175, 55, 0.14)',
+                  border: '1px solid rgba(212, 175, 55, 0.5)',
+                  color: '#ffd700',
+                  borderRadius: '8px',
+                  padding: '7px 14px',
+                  fontSize: '11.5px',
+                  fontFamily: 'Cinzel, serif',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                }}
+              >
+                <DownloadIcon size={14} />
+                <span>EXPORT CSV</span>
+              </button>
+            </div>
           </div>
 
-          {/* Search bar */}
-          <div style={{ marginBottom: '18px' }}>
-            <input
-              type="text"
-              placeholder="Search by Team Name, ID, Leader, or UTR..."
-              value={regSearch}
-              onChange={(e) => setRegSearch(e.target.value)}
-              style={{
-                width: '100%',
-                background: 'rgba(0, 0, 0, 0.4)',
-                border: '1px solid rgba(212, 175, 55, 0.3)',
-                borderRadius: '8px',
-                padding: '8px 14px',
-                color: '#fff',
-                fontSize: '13px',
-              }}
-            />
-          </div>
-
-          {/* Registrations List */}
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', textAlign: 'left' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.3)', color: '#ffd700', fontFamily: 'Cinzel, serif' }}>
-                  <th style={{ padding: '10px 8px' }}>TEAM / ID</th>
-                  <th style={{ padding: '10px 8px' }}>LEADER &amp; EMAIL</th>
-                  <th style={{ padding: '10px 8px' }}>COLLEGE / SIZE</th>
-                  <th style={{ padding: '10px 8px' }}>PAYMENT / UTR</th>
-                  <th style={{ padding: '10px 8px' }}>STATUS</th>
-                  <th style={{ padding: '10px 8px', textAlign: 'right' }}>ACTIONS</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredRegs.map((reg, regIdx) => (
-                  <tr key={reg.id || `reg-${regIdx}`} style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.05)' }}>
-                    <td style={{ padding: '12px 8px' }}>
-                      <div style={{ fontWeight: 700, color: '#f3f4f6' }}>{reg.teamName}</div>
-                      <div style={{ fontFamily: 'monospace', color: '#9ca3af' }}>{reg.id}</div>
-                    </td>
-
-                    <td style={{ padding: '12px 8px' }}>
-                      <div style={{ color: '#e5e7eb', fontWeight: 600 }}>{reg.leaderName}</div>
-                      <div style={{ color: '#9ca3af', fontSize: '11px' }}>{reg.leaderEmail}</div>
-                    </td>
-
-                    <td style={{ padding: '12px 8px' }}>
-                      <div style={{ color: '#e5e7eb' }}>{reg.college}</div>
-                      <div style={{ color: '#ffd700', fontSize: '11px' }}>{reg.teamSize} Wizards</div>
-                    </td>
-
-                    <td style={{ padding: '12px 8px' }}>
-                      <div style={{ fontWeight: 700, color: '#86efac' }}>₹{reg.paymentAmount}</div>
-                      <div style={{ fontFamily: 'monospace', color: '#cbd5e1', fontSize: '11px' }}>
-                        {reg.transactionId}
-                      </div>
-                      {reg.paymentProofUrl && (
-                        <button
-                          onClick={() => setPreviewProof(reg.paymentProofUrl || null)}
-                          style={{
-                            background: 'none',
-                            border: 'none',
-                            color: '#60a5fa',
-                            textDecoration: 'underline',
-                            cursor: 'pointer',
-                            fontSize: '11px',
-                            padding: 0,
-                            marginTop: '2px',
-                          }}
-                        >
-                          👁 View Screenshot
-                        </button>
-                      )}
-                    </td>
-
-                    <td style={{ padding: '12px 8px' }}>
-                      {reg.isBlocked || reg.paymentStatus === 'blocked' ? (
-                        <span style={{ background: '#450a0a', color: '#f87171', border: '1px solid #ef4444', padding: '3px 8px', borderRadius: '4px', fontWeight: 800, fontSize: '10px' }}>
-                          ⛔ BLOCKED
-                        </span>
-                      ) : reg.paymentStatus === 'verified' ? (
-                        <span style={{ background: '#064e3b', color: '#6ee7b7', padding: '3px 8px', borderRadius: '4px', fontWeight: 700, fontSize: '10px' }}>
-                          VERIFIED
-                        </span>
-                      ) : reg.paymentStatus === 'pending' ? (
-                        <span style={{ background: '#78350f', color: '#fde68a', padding: '3px 8px', borderRadius: '4px', fontWeight: 700, fontSize: '10px' }}>
-                          PENDING
-                        </span>
-                      ) : (
-                        <span style={{ background: '#7f1d1d', color: '#fca5a5', padding: '3px 8px', borderRadius: '4px', fontWeight: 700, fontSize: '10px' }}>
-                          REJECTED
-                        </span>
-                      )}
-                    </td>
-
-                    <td style={{ padding: '12px 8px', textAlign: 'right' }}>
-                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '4px', alignItems: 'center' }}>
-
-                        {/* View Details */}
-                        <button
-                          onClick={() => setSelectedTeamModal(reg)}
-                          title="View Full Details"
-                          style={{
-                            background: 'rgba(212,175,55,0.15)',
-                            border: '1px solid rgba(212,175,55,0.5)',
-                            borderRadius: '6px',
-                            padding: '5px 7px',
-                            cursor: 'pointer',
-                            fontSize: '15px',
-                            lineHeight: 1,
-                          }}
-                        >👁</button>
-
-                        {/* Approve — only when not yet verified */}
-                        {reg.paymentStatus !== 'verified' && (
-                          <button
-                            onClick={() => handleSetRegStatus(reg.id, 'verified')}
-                            title="Approve Payment"
-                            style={{
-                              background: 'rgba(22,163,74,0.2)',
-                              border: '1px solid #16a34a',
-                              borderRadius: '6px',
-                              padding: '5px 7px',
-                              cursor: 'pointer',
-                              fontSize: '15px',
-                              lineHeight: 1,
-                            }}
-                          >✅</button>
-                        )}
-
-                        {/* Disapprove — only when verified, reverts to pending */}
-                        {reg.paymentStatus === 'verified' && (
-                          <button
-                            onClick={() => handleSetRegStatus(reg.id, 'pending', 'Disapproved by admin')}
-                            title="Disapprove (revert to Pending)"
-                            style={{
-                              background: 'rgba(234,179,8,0.2)',
-                              border: '1px solid #ca8a04',
-                              borderRadius: '6px',
-                              padding: '5px 7px',
-                              cursor: 'pointer',
-                              fontSize: '15px',
-                              lineHeight: 1,
-                            }}
-                          >↩️</button>
-                        )}
-
-                        {/* Denied */}
-                        {reg.paymentStatus !== 'rejected' && (
-                          <button
-                            onClick={() => {
-                              if (confirm(`Deny team "${reg.teamName}"? This will mark them as rejected.`)) {
-                                handleSetRegStatus(reg.id, 'rejected', 'Denied by admin');
-                              }
-                            }}
-                            title="Deny Registration"
-                            style={{
-                              background: 'rgba(239,68,68,0.15)',
-                              border: '1px solid #ef4444',
-                              borderRadius: '6px',
-                              padding: '5px 7px',
-                              cursor: 'pointer',
-                              fontSize: '15px',
-                              lineHeight: 1,
-                            }}
-                          >🚫</button>
-                        )}
-
-                        {/* Delete */}
-                        <button
-                          onClick={() => {
-                            const name = reg.teamName || reg.id || 'this team';
-                            if (confirm(`⚠️ Permanently DELETE "${name}"? This cannot be undone.`)) {
-                              deleteRegistration(reg.id);
-                              setRegistrations(prev => prev.filter(r => r.id !== reg.id));
-                              triggerToast(`Team "${name}" deleted permanently.`);
-                            }
-                          }}
-                          title="Delete Team Permanently"
-                          style={{
-                            background: 'rgba(127,29,29,0.4)',
-                            border: '1px solid #b91c1c',
-                            borderRadius: '6px',
-                            padding: '5px 7px',
-                            cursor: 'pointer',
-                            fontSize: '15px',
-                            lineHeight: 1,
-                          }}
-                        >🗑️</button>
-
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            {filteredRegs.length === 0 && (
-              <div style={{ textAlign: 'center', padding: '30px 0', color: '#9ca3af' }}>
-                No registrations found matching the criteria.
+          {/* Select Team ID Bar */}
+          <div className="magic-card" style={{ padding: '18px 20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+              <div className="font-cinzel" style={{ fontSize: '12.5px', fontWeight: 800, color: '#ffd700', letterSpacing: '1px' }}>
+                🛡️ SELECT TEAM ID TO VIEW PARTICIPANT DETAILS
               </div>
-            )}
+              <div style={{ fontSize: '11.5px', color: '#94a3b8' }}>
+                (On-demand live fetch: loads only selected team details)
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
+              <select
+                value={activeReg?.id || ''}
+                onChange={(e) => setSelectedRegId(e.target.value)}
+                style={{
+                  flex: '1 1 240px',
+                  width: '100%',
+                  maxWidth: '100%',
+                  minWidth: 0,
+                  backgroundColor: '#050814',
+                  border: '1.5px solid rgba(212, 175, 55, 0.45)',
+                  borderRadius: '10px',
+                  padding: '12px 14px',
+                  color: '#ffffff',
+                  fontSize: '13.5px',
+                  fontFamily: 'Cinzel, serif',
+                  fontWeight: 700,
+                  outline: 'none',
+                  cursor: 'pointer',
+                }}
+              >
+                {sortedRegs.length === 0 ? (
+                  <option value="">No teams found</option>
+                ) : (
+                  sortedRegs.map(reg => {
+                    const { collegeName } = splitCollegeDept(reg.college);
+                    return (
+                      <option key={reg.id} value={reg.id} style={{ backgroundColor: '#0a0d18', color: '#fff' }}>
+                        {reg.id} — {reg.leaderName} [{collegeName.toUpperCase()}] • ({formatStatus(reg)})
+                      </option>
+                    );
+                  })
+                )}
+              </select>
+
+              <button
+                type="button"
+                onClick={refreshLiveRegistrations}
+                disabled={refreshingRegs}
+                style={{
+                  background: 'rgba(15, 23, 42, 0.9)',
+                  border: '1.5px solid rgba(212, 175, 55, 0.5)',
+                  borderRadius: '10px',
+                  padding: '12px 18px',
+                  color: '#ffd700',
+                  fontSize: '12px',
+                  fontFamily: 'Cinzel, serif',
+                  fontWeight: 800,
+                  cursor: refreshingRegs ? 'not-allowed' : 'pointer',
+                  letterSpacing: '0.8px',
+                  whiteSpace: 'nowrap',
+                  opacity: refreshingRegs ? 0.65 : 1,
+                }}
+              >
+                {refreshingRegs ? '⏳ REFRESHING...' : '👁 REFRESH DETAILS'}
+              </button>
+            </div>
           </div>
+
+          {/* Selected Team Detail Card */}
+          {activeReg ? (() => {
+            const { collegeName, deptName } = splitCollegeDept(activeReg.college);
+            const leaderRoll = getLeaderRoll(activeReg);
+            const statusText = formatStatus(activeReg);
+            const isApproved = statusText === 'APPROVED';
+            const totalMembers = 1 + (activeReg.members?.length || 0);
+
+            return (
+              <div className="magic-card" style={{ padding: '24px' }}>
+                {/* Header */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', paddingBottom: '18px', borderBottom: '1px solid rgba(212, 175, 55, 0.2)' }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      <h3 className="font-cinzel" style={{ fontSize: '22px', fontWeight: 900, color: '#ffd700', margin: 0 }}>
+                        {activeReg.id}
+                      </h3>
+                      <span style={{ background: 'rgba(212, 175, 55, 0.14)', border: '1px solid rgba(212, 175, 55, 0.4)', color: '#ffd700', padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: 800 }}>
+                        👑 {activeReg.leaderName}
+                      </span>
+                      <span
+                        style={{
+                          background: isApproved ? 'rgba(16, 185, 129, 0.15)' : statusText === 'REJECTED' || statusText === 'BLOCKED' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+                          border: `1px solid ${isApproved ? '#10b981' : statusText === 'REJECTED' || statusText === 'BLOCKED' ? '#ef4444' : '#f59e0b'}`,
+                          color: isApproved ? '#34d399' : statusText === 'REJECTED' || statusText === 'BLOCKED' ? '#f87171' : '#fbbf24',
+                          padding: '3px 12px',
+                          borderRadius: '9999px',
+                          fontSize: '11px',
+                          fontWeight: 800,
+                          letterSpacing: '0.5px',
+                        }}
+                      >
+                        {statusText}
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', marginTop: '10px', fontSize: '12.5px' }}>
+                      <span style={{ color: '#cbd5e1' }}>🏢 {collegeName}</span>
+                      {deptName && (
+                        <>
+                          <span style={{ color: '#64748b' }}>•</span>
+                          <span style={{ color: '#ffd700', fontWeight: 700 }}>🎓 {deptName}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                    {activeReg.paymentStatus !== 'verified' && (
+                      <button
+                        type="button"
+                        onClick={() => handleSetRegStatus(activeReg.id, 'verified')}
+                        style={{
+                          background: 'rgba(16, 185, 129, 0.16)',
+                          border: '1px solid #10b981',
+                          color: '#34d399',
+                          borderRadius: '8px',
+                          padding: '7px 14px',
+                          fontSize: '11.5px',
+                          fontFamily: 'Cinzel, serif',
+                          fontWeight: 800,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ✓ APPROVE
+                      </button>
+                    )}
+                    {activeReg.paymentStatus !== 'rejected' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (confirm(`Reject team "${activeReg.id}"?`)) {
+                            handleSetRegStatus(activeReg.id, 'rejected', 'Rejected by admin');
+                          }
+                        }}
+                        style={{
+                          background: 'rgba(239, 68, 68, 0.12)',
+                          border: '1px solid rgba(239, 68, 68, 0.5)',
+                          color: '#fca5a5',
+                          borderRadius: '8px',
+                          padding: '7px 14px',
+                          fontSize: '11.5px',
+                          fontFamily: 'Cinzel, serif',
+                          fontWeight: 800,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ⊗ REJECT
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const label = activeReg.id || activeReg.leaderName || 'this team';
+                        if (confirm(`⚠️ Permanently DELETE "${label}"? This cannot be undone.`)) {
+                          deleteRegistration(activeReg.id);
+                          setRegistrations(prev => prev.filter(r => r.id !== activeReg.id));
+                          setSelectedRegId('');
+                          triggerToast(`Team "${label}" deleted permanently.`);
+                        }
+                      }}
+                      style={{
+                        background: 'rgba(127, 29, 29, 0.4)',
+                        border: '1px solid #b91c1c',
+                        color: '#fca5a5',
+                        borderRadius: '8px',
+                        padding: '7px 14px',
+                        fontSize: '11.5px',
+                        fontFamily: 'Cinzel, serif',
+                        fontWeight: 800,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      🗑️ DELETE TEAM
+                    </button>
+                  </div>
+                </div>
+
+                {/* Participant Credentials & Member Roster Header */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginTop: '18px', marginBottom: '16px' }}>
+                  <div className="font-cinzel" style={{ fontSize: '13px', fontWeight: 800, color: '#ffd700', letterSpacing: '0.8px' }}>
+                    👥 PARTICIPANT CREDENTIALS &amp; MEMBER ROSTER ({totalMembers} {totalMembers === 1 ? 'MEMBER' : 'MEMBERS'})
+                  </div>
+                  <div style={{ fontSize: '12px', color: '#ffd700', fontWeight: 600 }}>
+                    ★ Team Leader Registration Number is the candidate login password.
+                  </div>
+                </div>
+
+                {/* Member Cards Grid */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: '16px' }}>
+                  {/* Member #1: Team Leader */}
+                  <div
+                    style={{
+                      background: 'rgba(10, 14, 28, 0.85)',
+                      border: '1.5px solid rgba(212, 175, 55, 0.65)',
+                      borderRadius: '14px',
+                      padding: '18px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                      <span className="font-cinzel" style={{ fontSize: '12px', fontWeight: 800, color: '#ffd700' }}>
+                        MEMBER #1
+                      </span>
+                      <span style={{ background: 'rgba(212, 175, 55, 0.16)', border: '1px solid rgba(212, 175, 55, 0.6)', color: '#ffd700', padding: '2px 10px', borderRadius: '9999px', fontSize: '10px', fontWeight: 800, fontFamily: 'Cinzel, serif' }}>
+                        👑 TEAM LEADER
+                      </span>
+                    </div>
+
+                    <div style={{ marginBottom: '12px' }}>
+                      <div style={{ fontSize: '10px', color: '#94a3b8', letterSpacing: '0.8px' }}>FULL NAME</div>
+                      <div style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff', marginTop: '2px' }}>
+                        {activeReg.leaderName}
+                      </div>
+                    </div>
+
+                    <div style={{ background: 'rgba(212, 175, 55, 0.08)', border: '1px solid rgba(212, 175, 55, 0.35)', borderRadius: '8px', padding: '10px 12px', marginBottom: '12px' }}>
+                      <div style={{ fontSize: '10px', color: '#ffd700', fontWeight: 800, letterSpacing: '0.6px' }}>
+                        🔑 ROLL NO / REGISTER NUMBER (LOGIN PASSWORD)
+                      </div>
+                      <div style={{ fontSize: '16px', fontWeight: 900, color: '#ffd700', fontFamily: 'monospace', marginTop: '4px' }}>
+                        {leaderRoll || '—'}
+                      </div>
+                    </div>
+
+                    <div style={{ marginBottom: '8px' }}>
+                      <div style={{ fontSize: '10px', color: '#94a3b8', letterSpacing: '0.8px' }}>EMAIL ADDRESS</div>
+                      <div style={{ fontSize: '12.5px', color: '#60a5fa', wordBreak: 'break-all', marginTop: '2px' }}>
+                        {activeReg.leaderEmail}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div style={{ fontSize: '10px', color: '#94a3b8', letterSpacing: '0.8px' }}>PHONE</div>
+                      <div style={{ fontSize: '12.5px', color: '#4ade80', fontFamily: 'monospace', marginTop: '2px' }}>
+                        {activeReg.leaderPhone || '—'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Companion Members */}
+                  {(activeReg.members || []).map((m, mIdx) => {
+                    const memberRoll = getMemberRoll(m);
+                    return (
+                      <div
+                        key={mIdx}
+                        style={{
+                          background: 'rgba(8, 11, 22, 0.75)',
+                          border: '1px solid rgba(255, 255, 255, 0.12)',
+                          borderRadius: '14px',
+                          padding: '18px',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                          <span className="font-cinzel" style={{ fontSize: '12px', fontWeight: 800, color: '#cbd5e1' }}>
+                            MEMBER #{mIdx + 2}
+                          </span>
+                        </div>
+
+                        <div style={{ marginBottom: '12px' }}>
+                          <div style={{ fontSize: '10px', color: '#94a3b8', letterSpacing: '0.8px' }}>FULL NAME</div>
+                          <div style={{ fontSize: '15px', fontWeight: 800, color: '#ffffff', marginTop: '2px' }}>
+                            {m.name}
+                          </div>
+                        </div>
+
+                        <div style={{ background: 'rgba(255, 255, 255, 0.04)', border: '1px solid rgba(212, 175, 55, 0.25)', borderRadius: '8px', padding: '10px 12px', marginBottom: '12px' }}>
+                          <div style={{ fontSize: '10px', color: '#ffd700', fontWeight: 800, letterSpacing: '0.6px' }}>
+                            🔑 ROLL NO / REGISTER NUMBER
+                          </div>
+                          <div style={{ fontSize: '16px', fontWeight: 900, color: '#ffd700', fontFamily: 'monospace', marginTop: '4px' }}>
+                            {memberRoll || '—'}
+                          </div>
+                        </div>
+
+                        <div style={{ marginBottom: '8px' }}>
+                          <div style={{ fontSize: '10px', color: '#94a3b8', letterSpacing: '0.8px' }}>EMAIL ADDRESS</div>
+                          <div style={{ fontSize: '12.5px', color: '#60a5fa', wordBreak: 'break-all', marginTop: '2px' }}>
+                            {m.email}
+                          </div>
+                        </div>
+
+                        <div>
+                          <div style={{ fontSize: '10px', color: '#94a3b8', letterSpacing: '0.8px' }}>PHONE</div>
+                          <div style={{ fontSize: '12.5px', color: '#4ade80', fontFamily: 'monospace', marginTop: '2px' }}>
+                            {m.phone || '—'}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })() : (
+            <div className="magic-card" style={{ padding: '40px', textAlign: 'center', color: '#9ca3af' }}>
+              No registrations found matching the criteria.
+            </div>
+          )}
         </div>
-      )}
+        );
+      })()}
 
       {/* ========================================================
-          TAB: EVENT & PAYMENT CONFIGURATION
+          TAB: CONFIG SETTINGS
           ======================================================== */}
-      {activeTab === 'event' && (
+      {activeTab === 'event' && (() => {
+        const toLocalInput = (iso: string) => {
+          const d = new Date(iso);
+          if (Number.isNaN(d.getTime())) return '';
+          const pad = (n: number) => String(n).padStart(2, '0');
+          return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        };
+
+        return (
         <div className="magic-card" style={{ padding: '28px' }}>
           <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '20px', fontWeight: 800, marginBottom: '6px' }}>
-            Landing Page Event Details & Controls
+            ⚙️ Event Config Settings
           </h2>
-          <p style={{ color: '#9ca3af', fontSize: '13px', marginBottom: '22px' }}>
-            Admin controls for the Landing Page: Date, Time (Countdown Target), and Venue location. Update each field individually or all at once.
+          <p style={{ color: '#9ca3af', fontSize: '13px', marginBottom: '24px' }}>
+            Manage landing page event date, countdown timer target, venue, and registration status.
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '24px' }}>
-            {/* Event Dates */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: '20px', marginBottom: '24px' }}>
+            {/* Event Date Display Text */}
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
-                Event Dates (Display Text) *
+                Event Date (Landing Page Badge) *
               </label>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <input
@@ -1120,7 +1380,7 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => {
                     saveEventConfig(config);
-                    triggerToast('✅ Event Dates updated successfully!');
+                    triggerToast('✅ Event Date updated successfully!');
                   }}
                   className="btn-hogwarts-primary"
                   style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
@@ -1129,14 +1389,45 @@ export default function AdminPage() {
                 </button>
               </div>
               <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
-                Shown on the landing page info strip under the calendar icon.
+                Shown inside the 📅 badge under the countdown timer on the landing page.
+              </span>
+            </div>
+
+            {/* Countdown Date Picker */}
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
+                Pick Countdown Date &amp; Time
+              </label>
+              <input
+                type="datetime-local"
+                value={toLocalInput(config.eventStartDate)}
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  const parsed = new Date(e.target.value);
+                  if (!Number.isNaN(parsed.getTime())) {
+                    const formattedDate = parsed.toLocaleDateString('en-US', {
+                      month: 'long',
+                      day: 'numeric',
+                      year: 'numeric',
+                    });
+                    setConfig({
+                      ...config,
+                      eventStartDate: parsed.toISOString(),
+                      dates: formattedDate,
+                    });
+                  }
+                }}
+                style={{ background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px', colorScheme: 'dark' }}
+              />
+              <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
+                Selecting a date/time updates both the countdown target and the Event Date badge.
               </span>
             </div>
 
             {/* Target Date ISO */}
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
-                Target Date & Time (Countdown ISO) *
+                Target Date &amp; Time (Countdown ISO) *
               </label>
               <div style={{ display: 'flex', gap: '8px' }}>
                 <input
@@ -1189,272 +1480,37 @@ export default function AdminPage() {
                 </button>
               </div>
               <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
-                Shown on the landing page info strip under the map pin icon.
+                Included in registration confirmation emails.
               </span>
             </div>
 
-            {/* Entry Fee */}
+            {/* Registration Open / Closed */}
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
-                Registration Entry Fee (₹ per Team) *
+                Registration Portal Status
               </label>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <input
-                  type="number"
-                  min="0"
-                  step="10"
-                  placeholder="e.g. 600"
-                  value={config.entryFee}
-                  onChange={(e) => setConfig({ ...config, entryFee: Number(e.target.value) || 0 })}
-                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#ffd700', fontSize: '16px', fontWeight: 700 }}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    saveEventConfig(config);
-                    triggerToast('✅ Registration Entry Fee updated successfully!');
-                  }}
-                  className="btn-hogwarts-primary"
-                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
-                >
-                  Update
-                </button>
-              </div>
-              <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
-                Updates registration fee and UPI payment QR code amount automatically.
-              </span>
-            </div>
-
-            {/* UPI ID */}
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
-                UPI ID (for payments) *
-              </label>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <input
-                  type="text"
-                  placeholder="e.g. merchant@upi"
-                  value={config.upiId}
-                  onChange={(e) => setConfig({ ...config, upiId: e.target.value })}
-                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    saveEventConfig(config);
-                    triggerToast('✅ UPI ID updated successfully!');
-                  }}
-                  className="btn-hogwarts-primary"
-                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
-                >
-                  Update
-                </button>
-              </div>
-              <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
-                The UPI ID shown to participants in the enrolment payment step.
-              </span>
-            </div>
-
-            {/* UPI Payee Name */}
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
-                UPI Payee Name (Account Holder Name) *
-              </label>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <input
-                  type="text"
-                  placeholder="e.g. MAGESHWARAN B"
-                  value={config.upiPayeeName || ''}
-                  onChange={(e) => setConfig({ ...config, upiPayeeName: e.target.value })}
-                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    saveEventConfig(config);
-                    triggerToast('✅ UPI Payee Name updated successfully!');
-                  }}
-                  className="btn-hogwarts-primary"
-                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
-                >
-                  Update
-                </button>
-              </div>
-              <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
-                The beneficiary / payee name shown next to the UPI QR code on the payment page.
-              </span>
-            </div>
-
-            {/* Google Maps Embed URL */}
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
-                Google Maps Embed URL (Iframe Src) *
-              </label>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <input
-                  type="text"
-                  placeholder="e.g. https://www.google.com/maps/embed?pb=..."
-                  value={config.mapEmbedUrl || ''}
-                  onChange={(e) => setConfig({ ...config, mapEmbedUrl: e.target.value })}
-                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '13px', fontFamily: 'monospace' }}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    saveEventConfig(config);
-                    triggerToast('✅ Google Maps Embed URL updated successfully!');
-                  }}
-                  className="btn-hogwarts-primary"
-                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
-                >
-                  Update
-                </button>
-              </div>
-              <span style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px', display: 'block' }}>
-                Embed iframe link of Ayya Nadar Janaki Ammal College (ANJAC). Powers the live interactive map on the homepage.
-              </span>
-            </div>
-
-            {/* Convenor Contact Phone */}
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
-                Convenor Contact Phone *
-              </label>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <input
-                  type="text"
-                  placeholder="e.g. +91 94420 00000"
-                  value={config.contactPhone}
-                  onChange={(e) => setConfig({ ...config, contactPhone: e.target.value })}
-                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    saveEventConfig(config);
-                    triggerToast('✅ Convenor Contact Phone updated successfully!');
-                  }}
-                  className="btn-hogwarts-primary"
-                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
-                >
-                  Update
-                </button>
-              </div>
-            </div>
-
-            {/* Admissions Contact Email */}
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <label style={{ display: 'block', fontSize: '12px', color: '#ffd700', marginBottom: '6px', fontWeight: 700 }}>
-                Admissions Contact Email *
-              </label>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <input
-                  type="email"
-                  placeholder="e.g. admissions@anjac.ac.in"
-                  value={config.contactEmail}
-                  onChange={(e) => setConfig({ ...config, contactEmail: e.target.value })}
-                  style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid rgba(212, 175, 55, 0.3)', borderRadius: '6px', padding: '10px 14px', color: '#fff', fontSize: '14px' }}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    saveEventConfig(config);
-                    triggerToast('✅ Admissions Contact Email updated successfully!');
-                  }}
-                  className="btn-hogwarts-primary"
-                  style={{ padding: '8px 14px', fontSize: '12px', whiteSpace: 'nowrap', cursor: 'pointer' }}
-                >
-                  Update
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* FAQ Customizer in Admin Panel */}
-          <div style={{ marginTop: '28px', borderTop: '1px solid rgba(212, 175, 55, 0.3)', paddingTop: '22px', marginBottom: '24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <div>
-                <h3 className="font-cinzel gold-gradient-text" style={{ fontSize: '16px', fontWeight: 800, margin: 0 }}>
-                  📜 Tournament Directives &amp; FAQs Manager
-                </h3>
-                <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '2px' }}>
-                  Manage the questions and answers shown in the landing page Marauder&apos;s Directives section
-                </div>
-              </div>
               <button
                 type="button"
                 onClick={() => {
-                  const currentFaqs = config.faqs || [];
-                  const newFaq = {
-                    id: `faq-${Date.now()}`,
-                    question: 'New Tournament Question?',
-                    answer: 'Provide the directive or answer here.',
-                  };
-                  setConfig({ ...config, faqs: [...currentFaqs, newFaq] });
+                  const updated = { ...config, registrationOpen: !config.registrationOpen };
+                  setConfig(updated);
+                  saveEventConfig(updated);
+                  triggerToast(`Registrations are now ${updated.registrationOpen ? 'OPEN' : 'CLOSED'}!`);
                 }}
                 style={{
-                  background: 'rgba(212,175,55,0.15)',
-                  border: '1px solid #ffd700',
-                  color: '#ffd700',
-                  borderRadius: '6px',
-                  padding: '6px 14px',
-                  fontSize: '12px',
-                  fontWeight: 700,
+                  background: config.registrationOpen ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)',
+                  border: config.registrationOpen ? '1px solid #22c55e' : '1px solid #ef4444',
+                  borderRadius: '8px',
+                  padding: '10px 14px',
+                  color: config.registrationOpen ? '#4ade80' : '#f87171',
+                  fontSize: '13.5px',
+                  fontWeight: 800,
                   cursor: 'pointer',
-                  fontFamily: 'Cinzel, serif',
+                  textAlign: 'left',
                 }}
               >
-                + Add FAQ Item
+                {config.registrationOpen ? '🟢 OPEN — Click to Close Registrations' : '🔴 CLOSED — Click to Open Registrations'}
               </button>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              {(config.faqs || []).map((faq, fIdx) => (
-                <div
-                  key={faq.id || fIdx}
-                  style={{
-                    background: 'rgba(0,0,0,0.3)',
-                    border: '1px solid rgba(212,175,55,0.25)',
-                    borderRadius: '10px',
-                    padding: '14px',
-                  }}
-                >
-                  <div style={{ display: 'flex', gap: '10px', marginBottom: '8px' }}>
-                    <input
-                      type="text"
-                      value={faq.question}
-                      onChange={(e) => {
-                        const updated = [...(config.faqs || [])];
-                        updated[fIdx] = { ...updated[fIdx], question: e.target.value };
-                        setConfig({ ...config, faqs: updated });
-                      }}
-                      placeholder="Question"
-                      style={{ flex: 1, background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#ffd700', fontSize: '13px', fontWeight: 700 }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const updated = (config.faqs || []).filter((_, i) => i !== fIdx);
-                        setConfig({ ...config, faqs: updated });
-                      }}
-                      style={{ background: 'rgba(239,68,68,0.2)', border: '1px solid #ef4444', color: '#f87171', borderRadius: '6px', padding: '6px 10px', fontSize: '11px', cursor: 'pointer' }}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                  <textarea
-                    rows={2}
-                    value={faq.answer}
-                    onChange={(e) => {
-                      const updated = [...(config.faqs || [])];
-                      updated[fIdx] = { ...updated[fIdx], answer: e.target.value };
-                      setConfig({ ...config, faqs: updated });
-                    }}
-                    placeholder="Answer"
-                    style={{ width: '100%', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '6px', padding: '6px 10px', color: '#cbd5e1', fontSize: '12.5px' }}
-                  />
-                </div>
-              ))}
             </div>
           </div>
 
@@ -1462,15 +1518,16 @@ export default function AdminPage() {
             type="button"
             onClick={() => {
               saveEventConfig(config);
-              triggerToast('Event details updated across the entire website!');
+              triggerToast('Config settings saved across the entire website!');
             }}
             className="btn-hogwarts-primary"
             style={{ padding: '12px 28px', fontSize: '14px', cursor: 'pointer' }}
           >
-            <SparklesIcon size={16} /> Save All Event Details
+            <SparklesIcon size={16} /> Save All Config Settings
           </button>
         </div>
-      )}
+        );
+      })()}
 
       {/* ========================================================
           TAB: SCHEDULE & TIMELINE MANAGER
@@ -2487,10 +2544,10 @@ export default function AdminPage() {
                   Full Team Dossier
                 </span>
                 <h3 className="font-cinzel" style={{ fontSize: '22px', fontWeight: 900, color: '#f8fafc', margin: '4px 0 0' }}>
-                  {selectedTeamModal.teamName}
+                  {selectedTeamModal.id}
                 </h3>
                 <div style={{ fontFamily: 'monospace', color: '#60a5fa', fontSize: '12px' }}>
-                  ID: {selectedTeamModal.id}
+                  Leader: {selectedTeamModal.leaderName}
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>
@@ -2511,45 +2568,68 @@ export default function AdminPage() {
             </div>
 
             {/* College & Department */}
-            <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', padding: '14px 16px', marginBottom: '18px' }}>
-              <div style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase' }}>College & Department</div>
-              <div style={{ fontSize: '15px', color: '#e2e8f0', fontWeight: 600, marginTop: '2px' }}>
-                {selectedTeamModal.college}
-              </div>
-            </div>
+            {(() => {
+              const { collegeName, deptName } = splitCollegeDept(selectedTeamModal.college);
+              const leaderRoll = getLeaderRoll(selectedTeamModal);
+              return (
+                <>
+                  <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '10px', padding: '14px 16px', marginBottom: '18px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+                    <div>
+                      <div style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase' }}>Department Name</div>
+                      <div style={{ fontSize: '14px', color: '#ffd700', fontWeight: 700, marginTop: '2px' }}>
+                        {deptName || '—'}
+                      </div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '11px', color: '#94a3b8', textTransform: 'uppercase' }}>College Name</div>
+                      <div style={{ fontSize: '14px', color: '#e2e8f0', fontWeight: 600, marginTop: '2px' }}>
+                        {collegeName}
+                      </div>
+                    </div>
+                  </div>
 
-            {/* Team Leader Details */}
-            <div style={{ background: 'rgba(212,175,55,0.08)', border: '1.5px solid rgba(212,175,55,0.3)', borderRadius: '12px', padding: '16px', marginBottom: '18px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                <span style={{ fontSize: '16px' }}>👑</span>
-                <span className="font-cinzel" style={{ fontSize: '13px', fontWeight: 800, color: '#ffd700' }}>
-                  Team Leader Details
-                </span>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'baseline' }}>
-                  <span style={{ color: '#94a3b8', fontSize: '11px', minWidth: '44px' }}>Name:</span>
-                  <strong style={{ color: '#fff' }}>{selectedTeamModal.leaderName}</strong>
-                </div>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'baseline' }}>
-                  <span style={{ color: '#94a3b8', fontSize: '11px', minWidth: '44px' }}>Email:</span>
-                  <strong style={{ color: '#60a5fa', wordBreak: 'break-all' }}>{selectedTeamModal.leaderEmail}</strong>
-                </div>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'baseline' }}>
-                  <span style={{ color: '#94a3b8', fontSize: '11px', minWidth: '44px' }}>Phone:</span>
-                  <strong style={{ color: '#4ade80' }}>{selectedTeamModal.leaderPhone}</strong>
-                </div>
-              </div>
+                  {/* Team Leader Details */}
+                  <div style={{ background: 'rgba(212,175,55,0.08)', border: '1.5px solid rgba(212,175,55,0.3)', borderRadius: '12px', padding: '16px', marginBottom: '18px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                      <span style={{ fontSize: '16px' }}>👑</span>
+                      <span className="font-cinzel" style={{ fontSize: '13px', fontWeight: 800, color: '#ffd700' }}>
+                        Team Leader Details
+                      </span>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'baseline' }}>
+                        <span style={{ color: '#94a3b8', fontSize: '11px', minWidth: '58px' }}>Name:</span>
+                        <strong style={{ color: '#fff' }}>{selectedTeamModal.leaderName}</strong>
+                      </div>
+                      {leaderRoll && (
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'baseline' }}>
+                          <span style={{ color: '#94a3b8', fontSize: '11px', minWidth: '58px' }}>Roll No:</span>
+                          <strong style={{ color: '#93c5fd', fontFamily: 'monospace' }}>{leaderRoll}</strong>
+                        </div>
+                      )}
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'baseline' }}>
+                        <span style={{ color: '#94a3b8', fontSize: '11px', minWidth: '58px' }}>Email:</span>
+                        <strong style={{ color: '#60a5fa', wordBreak: 'break-all' }}>{selectedTeamModal.leaderEmail}</strong>
+                      </div>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'baseline' }}>
+                        <span style={{ color: '#94a3b8', fontSize: '11px', minWidth: '58px' }}>Phone:</span>
+                        <strong style={{ color: '#4ade80' }}>{selectedTeamModal.leaderPhone}</strong>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
 
-            </div>
-
-            {/* Companion Wizards */}
+            {/* Team Members */}
             <div style={{ marginBottom: '18px' }}>
               <div className="font-cinzel" style={{ fontSize: '13px', fontWeight: 800, color: '#ffd700', marginBottom: '10px' }}>
-                🧙 Companion Wizards ({selectedTeamModal.members?.length || 0}):
+                👥 Team Members ({selectedTeamModal.members?.length || 0}):
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {(selectedTeamModal.members || []).map((m, idx) => (
+                {(selectedTeamModal.members || []).map((m, idx) => {
+                  const memberRoll = getMemberRoll(m);
+                  return (
                   <div
                     key={idx}
                     style={{
@@ -2558,7 +2638,7 @@ export default function AdminPage() {
                       borderRadius: '8px',
                       padding: '12px 14px',
                       display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
                       gap: '10px',
                       fontSize: '12px',
                     }}
@@ -2566,6 +2646,10 @@ export default function AdminPage() {
                     <div>
                       <span style={{ color: '#94a3b8', fontSize: '10px', display: 'block' }}>Member {idx + 2} Name:</span>
                       <strong style={{ color: '#e2e8f0' }}>{m.name}</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: '#94a3b8', fontSize: '10px', display: 'block' }}>Roll No:</span>
+                      <strong style={{ color: '#86efac', fontFamily: 'monospace' }}>{memberRoll || '—'}</strong>
                     </div>
                     <div>
                       <span style={{ color: '#94a3b8', fontSize: '10px', display: 'block' }}>Email:</span>
@@ -2577,14 +2661,9 @@ export default function AdminPage() {
                         <span style={{ color: '#4ade80' }}>{m.phone}</span>
                       </div>
                     )}
-                    {m.college && (
-                      <div>
-                        <span style={{ color: '#94a3b8', fontSize: '10px', display: 'block' }}>Roll / Info:</span>
-                        <span style={{ color: '#ffd700' }}>{m.college}</span>
-                      </div>
-                    )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 

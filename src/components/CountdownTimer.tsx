@@ -83,21 +83,21 @@ export const CountdownTimer: React.FC<CountdownProps> = ({ targetDate, label = "
       >
         ✦ {label} ✦
       </div>
-      <div style={{ display: 'flex', justifyContent: 'center', gap: 'clamp(10px, 2vw, 20px)', flexWrap: 'wrap' }}>
+      <div className="countdown-grid">
         {units.map((u, i) => (
           <div
             key={i}
+            className="countdown-card"
             style={{
               background: 'linear-gradient(145deg, rgba(22, 27, 44, 0.95) 0%, rgba(12, 14, 26, 0.98) 100%)',
               border: '1.5px solid rgba(255, 215, 0, 0.5)',
               borderRadius: '16px',
-              padding: 'clamp(14px, 2vw, 20px) clamp(16px, 2.5vw, 26px)',
-              minWidth: 'clamp(85px, 12vw, 110px)',
+              padding: 'clamp(14px, 2vw, 20px) clamp(12px, 2vw, 22px)',
               boxShadow: '0 8px 25px rgba(0, 0, 0, 0.7), inset 0 0 16px rgba(255, 215, 0, 0.15)',
             }}
           >
             <div
-              className="font-cinzel gold-gradient-text"
+              className="font-cinzel gold-gradient-text countdown-value"
               style={{
                 fontSize: 'clamp(34px, 4.5vw, 46px)',
                 fontWeight: 900,
@@ -109,6 +109,7 @@ export const CountdownTimer: React.FC<CountdownProps> = ({ targetDate, label = "
               {mounted ? String(u.val).padStart(2, '0') : '00'}
             </div>
             <div
+              className="countdown-label"
               style={{
                 fontSize: 'clamp(11px, 1.2vw, 13px)',
                 color: '#cbd5e1',

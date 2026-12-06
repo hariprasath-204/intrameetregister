@@ -22,10 +22,13 @@ export async function sendRegistrationReceivedEmail(params: {
   college: string;
   department: string;
   members: Array<{ name: string; email: string; phone?: string; rollNo?: string }>;
-  transactionId: string;
+  leaderName?: string;
+  leaderRollNo?: string;
+  transactionId?: string;
   amount?: number;
 }) {
-  const { registrationId, college, department, members, transactionId, amount = 600 } = params;
+  const { registrationId, college, department, members, leaderName = '', leaderRollNo = '', transactionId = '', amount = 0 } = params;
+  const resolvedLeaderRoll = leaderRollNo || members[0]?.rollNo || '';
 
   const recipientEmails = members
     .map((m) => m.email?.trim())
@@ -70,14 +73,19 @@ export async function sendRegistrationReceivedEmail(params: {
           We are pleased to inform you that your team's registration for <strong>Codathon 2K26</strong> has been received and logged!
         </p>
 
-        <!-- Pass ID Box -->
+        <!-- Pass ID & Leader Credentials Box -->
         <div style="background: #101426; border: 2px solid #ffd700; border-radius: 10px; padding: 20px; color: #ffffff; margin: 24px 0; text-align: center;">
-          <div style="font-size: 11px; color: #d4af37; letter-spacing: 2px; font-weight: bold;">OFFICIAL REGISTRATION ID</div>
+          <div style="font-size: 11px; color: #d4af37; letter-spacing: 2px; font-weight: bold;">TEAM ID</div>
           <div style="font-size: 28px; font-weight: 900; color: #ffd700; letter-spacing: 2px; margin-top: 4px; font-family: monospace;">
             ${registrationId}
           </div>
-          <div style="font-size: 12px; color: #f59e0b; margin-top: 8px; font-weight: bold;">
-            ⏳ STATUS: PAYMENT PENDING ADMIN VERIFICATION
+          <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(212, 175, 55, 0.45); font-size: 14px; line-height: 1.8;">
+            ${leaderName ? `<div><span style="color: #cbd5e1;">Team Leader:</span> <strong style="color: #ffffff;">${leaderName}</strong></div>` : ''}
+            <div><span style="color: #cbd5e1;">Leader Team ID:</span> <strong style="color: #ffd700; font-family: monospace;">${registrationId}</strong></div>
+            <div><span style="color: #cbd5e1;">Password:</span> <strong style="color: #ffd700; font-family: monospace;">${resolvedLeaderRoll}</strong></div>
+          </div>
+          <div style="font-size: 12px; color: ${amount > 0 ? '#f59e0b' : '#34d399'}; margin-top: 10px; font-weight: bold;">
+            ${amount > 0 ? '⏳ STATUS: PAYMENT PENDING ADMIN VERIFICATION' : '⚡ STATUS: REGISTRATION CONFIRMED (FREE ENTRY)'}
           </div>
         </div>
 
@@ -86,6 +94,7 @@ export async function sendRegistrationReceivedEmail(params: {
             <td style="padding: 6px 0; color: #8c6d3b; width: 140px; font-weight: bold;">College:</td>
             <td style="padding: 6px 0; color: #2b1f14; font-weight: 600;">${college} — ${department}</td>
           </tr>
+          ${amount > 0 ? `
           <tr>
             <td style="padding: 6px 0; color: #8c6d3b; font-weight: bold;">UTR / Ref ID:</td>
             <td style="padding: 6px 0; color: #2b1f14; font-weight: 600;">${transactionId}</td>
@@ -94,6 +103,12 @@ export async function sendRegistrationReceivedEmail(params: {
             <td style="padding: 6px 0; color: #8c6d3b; font-weight: bold;">Amount:</td>
             <td style="padding: 6px 0; color: #2b1f14; font-weight: 600;">₹${amount}</td>
           </tr>
+          ` : `
+          <tr>
+            <td style="padding: 6px 0; color: #8c6d3b; font-weight: bold;">Registration Fee:</td>
+            <td style="padding: 6px 0; color: #15803d; font-weight: 700;">Free (No Fee)</td>
+          </tr>
+          `}
           <tr>
             <td style="padding: 6px 0; color: #8c6d3b; font-weight: bold;">Venue:</td>
             <td style="padding: 6px 0; color: #2b1f14; font-weight: 600;">${INITIAL_EVENT_CONFIG.venue}</td>
@@ -106,19 +121,21 @@ export async function sendRegistrationReceivedEmail(params: {
 
         <!-- Participants -->
         <div style="background: rgba(140, 109, 59, 0.1); border-left: 4px solid #d4af37; padding: 12px 16px; margin: 18px 0; border-radius: 4px;">
-          <div style="font-size: 12px; font-weight: bold; color: #8c6d3b; margin-bottom: 6px;">REGISTERED WIZARDS:</div>
+          <div style="font-size: 12px; font-weight: bold; color: #8c6d3b; margin-bottom: 6px;">TEAM MEMBERS:</div>
           ${members
             .map(
-              (m, i) =>
+              (m) =>
                 `<div style="font-size: 13px; margin-bottom: 4px;">• <strong>${m.name}</strong> ${
-                  m.rollNo ? `(${m.rollNo})` : ''
+                  m.rollNo ? `(Roll No: <strong>${m.rollNo}</strong>)` : ''
                 } — ${m.email}</div>`
             )
             .join('')}
         </div>
 
         <p style="font-size: 13px; color: #5c4826;">
-          Your payment screenshot and UTR are being verified by our administrators. Once approved, you will receive another email confirming your entry pass!
+          ${amount > 0
+            ? 'Your payment screenshot and UTR are being verified by our administrators. Once approved, you will receive another email confirming your entry pass!'
+            : 'Your team registration is confirmed! Please keep your Team ID and Password (Team Leader Roll No) handy for event day.'}
         </p>
 
         <p style="font-style: italic; color: #5c4826; margin-top: 24px; text-align: center;">
@@ -142,7 +159,7 @@ export async function sendRegistrationReceivedEmail(params: {
     await transporter.sendMail({
       from: `"Codathon 2K26 - ANJAC" <${emailUser}>`,
       to: recipientEmails.join(', '),
-      subject: `⚡ Codathon 2K26 Registration Received — ID: ${registrationId}`,
+      subject: `⚡ Codathon 2K26 Registration Confirmed — Team ID: ${registrationId}`,
       html: emailHtml,
     });
     console.log(`Registration email sent to: ${recipientEmails.join(', ')}`);
@@ -218,8 +235,8 @@ export async function sendApprovalEmail(params: {
 
         <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 20px;">
           <tr>
-            <td style="padding: 6px 0; color: #047857; width: 140px; font-weight: bold;">Team Name:</td>
-            <td style="padding: 6px 0; color: #2b1f14; font-weight: 600;">${teamName}</td>
+            <td style="padding: 6px 0; color: #047857; width: 140px; font-weight: bold;">Team ID:</td>
+            <td style="padding: 6px 0; color: #2b1f14; font-weight: 600;">${registrationId}</td>
           </tr>
           <tr>
             <td style="padding: 6px 0; color: #047857; font-weight: bold;">College:</td>

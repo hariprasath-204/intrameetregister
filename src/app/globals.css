@@ -597,10 +597,142 @@ img, svg, video, canvas, iframe {
   .map-embed-container {
     height: 300px !important;
   }
+
+  /* Select overflow safety on mobile */
+  select {
+    max-width: 100% !important;
+    text-overflow: ellipsis;
+  }
+
+  /* Landing hero & date badge on mobile */
+  .hero-section-pad {
+    padding: 44px 14px 56px !important;
+  }
+  .hero-date-pill {
+    padding: 10px 16px !important;
+    gap: 8px !important;
+  }
+  .hero-cta-btn {
+    width: 100% !important;
+    max-width: 340px !important;
+    justify-content: center !important;
+    padding: 14px 20px !important;
+    font-size: 13.5px !important;
+  }
+
+  /* Register page spacing */
+  .register-page-wrap {
+    padding: 24px 10px 64px !important;
+  }
+  .register-container {
+    margin: 12px auto !important;
+    padding: 0 6px !important;
+  }
+
+  /* Footer padding */
+  .footer-inner-pad {
+    padding: 28px 16px 20px !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .date-ornament-line {
+    display: none !important;
+  }
+  .form-actions-row {
+    flex-direction: column-reverse !important;
+    gap: 10px !important;
+  }
+  .form-actions-row > button {
+    width: 100% !important;
+    flex: none !important;
+  }
+}
+
+/* Countdown Timer Grid */
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(92px, 118px));
+  justify-content: center;
+  gap: clamp(10px, 2vw, 20px);
+}
+
+@media (max-width: 560px) {
+  .countdown-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .countdown-card {
+    padding: 12px 6px !important;
+    min-width: 0 !important;
+    border-radius: 12px !important;
+  }
+  .countdown-value {
+    font-size: clamp(24px, 7vw, 32px) !important;
+  }
+  .countdown-label {
+    font-size: 9.5px !important;
+    letter-spacing: 1px !important;
+    margin-top: 5px !important;
+  }
+}
+
+@media (max-width: 370px) {
+  .countdown-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 260px;
+  }
+}
+
+/* Admin Responsive Shell */
+.admin-mobile-header {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .admin-shell {
+    flex-direction: column !important;
+  }
+  .admin-mobile-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: linear-gradient(180deg, #0e1220 0%, #070913 100%);
+    border-bottom: 1.5px solid rgba(212, 175, 55, 0.3);
+    position: sticky;
+    top: 0;
+    z-index: 45;
+  }
+  .admin-sidebar {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    position: relative !important;
+    border-right: none !important;
+    border-bottom: 1.5px solid rgba(212, 175, 55, 0.3) !important;
+    padding: 14px 16px !important;
+  }
+  .admin-sidebar.is-closed {
+    display: none !important;
+  }
+  .admin-sidebar-profile {
+    display: none !important;
+  }
+  .admin-main {
+    padding: 18px 14px 48px !important;
+    min-height: auto !important;
+  }
 }
 
 /* Very Small Mobile (< 420px) adjustments */
 @media (max-width: 420px) {
+  .hero-section-pad {
+    padding: 32px 10px 44px !important;
+  }
   body {
     font-size: 13.5px !important;
   }

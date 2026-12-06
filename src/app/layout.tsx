@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
-import { OwlPostBanner } from "../components/OwlPostBanner";
 import { MagicParticles } from "../components/MagicParticles";
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://codathon2k26.vercel.app'),
   title: "Codathon 2K26 | ANJAC Department of Computer Application",
-  description: "National Level Codathon 2K26, Dept. of Computer Application (UG & PG), Ayya Nadar Janaki Ammal College (Autonomous). Teams of 2, C++ & Java, 3 rounds, real cash prizes on Jan 10, 2026!",
-  keywords: ["Codathon 2K26", "ANJAC Codathon", "Coding Contest", "ANJAC Computer Application", "Programming Contest", "National Level Hackathon"],
+  description: "One Day IntraCodathon Meet 2K26, Dept. of Computer Application (UG & PG), Ayya Nadar Janaki Ammal College (Autonomous). Teams of 2, C++ & Java, 3 rounds, real cash prizes on Jan 10, 2026!",
+  keywords: ["Codathon 2K26", "ANJAC Codathon", "Coding Contest", "ANJAC Computer Application", "Programming Contest", "One Day IntraCodathon Meet"],
   openGraph: {
     title: "Codathon 2K26 | ANJAC Department of Computer Application",
-    description: "National Level Codathon 2K26 on January 10, 2026 (Online). Teams of 2 competing for the Grand Code Cup in C++ and Java!",
+    description: "One Day IntraCodathon Meet 2K26 on January 10, 2026 (Online). Teams of 2 competing for the Grand Code Cup in C++ and Java!",
     url: "https://codathon2k26.vercel.app/",
     siteName: "Codathon 2K26",
     images: [
@@ -20,7 +18,7 @@ export const metadata: Metadata = {
         url: "/hp-assets/anjac-hero-bg.jpg",
         width: 1200,
         height: 630,
-        alt: "Codathon 2K26 - ANJAC National Level Coding Championship",
+        alt: "Codathon 2K26 - ANJAC One Day IntraCodathon Meet",
       },
     ],
     locale: "en_US",
@@ -29,7 +27,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Codathon 2K26 | ANJAC Department of Computer Application",
-    description: "National Level Codathon 2K26 on January 10, 2026 (Online). Teams of 2 competing in C++ and Java!",
+    description: "One Day IntraCodathon Meet 2K26 on January 10, 2026 (Online). Teams of 2 competing in C++ and Java!",
     images: ["/hp-assets/anjac-hero-bg.jpg"],
   },
 };
@@ -76,8 +74,6 @@ export default function RootLayout({
       </head>
       <body className="magic-stars-bg min-h-screen flex flex-col antialiased">
         <MagicParticles />
-        <OwlPostBanner />
-        <Navbar />
         <main className="flex-1 relative z-20">
           {children}
         </main>

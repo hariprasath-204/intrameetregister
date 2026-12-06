@@ -66,22 +66,16 @@ export async function POST(req: Request) {
     } = body;
 
     // ─── 1. Basic Server-Side Validations ─────────────────────────────
-    let cleanTeamName = sanitize(teamName);
+    const cleanTeamName = sanitize(teamName);
     const cleanCollege = sanitize(college);
     const cleanDepartment = sanitize(department);
     const cleanTransactionId = sanitize(transactionId);
 
-    if (!cleanTeamName) {
-      cleanTeamName = 'Participant Team';
-    }
     if (!cleanCollege || cleanCollege.length < 3) {
       return NextResponse.json({ error: 'Please enter a valid College name.' }, { status: 400 });
     }
     if (!cleanDepartment) {
       return NextResponse.json({ error: 'Department name is required.' }, { status: 400 });
-    }
-    if (!cleanTransactionId) {
-      return NextResponse.json({ error: 'UPI Transaction / UTR reference ID is required.' }, { status: 400 });
     }
 
     // ─── 2. Strictly Exactly 2 Members Validation ─────────────────────
@@ -146,12 +140,13 @@ export async function POST(req: Request) {
       sanitizedMembers.push({ name, rollNo, email, phone: rawPhone, year });
     }
 
-    const leaderIdx = typeof leaderIndex === 'number' && leaderIndex >= 0 && leaderIndex < 3 ? leaderIndex : 0;
+    const leaderIdx = typeof leaderIndex === 'number' && leaderIndex >= 0 && leaderIndex < 2 ? leaderIndex : 0;
     const leader = sanitizedMembers[leaderIdx];
     const companionMembers = sanitizedMembers
       .filter((_, idx) => idx !== leaderIdx)
       .map(m => ({
         name: m.name,
+        rollNo: m.rollNo,
         email: m.email,
         phone: m.phone,
         college: `${cleanCollege} — ${cleanDepartment} (${m.rollNo})`,
@@ -159,17 +154,19 @@ export async function POST(req: Request) {
 
     // ─── 3. Query Existing Registrations for Duplicate Check (No Cap Limit) ─
     let currentCount = 0;
+    let maxSeq = 0;
     let duplicateError: string | null = null;
 
     try {
       const existing = await restGetCollection('registrations');
       currentCount = existing.length;
 
-      // Check duplicate team name, emails, phones across existing teams
-      const cleanLowerTeamName = cleanTeamName.toLowerCase();
+      // Check duplicate emails and phones across existing teams
       for (const d of existing) {
-        if ((d.teamName as string)?.trim().toLowerCase() === cleanLowerTeamName) {
-          duplicateError = `A team named "${cleanTeamName}" is already registered. Please choose a different team name.`;
+        const match = typeof d.id === 'string' ? /^COD26-T(\d+)$/i.exec(d.id.trim()) : null;
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (!Number.isNaN(n) && n > maxSeq) maxSeq = n;
         }
         if (seenEmails.has((d.leaderEmail as string)?.toLowerCase())) {
           duplicateError = `The email ${d.leaderEmail} is already registered with another team.`;
@@ -196,31 +193,32 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: duplicateError }, { status: 409 });
     }
 
-    // ─── 4. Generate Official Unique Registration ID ──────────────────
-    // Format: CDT-001 to CDT-200 or HOG-2026-XXXX
-    const nextNum = (currentCount + 1).toString().padStart(3, '0');
-    const randomChars = Math.random().toString(36).substring(2, 6).toUpperCase();
-    const teamId = `CDT-${nextNum}-${randomChars}`;
+    // ─── 4. Generate Official Unique Team ID (COD26-T01 format) ────────
+    const nextSeq = Math.max(currentCount, maxSeq) + 1;
+    const teamId = `COD26-T${nextSeq.toString().padStart(2, '0')}`;
 
     const newRegistrationData = {
       id: teamId,
-      teamName: cleanTeamName,
+      teamName: cleanTeamName || teamId,
       leaderName: leader.name,
       leaderEmail: leader.email,
       leaderPhone: leader.phone,
+      leaderRollNo: leader.rollNo,
       college: `${cleanCollege} — ${cleanDepartment}`,
-      teamSize: 3,
+      teamSize: 2,
       members: companionMembers,
-      paymentStatus: 'pending',
-      paymentAmount: 600,
-      transactionId: cleanTransactionId,
+      paymentStatus: 'verified',
+      paymentAmount: 0,
+      transactionId: cleanTransactionId || 'FREE-ENTRY',
       paymentProofUrl: paymentProofUrl ? sanitize(paymentProofUrl) : '',
+      loginId: teamId,
+      loginPassword: leader.rollNo,
       preferredPassword: preferredPassword ? sanitize(preferredPassword) : '',
       registeredAt: new Date().toISOString(),
       qualifiedRound: 1,
       totalPoints: 0,
       isCheckedIn: false,
-      notes: `Leader Roll: ${leader.rollNo} | Preferred Password: ${preferredPassword ? sanitize(preferredPassword) : 'auto'}`,
+      notes: `Leader Roll: ${leader.rollNo}`,
     };
 
     // Save to Firestore using REST API (zero credentials required, uses public API key)
@@ -245,8 +243,10 @@ export async function POST(req: Request) {
         college: cleanCollege,
         department: cleanDepartment,
         members: sanitizedMembers,
-        transactionId: cleanTransactionId,
-        amount: 600,
+        leaderName: leader.name,
+        leaderRollNo: leader.rollNo,
+        transactionId: cleanTransactionId || 'FREE-ENTRY',
+        amount: 0,
       });
     } catch (emailErr) {
       console.warn('Direct email dispatch note:', emailErr);
