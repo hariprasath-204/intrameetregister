@@ -4,14 +4,14 @@ import { Footer } from "../components/Footer";
 import { MagicParticles } from "../components/MagicParticles";
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://codathon2k26.vercel.app'),
+  metadataBase: new URL('https://intrameetregister.vercel.app'),
   title: "Codathon 2K26 | ANJAC Department of Computer Application",
   description: "One Day IntraCodathon Meet 2K26, Dept. of Computer Application (UG & PG), Ayya Nadar Janaki Ammal College (Autonomous). Teams of 2, C++ & Java, 3 rounds, real cash prizes on Jan 10, 2026!",
   keywords: ["Codathon 2K26", "ANJAC Codathon", "Coding Contest", "ANJAC Computer Application", "Programming Contest", "One Day IntraCodathon Meet"],
   openGraph: {
     title: "Codathon 2K26 | ANJAC Department of Computer Application",
     description: "One Day IntraCodathon Meet 2K26 on January 10, 2026 (Online). Teams of 2 competing for the Grand Code Cup in C++ and Java!",
-    url: "https://codathon2k26.vercel.app/",
+    url: "https://intrameetregister.vercel.app/",
     siteName: "Codathon 2K26",
     images: [
       {
