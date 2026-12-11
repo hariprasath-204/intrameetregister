@@ -34,7 +34,7 @@ export default function HomePage() {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     const unsub = subscribeToStore(loadData);
     return () => unsub();
@@ -119,7 +119,7 @@ export default function HomePage() {
                 paddingBottom: '4px',
               }}
             >
-              ✦ ONE DAY INTRACODATHON MEET ✦
+              ✦ ONE DAY INTRACODATHON 2k26 ✦
             </span>
           </div>
 
