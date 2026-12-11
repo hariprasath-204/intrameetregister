@@ -47,17 +47,6 @@ html, body {
   letter-spacing: 0.2px;
 }
 
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-textarea:-webkit-autofill,
-select:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #090c16 inset !important;
-  -webkit-text-fill-color: #ffffff !important;
-  caret-color: #ffffff;
-  transition: background-color 5000s ease-in-out 0s;
-}
-
 /* Typography matching HarryPotter.com */
 .font-cinzel {
   font-family: 'Cinzel', Georgia, serif;
