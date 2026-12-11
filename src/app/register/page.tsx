@@ -264,6 +264,9 @@ function RegisterForm() {
       .then(data => {
         if (data.registrations && Array.isArray(data.registrations)) {
           setExistingRegs(data.registrations);
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('hogwarts_registrations', JSON.stringify(data.registrations));
+          }
         }
       })
       .catch(() => {});
@@ -290,8 +293,7 @@ function RegisterForm() {
     const cleanDept = dept.trim().toLowerCase();
     if (!cleanRoll || !cleanDept) return false;
 
-    const combined = [...existingRegs, ...getRegistrations()];
-    return combined.some(reg => {
+    return existingRegs.some(reg => {
       if (reg.isBlocked || reg.paymentStatus === 'blocked' || reg.paymentStatus === 'rejected') {
         return false;
       }
@@ -319,24 +321,24 @@ function RegisterForm() {
       let emailErr = validators.email(m.email);
       let phoneErr = validators.phone(m.phone);
 
-      // Check duplicates with other members
+      // Check duplicates with earlier team members (only flag the second member) and existing registrations
       if (!rollErr && m.rollNo.trim()) {
-        const isDuplicateRoll = updated.some((other, oIdx) => oIdx !== i && other.rollNo.trim().toLowerCase() === m.rollNo.trim().toLowerCase());
+        const isDuplicateRoll = updated.some((other, oIdx) => oIdx < i && other.rollNo.trim().toLowerCase() === m.rollNo.trim().toLowerCase());
         if (isDuplicateRoll) {
-          rollErr = 'Already Roll No registered in this team';
+          rollErr = 'Same Roll No as Member 1 — enter a different Roll No';
         } else if (isRollRegisteredInDepartment(m.rollNo, department)) {
           rollErr = 'Already Roll No registered in this department';
         }
       }
 
       if (!emailErr && m.email.trim()) {
-        const isDuplicateEmail = updated.some((other, oIdx) => oIdx !== i && other.email.trim().toLowerCase() === m.email.trim().toLowerCase());
-        if (isDuplicateEmail) emailErr = 'Email already used by another member';
+        const isDuplicateEmail = updated.some((other, oIdx) => oIdx < i && other.email.trim().toLowerCase() === m.email.trim().toLowerCase());
+        if (isDuplicateEmail) emailErr = 'Same Email as Member 1 — enter a different Email';
       }
 
       if (!phoneErr && m.phone.trim()) {
-        const isDuplicatePhone = updated.some((other, oIdx) => oIdx !== i && other.phone.replace(/\D/g, '') === m.phone.replace(/\D/g, ''));
-        if (isDuplicatePhone) phoneErr = 'Phone already used by another member';
+        const isDuplicatePhone = updated.some((other, oIdx) => oIdx < i && other.phone.replace(/\D/g, '') === m.phone.replace(/\D/g, ''));
+        if (isDuplicatePhone) phoneErr = 'Same Phone as Member 1 — enter a different Phone';
       }
 
       updatedErrors[i] = {
@@ -368,9 +370,9 @@ function RegisterForm() {
       let phoneErr = validators.phone(m.phone);
 
       if (!rollErr && m.rollNo.trim()) {
-        const isDuplicateRoll = members.some((other, oIdx) => oIdx !== i && other.rollNo.trim().toLowerCase() === m.rollNo.trim().toLowerCase());
+        const isDuplicateRoll = members.some((other, oIdx) => oIdx < i && other.rollNo.trim().toLowerCase() === m.rollNo.trim().toLowerCase());
         if (isDuplicateRoll) {
-          rollErr = 'Already Roll No registered in this team';
+          rollErr = 'Same Roll No as Member 1 — enter a different Roll No';
         } else if (isRollRegisteredInDepartment(m.rollNo, department)) {
           rollErr = 'Already Roll No registered in this department';
           alreadyRegisteredRollMsg = `Already Roll No registered (${m.rollNo.trim().toUpperCase()}) in ${department}.`;
@@ -378,13 +380,13 @@ function RegisterForm() {
       }
 
       if (!emailErr && m.email.trim()) {
-        const isDuplicateEmail = members.some((other, oIdx) => oIdx !== i && other.email.trim().toLowerCase() === m.email.trim().toLowerCase());
-        if (isDuplicateEmail) emailErr = 'Email already used by another member';
+        const isDuplicateEmail = members.some((other, oIdx) => oIdx < i && other.email.trim().toLowerCase() === m.email.trim().toLowerCase());
+        if (isDuplicateEmail) emailErr = 'Same Email as Member 1 — enter a different Email';
       }
 
       if (!phoneErr && m.phone.trim()) {
-        const isDuplicatePhone = members.some((other, oIdx) => oIdx !== i && other.phone.replace(/\D/g, '') === m.phone.replace(/\D/g, ''));
-        if (isDuplicatePhone) phoneErr = 'Phone already used by another member';
+        const isDuplicatePhone = members.some((other, oIdx) => oIdx < i && other.phone.replace(/\D/g, '') === m.phone.replace(/\D/g, ''));
+        if (isDuplicatePhone) phoneErr = 'Same Phone as Member 1 — enter a different Phone';
       }
 
       updatedErrors[i] = {
@@ -421,8 +423,8 @@ function RegisterForm() {
         if (!m.rollNo.trim()) return base;
         let rollErr = validators.rollNo(m.rollNo);
         if (!rollErr) {
-          const isDupTeam = members.some((other, oIdx) => oIdx !== i && other.rollNo.trim().toLowerCase() === m.rollNo.trim().toLowerCase());
-          if (isDupTeam) rollErr = 'Already Roll No registered in this team';
+          const isDupTeam = members.some((other, oIdx) => oIdx < i && other.rollNo.trim().toLowerCase() === m.rollNo.trim().toLowerCase());
+          if (isDupTeam) rollErr = 'Same Roll No as Member 1 — enter a different Roll No';
           else if (isRollRegisteredInDepartment(m.rollNo, department)) rollErr = 'Already Roll No registered in this department';
         }
         return { ...base, rollNo: rollErr };
@@ -830,7 +832,7 @@ function RegisterForm() {
             PHASE 2 — Participants Details & Submit
             ══════════════════════════════════════════════ */}
         {step === 2 && (
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} autoComplete="off">
             <h2 className="font-cinzel" style={{ fontSize: '20px', fontWeight: 800, color: '#ffd700', marginBottom: '8px' }}>
               🧙 Phase 2 — Team Participants
             </h2>
@@ -881,6 +883,8 @@ function RegisterForm() {
                     <label style={labelStyle}>Full Name *</label>
                     <input
                       type="text"
+                      name={`member_${idx}_name`}
+                      autoComplete="off"
                       placeholder="e.g. Harry Potter"
                       value={members[idx].name}
                       onChange={e => updateMember(idx, 'name', e.target.value)}
@@ -896,6 +900,8 @@ function RegisterForm() {
                     <label style={labelStyle}>Roll No / Student ID *</label>
                     <input
                       type="text"
+                      name={`member_${idx}_roll`}
+                      autoComplete="off"
                       placeholder="e.g. 22CS101"
                       value={members[idx].rollNo}
                       onChange={e => updateMember(idx, 'rollNo', e.target.value)}
@@ -911,6 +917,8 @@ function RegisterForm() {
                     <label style={labelStyle}>Email *</label>
                     <input
                       type="email"
+                      name={`member_${idx}_email`}
+                      autoComplete="off"
                       placeholder="e.g. harry@hogwarts.edu"
                       value={members[idx].email}
                       onChange={e => updateMember(idx, 'email', e.target.value)}
@@ -926,6 +934,8 @@ function RegisterForm() {
                     <label style={labelStyle}>Phone / WhatsApp (10 digits) *</label>
                     <input
                       type="tel"
+                      name={`member_${idx}_phone`}
+                      autoComplete="off"
                       placeholder="e.g. 9876543210"
                       value={members[idx].phone}
                       onChange={e => updateMember(idx, 'phone', e.target.value)}
