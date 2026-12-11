@@ -29,6 +29,40 @@ function sanitize(str: unknown): string {
   return str.trim().replace(/[<>]/g, '');
 }
 
+function extractDepartment(doc: Record<string, unknown>): string {
+  if (typeof doc.department === 'string' && doc.department.trim()) {
+    return doc.department.trim();
+  }
+  const collegeStr = typeof doc.college === 'string' ? doc.college : '';
+  const parts = collegeStr.split(/\s+—\s+/);
+  return parts.length >= 2 ? parts.slice(1).join(' — ').trim() : '';
+}
+
+function extractTeamRolls(doc: Record<string, unknown>): Set<string> {
+  const rolls = new Set<string>();
+  const notesStr = typeof doc.notes === 'string' ? doc.notes : '';
+  const leaderRoll =
+    (typeof doc.leaderRollNo === 'string' && doc.leaderRollNo) ||
+    (typeof doc.loginPassword === 'string' && doc.loginPassword) ||
+    notesStr.match(/Leader Roll:\s*([^\s|]+)/i)?.[1] ||
+    '';
+  if (leaderRoll.trim()) {
+    rolls.add(leaderRoll.trim().toUpperCase());
+  }
+  if (Array.isArray(doc.members)) {
+    for (const comp of doc.members as any[]) {
+      const compRoll =
+        (typeof comp?.rollNo === 'string' && comp.rollNo) ||
+        (typeof comp?.college === 'string' ? comp.college.match(/\(([^)]+)\)\s*$/)?.[1] : '') ||
+        '';
+      if (compRoll.trim()) {
+        rolls.add(compRoll.trim().toUpperCase());
+      }
+    }
+  }
+  return rolls;
+}
+
 export async function POST(req: Request) {
   try {
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown-client';
@@ -161,13 +195,29 @@ export async function POST(req: Request) {
       const existing = await restGetCollection('registrations');
       currentCount = existing.length;
 
-      // Check duplicate emails and phones across existing teams
+      // Check duplicate roll numbers (same department), emails, and phones across existing teams
+      const cleanDeptLower = cleanDepartment.toLowerCase();
       for (const d of existing) {
         const match = typeof d.id === 'string' ? /^COD26-T(\d+)$/i.exec(d.id.trim()) : null;
         if (match) {
           const n = parseInt(match[1], 10);
           if (!Number.isNaN(n) && n > maxSeq) maxSeq = n;
         }
+
+        const isInactive = d.isBlocked === true || d.paymentStatus === 'blocked' || d.paymentStatus === 'rejected';
+        if (!isInactive) {
+          const existingDept = extractDepartment(d).toLowerCase();
+          if (existingDept && existingDept === cleanDeptLower) {
+            const existingRolls = extractTeamRolls(d);
+            for (const roll of seenRollNos) {
+              if (existingRolls.has(roll)) {
+                duplicateError = `Already Roll No registered: ${roll} is already registered in ${cleanDepartment}.`;
+                break;
+              }
+            }
+          }
+        }
+
         if (seenEmails.has((d.leaderEmail as string)?.toLowerCase())) {
           duplicateError = `The email ${d.leaderEmail} is already registered with another team.`;
         }
@@ -204,6 +254,7 @@ export async function POST(req: Request) {
       leaderEmail: leader.email,
       leaderPhone: leader.phone,
       leaderRollNo: leader.rollNo,
+      department: cleanDepartment,
       college: `${cleanCollege} — ${cleanDepartment}`,
       teamSize: 2,
       members: companionMembers,

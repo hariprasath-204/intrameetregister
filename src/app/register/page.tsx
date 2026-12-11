@@ -118,6 +118,29 @@ const ANJAC_DEPARTMENT_GROUPS: Array<{ label: string; departments: string[] }> =
   },
 ];
 
+// ─── Helpers for duplicate Roll No check per department ────────────────────────
+function extractRegDepartment(reg: Registration): string {
+  const raw = (reg as unknown as { department?: string }).department;
+  if (typeof raw === 'string' && raw.trim()) return raw.trim();
+  const parts = (reg.college || '').split(/\s+—\s+/);
+  return parts.length >= 2 ? parts.slice(1).join(' — ').trim() : '';
+}
+
+function extractRegRolls(reg: Registration): Set<string> {
+  const rolls = new Set<string>();
+  const leaderRoll =
+    reg.leaderRollNo ||
+    reg.loginPassword ||
+    reg.notes?.match(/Leader Roll:\s*([^\s|]+)/i)?.[1] ||
+    '';
+  if (leaderRoll.trim()) rolls.add(leaderRoll.trim().toUpperCase());
+  for (const m of reg.members || []) {
+    const mRoll = m.rollNo || m.college?.match(/\(([^)]+)\)\s*$/)?.[1] || '';
+    if (mRoll.trim()) rolls.add(mRoll.trim().toUpperCase());
+  }
+  return rolls;
+}
+
 // ─── Step Indicator ────────────────────────────────────────────────────────────
 function StepIndicator({ current }: { current: number }) {
   const steps = [
@@ -205,6 +228,7 @@ function RegisterForm() {
   // Status & Existing Registration Check
   const [submitting, setSubmitting] = useState(false);
   const [registeredTeam, setRegisteredTeam] = useState<Registration | null>(null);
+  const [existingRegs, setExistingRegs] = useState<Registration[]>([]);
   const [errorMsg, setErrorMsg] = useState('');
 
   // Auto-restore pending/approved team if returning
@@ -223,6 +247,7 @@ function RegisterForm() {
     setMounted(true);
     const load = () => {
       setConfig(getEventConfig());
+      setExistingRegs(getRegistrations());
       // Keep registeredTeam status up-to-date in real-time if admin verifies it
       setRegisteredTeam(prev => {
         if (!prev) return null;
@@ -232,6 +257,16 @@ function RegisterForm() {
       });
     };
     load();
+
+    // Fetch live existing registrations for instant duplicate Roll No validation
+    fetch('/api/admin/registrations')
+      .then(res => res.json())
+      .then(data => {
+        if (data.registrations && Array.isArray(data.registrations)) {
+          setExistingRegs(data.registrations);
+        }
+      })
+      .catch(() => {});
 
     // Fetch latest live event config from API
     fetch('/api/event-config')
@@ -249,6 +284,22 @@ function RegisterForm() {
     const unsub = subscribeToStore(load);
     return () => unsub();
   }, []);
+
+  const isRollRegisteredInDepartment = (rollNo: string, dept: string): boolean => {
+    const cleanRoll = rollNo.trim().toUpperCase();
+    const cleanDept = dept.trim().toLowerCase();
+    if (!cleanRoll || !cleanDept) return false;
+
+    const combined = [...existingRegs, ...getRegistrations()];
+    return combined.some(reg => {
+      if (reg.isBlocked || reg.paymentStatus === 'blocked' || reg.paymentStatus === 'rejected') {
+        return false;
+      }
+      const regDept = extractRegDepartment(reg).toLowerCase();
+      if (!regDept || regDept !== cleanDept) return false;
+      return extractRegRolls(reg).has(cleanRoll);
+    });
+  };
 
   const updateMember = (idx: number, field: keyof MemberField, val: string) => {
     // Phone: only allow digits
@@ -271,7 +322,11 @@ function RegisterForm() {
       // Check duplicates with other members
       if (!rollErr && m.rollNo.trim()) {
         const isDuplicateRoll = updated.some((other, oIdx) => oIdx !== i && other.rollNo.trim().toLowerCase() === m.rollNo.trim().toLowerCase());
-        if (isDuplicateRoll) rollErr = 'Roll No must be unique per student';
+        if (isDuplicateRoll) {
+          rollErr = 'Already Roll No registered in this team';
+        } else if (isRollRegisteredInDepartment(m.rollNo, department)) {
+          rollErr = 'Already Roll No registered in this department';
+        }
       }
 
       if (!emailErr && m.email.trim()) {
@@ -304,6 +359,7 @@ function RegisterForm() {
   const validateStep2 = () => {
     const updatedErrors = [...memberErrors];
     let hasErr = false;
+    let alreadyRegisteredRollMsg = '';
     for (let i = 0; i < 2; i++) {
       const m = members[i];
       let nameErr = validators.name(m.name);
@@ -313,7 +369,12 @@ function RegisterForm() {
 
       if (!rollErr && m.rollNo.trim()) {
         const isDuplicateRoll = members.some((other, oIdx) => oIdx !== i && other.rollNo.trim().toLowerCase() === m.rollNo.trim().toLowerCase());
-        if (isDuplicateRoll) rollErr = 'Roll No must be unique per student';
+        if (isDuplicateRoll) {
+          rollErr = 'Already Roll No registered in this team';
+        } else if (isRollRegisteredInDepartment(m.rollNo, department)) {
+          rollErr = 'Already Roll No registered in this department';
+          alreadyRegisteredRollMsg = `Already Roll No registered (${m.rollNo.trim().toUpperCase()}) in ${department}.`;
+        }
       }
 
       if (!emailErr && m.email.trim()) {
@@ -339,6 +400,10 @@ function RegisterForm() {
     }
     setMemberErrors(updatedErrors);
 
+    if (alreadyRegisteredRollMsg) {
+      return alreadyRegisteredRollMsg;
+    }
+
     if (hasErr) {
       return 'Please ensure each participant has their own unique Roll No, Email, and Phone number.';
     }
@@ -351,6 +416,18 @@ function RegisterForm() {
     if (step === 1) {
       const err = validateStep1();
       if (err) { setErrorMsg(err); return; }
+      const refreshedErrors = members.map((m, i) => {
+        const base = memberErrors[i];
+        if (!m.rollNo.trim()) return base;
+        let rollErr = validators.rollNo(m.rollNo);
+        if (!rollErr) {
+          const isDupTeam = members.some((other, oIdx) => oIdx !== i && other.rollNo.trim().toLowerCase() === m.rollNo.trim().toLowerCase());
+          if (isDupTeam) rollErr = 'Already Roll No registered in this team';
+          else if (isRollRegisteredInDepartment(m.rollNo, department)) rollErr = 'Already Roll No registered in this department';
+        }
+        return { ...base, rollNo: rollErr };
+      });
+      setMemberErrors(refreshedErrors);
     }
     if (step === 2) {
       const err = validateStep2();
@@ -372,11 +449,13 @@ function RegisterForm() {
     const memberErr = validateStep2();
     if (memberErr) {
       setErrorMsg(memberErr);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
     if (!agreeTerms) {
       setErrorMsg('Please accept the Codathon Code of Conduct before completing enrolment.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -413,8 +492,10 @@ function RegisterForm() {
       }
 
       setRegisteredTeam(newRegistration);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: any) {
       setErrorMsg(err.message || 'An arcane disruption occurred during enrolment.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSubmitting(false);
     }
@@ -618,6 +699,48 @@ function RegisterForm() {
   // ── Form Steps ──────────────────────────────────────────────────────────────
   return (
     <div className="register-container" style={{ maxWidth: '820px', margin: '40px auto', padding: '0 20px' }}>
+      {/* Full-Screen Responsive Loading Page Overlay while Submitting */}
+      {submitting && (
+        <div className="register-loading-overlay" role="status" aria-live="polite" aria-busy="true">
+          <div className="register-loading-card">
+            <div className="register-spinner-wrap">
+              <div className="register-spinner-ring" />
+              <div className="register-spinner-ring-inner" />
+              <span className="register-spinner-icon">🪄</span>
+            </div>
+            <h2
+              className="font-cinzel gold-gradient-text"
+              style={{ fontSize: 'clamp(20px, 4.5vw, 25px)', fontWeight: 900, marginBottom: '10px' }}
+            >
+              Processing Registration...
+            </h2>
+            <p style={{ color: '#e2d3b3', fontSize: 'clamp(13px, 3.2vw, 14.5px)', lineHeight: 1.6, marginBottom: '18px' }}>
+              Please wait while we verify your roll numbers, seal your enrolment, and generate your Team ID.
+            </p>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px',
+                background: 'rgba(212, 175, 55, 0.12)',
+                border: '1px solid rgba(212, 175, 55, 0.4)',
+                borderRadius: '9999px',
+                padding: '8px 16px',
+                color: '#ffd700',
+                fontSize: '12px',
+                fontWeight: 700,
+                fontFamily: 'Cinzel, serif',
+                maxWidth: '100%',
+              }}
+            >
+              <span>⏳</span>
+              <span>Wait — Registration in Progress</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div style={{ textAlign: 'center', marginBottom: '32px' }}>
         <div style={{ fontSize: '42px', marginBottom: '8px' }}>📜</div>
