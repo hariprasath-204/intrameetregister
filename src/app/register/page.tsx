@@ -76,44 +76,16 @@ const ANJAC_DEPARTMENT_GROUPS: Array<{ label: string; departments: string[] }> =
       'Department of Computer Applications (BCA - UG)',
       'Department of Computer Science (UG - Regular)',
       'Department of Computer Science (UG - Self-Financed)',
-      'Department of Commerce - Computer Application (UG)',
-      'Department of Commerce (UG - Regular)',
-      'Department of Commerce (UG - Self-Financed)',
-      'Department of Commerce - Corporate Secretaryship (UG)',
-      'Department of Commerce - Professional Accounting (UG)',
-      'Department of Business Administration (BBA - UG)',
-      'Department of Mathematics (UG)',
-      'Department of Physics (UG)',
-      'Department of Chemistry (UG)',
-      'Department of Plant Biology & Plant Biotechnology (UG)',
-      'Department of Zoology (UG)',
-      'Department of Microbiology (UG)',
-      'Department of Biotechnology (UG)',
-      'Department of Economics (UG)',
-      'Department of Tamil (UG)',
-      'Department of English (UG)',
-      'Department of Hindi (UG)',
-      'Department of Visual Communication (UG)',
-      'Department of Physical Education, Health Education and Sports (UG)',
+      'Department of Data Science (UG)',
     ],
   },
   {
     label: 'Postgraduate (PG) Departments',
     departments: [
       'Department of Computer Application (MCA - PG)',
-      'Department of Computer Science / Data Science (PG)',
-      'Department of Commerce - Computer Application (PG)',
-      'Department of Commerce (PG)',
-      'Department of Mathematics (PG)',
-      'Department of Physics (PG)',
-      'Department of Chemistry (PG)',
-      'Department of Botany (PG)',
-      'Department of Zoology (PG)',
-      'Department of Microbiology (PG)',
-      'Department of Biotechnology (PG)',
-      'Department of Economics (PG)',
-      'Department of Tamil (PG)',
-      'Department of English (PG)',
+      'Department of Computer Science(PG)',
+      'Department of Data Science  (PG)',
+
     ],
   },
 ];
@@ -266,7 +238,7 @@ function RegisterForm() {
           setExistingRegs(data.registrations);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     // Fetch latest live event config from API
     fetch('/api/event-config')
@@ -279,7 +251,7 @@ function RegisterForm() {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     const unsub = subscribeToStore(load);
     return () => unsub();
