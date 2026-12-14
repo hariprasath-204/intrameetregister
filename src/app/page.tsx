@@ -79,7 +79,7 @@ export default function HomePage() {
                 margin: 0,
               }}
             >
-              AYYA NADAR JANAKI AMMAL COLLEGE
+              AYYA NADAR JANAKI AMMAL COLLEGE,SIVAKASI(AUTONOMOUS)
             </h1>
           </div>
 
