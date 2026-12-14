@@ -78,6 +78,13 @@ html, body {
   margin-bottom: 10px;
 }
 
+h1.hero-college-title {
+  font-size: clamp(8.5px, 2.05vw, 27px) !important;
+  letter-spacing: clamp(0.2px, 0.12vw, 1.6px) !important;
+  white-space: nowrap !important;
+  line-height: 1.25 !important;
+}
+
 /* HarryPotter.com Metallic Gold Typography */
 .ww-gold-title {
   background: linear-gradient(135deg, #ffffff 0%, #fae8b4 30%, #c5a059 70%, #9e7832 100%);

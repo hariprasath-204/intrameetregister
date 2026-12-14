@@ -63,20 +63,21 @@ export default function HomePage() {
           justifyContent: 'center',
         }}
       >
-        <div style={{ maxWidth: '1080px', margin: '0 auto', position: 'relative', zIndex: 10, width: '100%' }}>
+        <div style={{ maxWidth: '1280px', margin: '0 auto', position: 'relative', zIndex: 10, width: '100%' }}>
 
           {/* 1. College Name - Big Size */}
-          <div style={{ marginBottom: '10px' }}>
+          <div style={{ marginBottom: '10px', width: '100%', overflow: 'hidden' }}>
             <h1
-              className="font-cinzel"
+              className="font-cinzel hero-college-title"
               style={{
-                fontSize: 'clamp(22px, 3.8vw, 38px)',
+                fontSize: 'clamp(8.5px, 2.05vw, 27px)',
                 fontWeight: 900,
-                letterSpacing: '3px',
+                letterSpacing: 'clamp(0.2px, 0.12vw, 1.6px)',
                 color: '#ffffff',
                 textShadow: '0 0 25px rgba(255, 215, 0, 0.4), 0 3px 12px rgba(0, 0, 0, 0.95)',
                 lineHeight: 1.25,
                 margin: 0,
+                whiteSpace: 'nowrap',
               }}
             >
               AYYA NADAR JANAKI AMMAL COLLEGE,SIVAKASI(AUTONOMOUS)
