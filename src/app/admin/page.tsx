@@ -79,12 +79,19 @@ function splitCollegeDept(collegeStr: string): { collegeName: string; deptName: 
   return { collegeName: (collegeStr || '').trim(), deptName: '' };
 }
 
+function getRegDepartment(reg: Registration): string {
+  const raw = (reg as unknown as { department?: string }).department;
+  if (typeof raw === 'string' && raw.trim()) return raw.trim();
+  const { deptName } = splitCollegeDept(reg.college);
+  return deptName || 'Unspecified Department';
+}
+
 export default function AdminPage() {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [authError, setAuthError] = useState('');
-  const [activeTab, setActiveTab] = useState<'overview' | 'event' | 'schedule' | 'prizes' | 'rounds' | 'registrations' | 'announcements' | 'contacts'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'event' | 'schedule' | 'prizes' | 'rounds' | 'registrations' | 'team-leaders' | 'all-members' | 'announcements' | 'contacts'>('overview');
 
   // State data
   const [config, setConfig] = useState<EventConfig>(INITIAL_EVENT_CONFIG);
@@ -108,6 +115,16 @@ export default function AdminPage() {
   const [regSearch, setRegSearch] = useState('');
   const [selectedRegId, setSelectedRegId] = useState<string>('');
   const [refreshingRegs, setRefreshingRegs] = useState(false);
+
+  // Team Leaders (ID, Name, Roll No) tab state
+  const [leaderSortBy, setLeaderSortBy] = useState<'dept-asc' | 'dept-desc' | 'id-asc' | 'id-desc'>('dept-asc');
+  const [leaderDeptFilter, setLeaderDeptFilter] = useState<string>('all');
+  const [leaderSearch, setLeaderSearch] = useState('');
+
+  // All Team Members tab state
+  const [memberDeptFilter, setMemberDeptFilter] = useState<string>('all');
+  const [memberSortBy, setMemberSortBy] = useState<'dept-asc' | 'dept-desc' | 'id-asc' | 'name-asc'>('dept-asc');
+  const [memberSearch, setMemberSearch] = useState('');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [previewProof, setPreviewProof] = useState<string | null>(null);
   const [selectedTeamModal, setSelectedTeamModal] = useState<Registration | null>(null);
@@ -425,6 +442,8 @@ export default function AdminPage() {
   const adminTabs = [
     { id: 'overview', icon: '📊', label: 'Dashboard' },
     { id: 'registrations', icon: '🎟️', label: 'Registrations & Desk', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
+    { id: 'team-leaders', icon: '👑', label: 'Team Leaders' },
+    { id: 'all-members', icon: '👥', label: 'All Team Members' },
     { id: 'event', icon: '⚙️', label: 'Config Settings' },
     { id: 'contacts', icon: '📞', label: 'Contacts' },
   ];
@@ -605,6 +624,8 @@ export default function AdminPage() {
             {[
               { id: 'overview', icon: '📊', label: 'Dashboard' },
               { id: 'registrations', icon: '🎟️', label: 'Registrations', badge: pendingCount > 0 ? `${pendingCount} Pending` : undefined, badgeColor: '#f59e0b' },
+              { id: 'team-leaders', icon: '👑', label: 'Team Leaders' },
+              { id: 'all-members', icon: '👥', label: 'All Team Members' },
               { id: 'event', icon: '⚙️', label: 'Config Settings' },
             ].map((t) => {
               const isActive = activeTab === t.id;
@@ -1339,6 +1360,618 @@ export default function AdminPage() {
             </div>
           )}
         </div>
+        );
+      })()}
+
+      {/* ========================================================
+          TAB: TEAM LEADERS (TEAM ID, LEADER NAME & ROLL NO.)
+          ======================================================== */}
+      {activeTab === 'team-leaders' && (() => {
+        const departments = Array.from(new Set(registrations.map(getRegDepartment))).sort((a, b) => a.localeCompare(b));
+
+        const filteredLeaders = registrations
+          .filter(r => {
+            const dept = getRegDepartment(r);
+            if (leaderDeptFilter !== 'all' && dept !== leaderDeptFilter) return false;
+            if (leaderSearch.trim()) {
+              const q = leaderSearch.toLowerCase();
+              const roll = getLeaderRoll(r).toLowerCase();
+              return (
+                (r.id || '').toLowerCase().includes(q) ||
+                (r.leaderName || '').toLowerCase().includes(q) ||
+                roll.includes(q) ||
+                dept.toLowerCase().includes(q)
+              );
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            const deptA = getRegDepartment(a);
+            const deptB = getRegDepartment(b);
+            if (leaderSortBy === 'dept-asc') {
+              const d = deptA.localeCompare(deptB);
+              return d !== 0 ? d : (a.id || '').localeCompare(b.id || '');
+            }
+            if (leaderSortBy === 'dept-desc') {
+              const d = deptB.localeCompare(deptA);
+              return d !== 0 ? d : (a.id || '').localeCompare(b.id || '');
+            }
+            if (leaderSortBy === 'id-desc') {
+              return (b.id || '').localeCompare(a.id || '');
+            }
+            return (a.id || '').localeCompare(b.id || '');
+          });
+
+        const handleExportLeadersCSV = () => {
+          const csvEscape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+          const headers = ['Team ID', 'Leader Name', 'Roll No', 'Department'];
+          const rows = filteredLeaders.map(r => [
+            csvEscape(r.id),
+            csvEscape(r.leaderName),
+            csvEscape(getLeaderRoll(r)),
+            csvEscape(getRegDepartment(r)),
+          ]);
+          const csvString = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+          const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.setAttribute('href', url);
+          link.setAttribute('download', `team_leaders_dept_sorted_${new Date().toISOString().slice(0, 10)}.csv`);
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(url);
+          triggerToast('Team Leaders list exported to CSV!');
+        };
+
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {/* Header */}
+            <div className="magic-card" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '20px', fontWeight: 900, margin: 0 }}>
+                  👑 TEAM LEADERS DIRECTORY
+                </h2>
+                <p style={{ fontSize: '12.5px', color: '#94a3b8', margin: '4px 0 0 0' }}>
+                  Showing Team ID, Leader Name &amp; Roll No. only — sorted department-wise ({filteredLeaders.length} {filteredLeaders.length === 1 ? 'team' : 'teams'})
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={refreshLiveRegistrations}
+                  disabled={refreshingRegs}
+                  style={{
+                    background: 'rgba(15, 23, 42, 0.9)',
+                    border: '1px solid rgba(212, 175, 55, 0.5)',
+                    borderRadius: '8px',
+                    padding: '8px 14px',
+                    color: '#ffd700',
+                    fontSize: '11.5px',
+                    fontFamily: 'Cinzel, serif',
+                    fontWeight: 800,
+                    cursor: refreshingRegs ? 'not-allowed' : 'pointer',
+                    opacity: refreshingRegs ? 0.65 : 1,
+                  }}
+                >
+                  {refreshingRegs ? '⏳ REFRESHING...' : '🔄 REFRESH'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportLeadersCSV}
+                  style={{
+                    background: 'rgba(212, 175, 55, 0.14)',
+                    border: '1px solid rgba(212, 175, 55, 0.5)',
+                    color: '#ffd700',
+                    borderRadius: '8px',
+                    padding: '8px 14px',
+                    fontSize: '11.5px',
+                    fontFamily: 'Cinzel, serif',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <DownloadIcon size={14} />
+                  <span>EXPORT CSV</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Filter & Sort Controls */}
+            <div className="magic-card" style={{ padding: '16px 20px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', flex: '1 1 360px' }}>
+                <select
+                  value={leaderSortBy}
+                  onChange={(e) => setLeaderSortBy(e.target.value as 'dept-asc' | 'dept-desc' | 'id-asc' | 'id-desc')}
+                  style={{
+                    backgroundColor: '#050814',
+                    border: '1px solid rgba(212, 175, 55, 0.45)',
+                    borderRadius: '8px',
+                    padding: '8px 12px',
+                    color: '#ffd700',
+                    fontSize: '12.5px',
+                    fontFamily: 'Cinzel, serif',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <option value="dept-asc">Sort: Department (A → Z)</option>
+                  <option value="dept-desc">Sort: Department (Z → A)</option>
+                  <option value="id-asc">Sort: Team ID (A → Z)</option>
+                  <option value="id-desc">Sort: Team ID (Z → A)</option>
+                </select>
+
+                <select
+                  value={leaderDeptFilter}
+                  onChange={(e) => setLeaderDeptFilter(e.target.value)}
+                  style={{
+                    backgroundColor: '#050814',
+                    border: '1px solid rgba(212, 175, 55, 0.35)',
+                    borderRadius: '8px',
+                    padding: '8px 12px',
+                    color: '#e2e8f0',
+                    fontSize: '12.5px',
+                    maxWidth: '320px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <option value="all">All Departments ({departments.length})</option>
+                  {departments.map(dept => (
+                    <option key={dept} value={dept}>{dept}</option>
+                  ))}
+                </select>
+              </div>
+
+              <input
+                type="text"
+                placeholder="Search Team ID, Leader Name, Roll No..."
+                value={leaderSearch}
+                onChange={(e) => setLeaderSearch(e.target.value)}
+                style={{
+                  background: 'rgba(0, 0, 0, 0.45)',
+                  border: '1px solid rgba(212, 175, 55, 0.3)',
+                  borderRadius: '8px',
+                  padding: '8px 12px',
+                  color: '#fff',
+                  fontSize: '12.5px',
+                  minWidth: '240px',
+                  flex: '0 1 280px',
+                }}
+              />
+            </div>
+
+            {/* Leaders Table */}
+            <div className="magic-card" style={{ padding: '0', overflow: 'hidden' }}>
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                  <thead>
+                    <tr style={{ background: 'rgba(212, 175, 55, 0.1)', borderBottom: '1px solid rgba(212, 175, 55, 0.3)' }}>
+                      <th className="font-cinzel" style={{ padding: '14px 16px', fontSize: '11.5px', color: '#ffd700', letterSpacing: '0.8px', width: '56px' }}>#</th>
+                      <th className="font-cinzel" style={{ padding: '14px 16px', fontSize: '11.5px', color: '#ffd700', letterSpacing: '0.8px' }}>TEAM ID</th>
+                      <th className="font-cinzel" style={{ padding: '14px 16px', fontSize: '11.5px', color: '#ffd700', letterSpacing: '0.8px' }}>LEADER NAME</th>
+                      <th className="font-cinzel" style={{ padding: '14px 16px', fontSize: '11.5px', color: '#ffd700', letterSpacing: '0.8px' }}>ROLL NO.</th>
+                      <th className="font-cinzel" style={{ padding: '14px 16px', fontSize: '11.5px', color: '#ffd700', letterSpacing: '0.8px' }}>DEPARTMENT</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredLeaders.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} style={{ padding: '32px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+                          No team leaders found matching the criteria.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredLeaders.map((reg, idx) => {
+                        const dept = getRegDepartment(reg);
+                        const roll = getLeaderRoll(reg);
+                        return (
+                          <tr
+                            key={reg.id}
+                            style={{
+                              borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+                              background: idx % 2 === 0 ? 'rgba(255, 255, 255, 0.01)' : 'transparent',
+                            }}
+                          >
+                            <td style={{ padding: '12px 16px', fontSize: '12.5px', color: '#94a3b8', fontWeight: 700 }}>{idx + 1}</td>
+                            <td style={{ padding: '12px 16px', fontSize: '13px', color: '#ffd700', fontWeight: 800, fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
+                              {reg.id}
+                            </td>
+                            <td style={{ padding: '12px 16px', fontSize: '13.5px', color: '#ffffff', fontWeight: 700 }}>
+                              {reg.leaderName}
+                            </td>
+                            <td style={{ padding: '12px 16px', fontSize: '13px', color: '#38bdf8', fontWeight: 800, fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
+                              {roll || '—'}
+                            </td>
+                            <td style={{ padding: '12px 16px', fontSize: '12.5px', color: '#cbd5e1' }}>
+                              <span style={{ background: 'rgba(212, 175, 55, 0.1)', border: '1px solid rgba(212, 175, 55, 0.25)', padding: '3px 10px', borderRadius: '9999px', fontSize: '11.5px', color: '#fde68a', display: 'inline-block' }}>
+                                {dept}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ========================================================
+          TAB: ALL TEAM MEMBERS & DEPARTMENT STUDENT COUNTS
+          ======================================================== */}
+      {activeTab === 'all-members' && (() => {
+        interface FlattenedMember {
+          teamId: string;
+          name: string;
+          role: 'Leader' | 'Member';
+          rollNo: string;
+          department: string;
+          email: string;
+          phone: string;
+        }
+
+        const allMembersList: FlattenedMember[] = [];
+        const deptStatsMap = new Map<string, { studentCount: number; teamIds: Set<string> }>();
+
+        for (const reg of registrations) {
+          const dept = getRegDepartment(reg);
+          if (!deptStatsMap.has(dept)) {
+            deptStatsMap.set(dept, { studentCount: 0, teamIds: new Set() });
+          }
+          const stat = deptStatsMap.get(dept)!;
+          stat.teamIds.add(reg.id);
+
+          // Team Leader
+          allMembersList.push({
+            teamId: reg.id,
+            name: reg.leaderName,
+            role: 'Leader',
+            rollNo: getLeaderRoll(reg),
+            department: dept,
+            email: reg.leaderEmail || '',
+            phone: reg.leaderPhone || '',
+          });
+          stat.studentCount += 1;
+
+          // Companion Members
+          for (const m of reg.members || []) {
+            allMembersList.push({
+              teamId: reg.id,
+              name: m.name,
+              role: 'Member',
+              rollNo: getMemberRoll(m),
+              department: dept,
+              email: m.email || '',
+              phone: m.phone || '',
+            });
+            stat.studentCount += 1;
+          }
+        }
+
+        const deptStats = Array.from(deptStatsMap.entries())
+          .map(([department, data]) => ({
+            department,
+            studentCount: data.studentCount,
+            teamCount: data.teamIds.size,
+          }))
+          .sort((a, b) => b.studentCount - a.studentCount || a.department.localeCompare(b.department));
+
+        const departments = deptStats.map(d => d.department).sort((a, b) => a.localeCompare(b));
+
+        const filteredMembers = allMembersList
+          .filter(m => {
+            if (memberDeptFilter !== 'all' && m.department !== memberDeptFilter) return false;
+            if (memberSearch.trim()) {
+              const q = memberSearch.toLowerCase();
+              return (
+                m.name.toLowerCase().includes(q) ||
+                m.rollNo.toLowerCase().includes(q) ||
+                m.teamId.toLowerCase().includes(q) ||
+                m.department.toLowerCase().includes(q) ||
+                m.email.toLowerCase().includes(q)
+              );
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            if (memberSortBy === 'dept-asc') {
+              const d = a.department.localeCompare(b.department);
+              return d !== 0 ? d : a.teamId.localeCompare(b.teamId);
+            }
+            if (memberSortBy === 'dept-desc') {
+              const d = b.department.localeCompare(a.department);
+              return d !== 0 ? d : a.teamId.localeCompare(b.teamId);
+            }
+            if (memberSortBy === 'name-asc') {
+              return a.name.localeCompare(b.name);
+            }
+            return a.teamId.localeCompare(b.teamId);
+          });
+
+        const handleExportMembersCSV = () => {
+          const csvEscape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+          const headers = ['Team ID', 'Student Name', 'Role', 'Roll No', 'Department', 'Email', 'Phone'];
+          const rows = filteredMembers.map(m => [
+            csvEscape(m.teamId),
+            csvEscape(m.name),
+            csvEscape(m.role),
+            csvEscape(m.rollNo),
+            csvEscape(m.department),
+            csvEscape(m.email),
+            csvEscape(m.phone),
+          ]);
+          const csvString = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+          const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.setAttribute('href', url);
+          link.setAttribute('download', `all_team_members_${new Date().toISOString().slice(0, 10)}.csv`);
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(url);
+          triggerToast('All Team Members exported to CSV!');
+        };
+
+        return (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {/* Header */}
+            <div className="magic-card" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <h2 className="font-cinzel gold-gradient-text" style={{ fontSize: '20px', fontWeight: 900, margin: 0 }}>
+                  👥 ALL TEAM MEMBERS &amp; DEPARTMENT STUDENT COUNTS
+                </h2>
+                <p style={{ fontSize: '12.5px', color: '#94a3b8', margin: '4px 0 0 0' }}>
+                  Total {allMembersList.length} {allMembersList.length === 1 ? 'student' : 'students'} across {deptStats.length} {deptStats.length === 1 ? 'department' : 'departments'} ({registrations.length} teams)
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={refreshLiveRegistrations}
+                  disabled={refreshingRegs}
+                  style={{
+                    background: 'rgba(15, 23, 42, 0.9)',
+                    border: '1px solid rgba(212, 175, 55, 0.5)',
+                    borderRadius: '8px',
+                    padding: '8px 14px',
+                    color: '#ffd700',
+                    fontSize: '11.5px',
+                    fontFamily: 'Cinzel, serif',
+                    fontWeight: 800,
+                    cursor: refreshingRegs ? 'not-allowed' : 'pointer',
+                    opacity: refreshingRegs ? 0.65 : 1,
+                  }}
+                >
+                  {refreshingRegs ? '⏳ REFRESHING...' : '🔄 REFRESH'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportMembersCSV}
+                  style={{
+                    background: 'rgba(212, 175, 55, 0.14)',
+                    border: '1px solid rgba(212, 175, 55, 0.5)',
+                    color: '#ffd700',
+                    borderRadius: '8px',
+                    padding: '8px 14px',
+                    fontSize: '11.5px',
+                    fontFamily: 'Cinzel, serif',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  <DownloadIcon size={14} />
+                  <span>EXPORT CSV</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Department-wise Student Count Cards */}
+            <div className="magic-card" style={{ padding: '18px 20px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '14px' }}>
+                <div className="font-cinzel" style={{ fontSize: '13px', fontWeight: 800, color: '#ffd700', letterSpacing: '0.8px' }}>
+                  🎓 NO. OF STUDENTS PER DEPARTMENT
+                </div>
+                {memberDeptFilter !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setMemberDeptFilter('all')}
+                    style={{
+                      background: 'rgba(212, 175, 55, 0.14)',
+                      border: '1px solid rgba(212, 175, 55, 0.45)',
+                      color: '#ffd700',
+                      borderRadius: '9999px',
+                      padding: '4px 12px',
+                      fontSize: '11px',
+                      fontFamily: 'Cinzel, serif',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Show All Departments
+                  </button>
+                )}
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(230px, 100%), 1fr))', gap: '12px' }}>
+                {deptStats.map(stat => {
+                  const isSelected = memberDeptFilter === stat.department;
+                  return (
+                    <button
+                      key={stat.department}
+                      type="button"
+                      onClick={() => setMemberDeptFilter(isSelected ? 'all' : stat.department)}
+                      style={{
+                        textAlign: 'left',
+                        background: isSelected ? 'rgba(212, 175, 55, 0.16)' : 'rgba(10, 14, 28, 0.8)',
+                        border: isSelected ? '1.5px solid #ffd700' : '1px solid rgba(212, 175, 55, 0.25)',
+                        borderRadius: '10px',
+                        padding: '12px 14px',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                      }}
+                    >
+                      <div style={{ fontSize: '12px', color: '#e2e8f0', fontWeight: 700, lineHeight: 1.35, minHeight: '32px' }}>
+                        {stat.department}
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: '8px' }}>
+                        <span className="font-cinzel" style={{ fontSize: '22px', fontWeight: 900, color: '#ffd700' }}>
+                          {stat.studentCount} <span style={{ fontSize: '11px', fontWeight: 700, color: '#cbd5e1' }}>Students</span>
+                        </span>
+                        <span style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 700 }}>
+                          {stat.teamCount} {stat.teamCount === 1 ? 'Team' : 'Teams'}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Filter & Sort Controls */}
+            <div className="magic-card" style={{ padding: '16px 20px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center', flex: '1 1 360px' }}>
+                <select
+                  value={memberSortBy}
+                  onChange={(e) => setMemberSortBy(e.target.value as 'dept-asc' | 'dept-desc' | 'id-asc' | 'name-asc')}
+                  style={{
+                    backgroundColor: '#050814',
+                    border: '1px solid rgba(212, 175, 55, 0.45)',
+                    borderRadius: '8px',
+                    padding: '8px 12px',
+                    color: '#ffd700',
+                    fontSize: '12.5px',
+                    fontFamily: 'Cinzel, serif',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <option value="dept-asc">Sort: Department (A → Z)</option>
+                  <option value="dept-desc">Sort: Department (Z → A)</option>
+                  <option value="id-asc">Sort: Team ID (A → Z)</option>
+                  <option value="name-asc">Sort: Student Name (A → Z)</option>
+                </select>
+
+                <select
+                  value={memberDeptFilter}
+                  onChange={(e) => setMemberDeptFilter(e.target.value)}
+                  style={{
+                    backgroundColor: '#050814',
+                    border: '1px solid rgba(212, 175, 55, 0.35)',
+                    borderRadius: '8px',
+                    padding: '8px 12px',
+                    color: '#e2e8f0',
+                    fontSize: '12.5px',
+                    maxWidth: '320px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <option value="all">All Departments ({allMembersList.length} Students)</option>
+                  {departments.map(dept => (
+                    <option key={dept} value={dept}>{dept}</option>
+                  ))}
+                </select>
+              </div>
+
+              <input
+                type="text"
+                placeholder="Search Name, Roll No, Team ID..."
+                value={memberSearch}
+                onChange={(e) => setMemberSearch(e.target.value)}
+                style={{
+                  background: 'rgba(0, 0, 0, 0.45)',
+                  border: '1px solid rgba(212, 175, 55, 0.3)',
+                  borderRadius: '8px',
+                  padding: '8px 12px',
+                  color: '#fff',
+                  fontSize: '12.5px',
+                  minWidth: '240px',
+                  flex: '0 1 280px',
+                }}
+              />
+            </div>
+
+            {/* All Team Members Table */}
+            <div className="magic-card" style={{ padding: '0', overflow: 'hidden' }}>
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                  <thead>
+                    <tr style={{ background: 'rgba(212, 175, 55, 0.1)', borderBottom: '1px solid rgba(212, 175, 55, 0.3)' }}>
+                      <th className="font-cinzel" style={{ padding: '14px 16px', fontSize: '11.5px', color: '#ffd700', letterSpacing: '0.8px', width: '52px' }}>#</th>
+                      <th className="font-cinzel" style={{ padding: '14px 16px', fontSize: '11.5px', color: '#ffd700', letterSpacing: '0.8px' }}>TEAM ID</th>
+                      <th className="font-cinzel" style={{ padding: '14px 16px', fontSize: '11.5px', color: '#ffd700', letterSpacing: '0.8px' }}>STUDENT NAME</th>
+                      <th className="font-cinzel" style={{ padding: '14px 16px', fontSize: '11.5px', color: '#ffd700', letterSpacing: '0.8px' }}>ROLE</th>
+                      <th className="font-cinzel" style={{ padding: '14px 16px', fontSize: '11.5px', color: '#ffd700', letterSpacing: '0.8px' }}>ROLL NO.</th>
+                      <th className="font-cinzel" style={{ padding: '14px 16px', fontSize: '11.5px', color: '#ffd700', letterSpacing: '0.8px' }}>DEPARTMENT</th>
+                      <th className="font-cinzel" style={{ padding: '14px 16px', fontSize: '11.5px', color: '#ffd700', letterSpacing: '0.8px' }}>CONTACT</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredMembers.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} style={{ padding: '32px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+                          No team members found matching the criteria.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredMembers.map((m, idx) => (
+                        <tr
+                          key={`${m.teamId}-${m.role}-${idx}`}
+                          style={{
+                            borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+                            background: idx % 2 === 0 ? 'rgba(255, 255, 255, 0.01)' : 'transparent',
+                          }}
+                        >
+                          <td style={{ padding: '12px 16px', fontSize: '12.5px', color: '#94a3b8', fontWeight: 700 }}>{idx + 1}</td>
+                          <td style={{ padding: '12px 16px', fontSize: '13px', color: '#ffd700', fontWeight: 800, fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
+                            {m.teamId}
+                          </td>
+                          <td style={{ padding: '12px 16px', fontSize: '13.5px', color: '#ffffff', fontWeight: 700 }}>
+                            {m.name}
+                          </td>
+                          <td style={{ padding: '12px 16px', whiteSpace: 'nowrap' }}>
+                            <span
+                              style={{
+                                background: m.role === 'Leader' ? 'rgba(212, 175, 55, 0.16)' : 'rgba(56, 189, 248, 0.12)',
+                                border: `1px solid ${m.role === 'Leader' ? 'rgba(212, 175, 55, 0.55)' : 'rgba(56, 189, 248, 0.35)'}`,
+                                color: m.role === 'Leader' ? '#ffd700' : '#7dd3fc',
+                                padding: '2px 8px',
+                                borderRadius: '9999px',
+                                fontSize: '10.5px',
+                                fontWeight: 800,
+                                fontFamily: 'Cinzel, serif',
+                              }}
+                            >
+                              {m.role === 'Leader' ? '👑 LEADER' : 'MEMBER'}
+                            </span>
+                          </td>
+                          <td style={{ padding: '12px 16px', fontSize: '13px', color: '#38bdf8', fontWeight: 800, fontFamily: 'monospace', whiteSpace: 'nowrap' }}>
+                            {m.rollNo || '—'}
+                          </td>
+                          <td style={{ padding: '12px 16px', fontSize: '12px', color: '#fde68a' }}>
+                            {m.department}
+                          </td>
+                          <td style={{ padding: '12px 16px', fontSize: '12px', color: '#94a3b8' }}>
+                            {m.email && <div style={{ color: '#60a5fa' }}>{m.email}</div>}
+                            {m.phone && <div style={{ color: '#4ade80', fontFamily: 'monospace' }}>{m.phone}</div>}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         );
       })()}
 
